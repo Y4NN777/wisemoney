@@ -179,28 +179,10 @@
     },
     "landing": {
       "aria": "Présentation de WiseMoney",
-      "kicker": "WiseMoney",
-      "title": "Gérez votre argent. Gardez le contrôle.",
-      "body": "Comptes, budgets et échéances restent réunis sur cet appareil.",
-      "existingVault": "Votre espace privé est prêt sur cet appareil.",
+      "title": "L’intelligence financière, en simple.",
       "openVault": "Ouvrir mon espace",
-      "openApp": "Ouvrir l'app",
       "start": "Commencer",
-      "assurancesAria": "Ce que WiseMoney promet",
-      "assurances": {
-        "oneLine": "Une ligne suffit",
-        "offline": "Hors ligne et chiffré",
-        "education": "Éducation financière"
-      },
-      "glimpse": {
-        "footer": "Protégé par votre phrase privée"
-      },
-      "howItWorks": "Comment ça marche",
-      "restore": "J’ai une sauvegarde : la restaurer",
-      "demo": {
-        "understood": "Compris",
-        "income": "Awa m'a remboursé 5000"
-      }
+      "restore": "Restaurer une sauvegarde"
     },
     "restore": {
       "aria": "Restaurer un espace WiseMoney existant",

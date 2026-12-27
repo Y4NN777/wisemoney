@@ -59,9 +59,16 @@
   /* Field borders must reach 3:1 against the surface (WCAG 1.4.11): a slate tint, 3.3:1 on cards, 3.1:1 on the page. */
   --input: #858f9b;
   --ring: var(--ocean-primary);
-  --landing-glow: rgba(230, 245, 250, 0.92);
-  --landing-wash: rgba(230, 245, 250, 0.68);
   --modal-overlay: rgba(0, 48, 73, 0.34);
+
+  /* ---------- Woven art direction (mockup, tag design-v1) ----------
+     Indigo, cream and ochre of the striped cloth; the band marks the edge of a page or a sheet. */
+  --indigo: #173f66;
+  --ochre: #e6a62f;
+  --cream: #f4efe2;
+  --woven: repeating-linear-gradient(90deg, var(--indigo) 0 7px, var(--cream) 7px 9px, var(--indigo) 9px 13px, var(--cream) 13px 15px, var(--indigo) 15px 23px, var(--ochre) 23px 28px);
+  --hare-stage: #005f91;
+  --press: #005280;
 
   /* ---------- Focus ring ---------- */
   --ring-offset: 2px;
@@ -198,9 +205,9 @@
   --border: #2a2e36;
   --input: #626977; /* 3.1:1 on cards, 3.4:1 on the page */
   --ring: var(--ocean-light);
-  --landing-glow: rgba(22, 48, 58, 0.78);
-  --landing-wash: rgba(22, 48, 58, 0.44);
   --modal-overlay: rgba(0, 22, 34, 0.72);
+  --hare-stage: #0a4a6e;
+  --press: #003f63;
 
   /* Ink in dark mode uses white-at-opacity */
   --ink-90: rgba(255, 255, 255, 0.90);
@@ -252,6 +259,7 @@
   --color-ocean-dark: var(--ocean-dark);
   --color-ocean-light: var(--ocean-light);
   --color-ocean-wash: var(--ocean-wash);
+  --color-hare-stage: var(--hare-stage);
 
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
@@ -382,27 +390,25 @@
     pointer-events: none;
   }
 
-  /* Landing quick-line demo: a blinking caret while the phrase types itself. */
-  .landing-caret {
-    animation: landing-caret-blink 1s steps(1) infinite;
+  .woven-foot {
+    position: relative;
   }
-  @keyframes landing-caret-blink {
-    50% { opacity: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .landing-caret {
-      animation: none;
-    }
+  .woven-foot::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 7px;
+    background: var(--woven);
   }
 
-  /* Landing backdrop: two soft ocean glows, no grid (ux-simplification Phase 5). */
-  .landing-grid {
-    background:
-      radial-gradient(circle at 12% 8%, var(--landing-glow), transparent 32rem),
-      radial-gradient(circle at 88% 72%, var(--landing-wash), transparent 30rem),
-      var(--background);
+  .hare > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    cursor: pointer;
+    touch-action: manipulation;
   }
-
 }
 
 @keyframes wisemoney-enter {

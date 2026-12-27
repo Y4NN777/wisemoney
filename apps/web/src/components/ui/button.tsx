@@ -11,6 +11,9 @@ const buttonVariants = cva(
       variant: {
         default:
           "bg-primary text-primary-foreground hover:bg-primary-hover",
+        // The main action of a screen in the woven art direction: a key that goes down when pressed.
+        relief:
+          "rounded-xl bg-primary font-semibold text-primary-foreground shadow-[0_4px_0_var(--press)] transition-[transform,box-shadow] duration-100 hover:bg-primary-hover active:translate-y-1 active:scale-100 active:shadow-none motion-reduce:active:translate-y-0",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:

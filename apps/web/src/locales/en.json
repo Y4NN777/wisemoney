@@ -179,28 +179,10 @@
     },
     "landing": {
       "aria": "WiseMoney introduction",
-      "kicker": "WiseMoney",
-      "title": "Manage your money. Stay in control.",
-      "body": "Accounts, budgets, and due dates stay together on this device.",
-      "existingVault": "Your private space is ready on this device.",
+      "title": "Financial intelligence, made simple.",
       "openVault": "Open my space",
-      "openApp": "Open app",
       "start": "Start",
-      "assurancesAria": "What WiseMoney promises",
-      "assurances": {
-        "oneLine": "One line is enough",
-        "offline": "Offline and encrypted",
-        "education": "Financial education"
-      },
-      "glimpse": {
-        "footer": "Protected by your passphrase"
-      },
-      "howItWorks": "How it works",
-      "restore": "I have a backup: restore it",
-      "demo": {
-        "understood": "Understood",
-        "income": "received 5000 from Awa"
-      }
+      "restore": "Restore a backup"
     },
     "restore": {
       "aria": "Restore an existing WiseMoney space",

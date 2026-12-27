@@ -5,6 +5,19 @@ All notable changes to WiseMoney are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **The hare** — WiseMoney has a face: a savanna hare in a woven tunic and a
+  straw hat, drawn in code, that greets on the arrival page and will speak for
+  the app on the next screens. Still under reduced motion.
+
+### Changed
+
+- **Arrival page** — one sentence, one button and the hare; the typed demo, the
+  promises list and the install button are gone (Settings keeps the install).
+
 ## [1.3.1] - 2026-10-30
 
 ### Added

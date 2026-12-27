@@ -117,16 +117,16 @@ try {
     const response = await page.goto(baseURL, { waitUntil: "networkidle" });
     assert.equal(response?.status(), 200, `${device.name}: home did not return 200`);
     await page.waitForFunction(() => !document.body.innerText.includes("Loading"), undefined, { timeout: 10_000 });
-    await page.getByRole("heading", { name: /Manage your money\. Stay in control\./i }).waitFor();
+    await page.getByRole("heading", { name: "Financial intelligence, made simple." }).waitFor();
     await page.evaluate(() => localStorage.setItem("wisemoney.theme.preference.v1", "dark"));
     await page.reload({ waitUntil: "networkidle" });
-    await page.getByRole("heading", { name: /Manage your money\. Stay in control\./i }).waitFor();
-    const darkLandingBackground = await page.locator(".landing-grid").evaluate((element) =>
-      getComputedStyle(element).backgroundImage);
-    assert.match(darkLandingBackground, /rgba\(22, 48, 58/,
-      `${device.name}: landing still uses the light theme glow in dark mode`);
-    assert.doesNotMatch(darkLandingBackground, /rgba\(237, 241, 255/,
-      `${device.name}: light landing glow leaked into dark mode`);
+    await page.getByRole("heading", { name: "Financial intelligence, made simple." }).waitFor();
+    // The hare arrives after the first paint and stands on the dark theme's stage.
+    await page.locator(".hare svg").waitFor();
+    const darkStage = await page.locator(".woven-foot").evaluate((element) => getComputedStyle(element).backgroundColor);
+    assert.equal(darkStage, "rgb(10, 74, 110)", `${device.name}: the hare's stage ignores the dark theme`);
+    const start = await page.getByRole("button", { name: "Start", exact: true }).boundingBox();
+    assert.ok(start != null && start.y + start.height <= device.viewport.height, `${device.name}: Start is below the first screen`);
     const darkPrimaryAction = await page.getByRole("button", { name: "Start", exact: true }).last().evaluate((element) => {
       const style = getComputedStyle(element);
       return { background: style.backgroundColor, foreground: style.color };
@@ -140,7 +140,7 @@ try {
     await page.screenshot({ path: `${outputDir}/${device.name}-landing-dark.png`, fullPage: true });
     await page.evaluate(() => localStorage.setItem("wisemoney.theme.preference.v1", "light"));
     await page.reload({ waitUntil: "networkidle" });
-    await page.getByRole("heading", { name: /Manage your money\. Stay in control\./i }).waitFor();
+    await page.getByRole("heading", { name: "Financial intelligence, made simple." }).waitFor();
     await page.getByRole("button", { name: "Open help", exact: true }).click();
     await page.getByRole("heading", { name: "WiseMoney guide", exact: true }).waitFor();
     // Below the sm breakpoint the help page offers its own button; the floating one is for larger screens.
@@ -198,12 +198,11 @@ try {
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await page.getByRole("heading", { name: "WiseMoney guide", exact: true }).waitFor();
     await page.getByRole("button", { name: "Back", exact: true }).click();
-    await page.getByRole("heading", { name: /Manage your money\. Stay in control\./i }).waitFor();
+    await page.getByRole("heading", { name: "Financial intelligence, made simple." }).waitFor();
     await page.screenshot({ path: `${outputDir}/${device.name}.png`, fullPage: true });
     await page.getByRole("combobox", { name: /^Choose language/ }).click();
     await page.getByRole("option", { name: "Français", exact: true }).click();
-    await page.getByRole("heading", { name: "Gérez votre argent. Gardez le contrôle.", exact: true }).waitFor();
-    await page.getByText("Hors ligne et chiffré", { exact: true }).waitFor();
+    await page.getByRole("heading", { name: "L’intelligence financière, en simple.", exact: true }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
       `${device.name}: French landing has horizontal overflow`);
     await page.screenshot({ path: `${outputDir}/${device.name}-landing-fr.png`, fullPage: true });
@@ -251,7 +250,7 @@ try {
   });
   await appPage.goto(baseURL, { waitUntil: "networkidle" });
   // A backup can be restored from the landing page, and the way back returns to it.
-  await appPage.getByRole("button", { name: "I have a backup: restore it", exact: true }).click();
+  await appPage.getByRole("button", { name: "Restore a backup", exact: true }).click();
   await appPage.getByRole("heading", { name: "Bring your saved space to this device", exact: true }).waitFor();
   await appPage.getByRole("button", { name: "Back to overview", exact: true }).click();
   await appPage.getByRole("button", { name: "Start", exact: true }).last().waitFor();
