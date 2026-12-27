@@ -82,6 +82,11 @@ export type KeyMetaRecord = {
   wrappedIv: Uint8Array | null;      // nonce for wrappedKey seal (null when WebAuthn not configured)
   verificationToken: Uint8Array;     // AES-GCM ciphertext of known constant
   verificationIv: Uint8Array;        // nonce for verificationToken
+  // Absent until used (ADR-0019), not indexed, so no schema version of their own.
+  phraseWrappedKey?: Uint8Array;     // master key wrapped by the passphrase, once it has been changed
+  phraseWrappedIv?: Uint8Array;
+  recoveryWrappedKey?: Uint8Array;   // master key wrapped by the recovery key
+  recoveryWrappedIv?: Uint8Array;
 };
 
 /**

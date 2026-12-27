@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 
 const baseURL = process.env.WISEMONEY_SMOKE_URL ?? "http://localhost:4173";
@@ -57,7 +57,28 @@ try {
   await page.getByRole("alert").filter({ hasText: "not the same phrase" }).waitFor();
   await ownPhrase.fill(passphrase);
   await page.getByRole("button", { name: "Open", exact: true }).click();
+  // The recovery key: downloaded as a file, then device unlock is offered and left for later.
+  await page.getByRole("heading", { name: "Your recovery key", exact: true }).waitFor({ timeout: 90_000 });
+  const recoveryKey = await page.getByLabel("Your recovery key", { exact: true }).innerText();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download the key", exact: true }).click()]);
+  const recoveryFile = `${outputDir}/${download.suggestedFilename()}`;
+  await download.saveAs(recoveryFile);
+  assert.ok((await readFile(recoveryFile, "utf8")).includes(recoveryKey), "the downloaded file does not hold the recovery key");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("heading", { name: "Open with this device?", exact: true }).waitFor();
+  await page.screenshot({ path: `${outputDir}/setup-device.png` });
+  await page.getByRole("button", { name: "Later", exact: true }).click();
   await page.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 90_000 });
+  // Something written before any change of passphrase: it must still be readable after each one.
+  await page.getByRole("button", { name: "Add another account", exact: true }).click();
+  await page.getByLabel("Account name", { exact: true }).fill("Before Reset");
+  await page.getByLabel("Opening balance", { exact: true }).fill("4321");
+  await page.getByRole("button", { name: "Add account", exact: true }).click();
+  const dataIsReadable = async () => {
+    await page.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 60_000 });
+    await page.getByText("Before Reset").first().waitFor({ timeout: 30_000 });
+  };
+  await dataIsReadable();
 
   // Device unlock is enabled after setup, from Settings > Security, by confirming the passphrase once.
   await page.getByRole("banner").getByRole("link", { name: "Settings", exact: true }).click();
@@ -116,7 +137,65 @@ try {
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 30_000 });
 
-  // Forgotten passphrase: keeping changes nothing; erasing empties the device and starts over.
+  // Forgotten passphrase, first way back: this device, then a new phrase. The data does not move.
+  const toForgot = async () => {
+    await page.goto(baseURL, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Use my private passphrase", exact: true }).click();
+    await page.getByRole("button", { name: "Forgot your passphrase?", exact: true }).click();
+  };
+  const writeNewPhrase = async (phrase) => {
+    await page.getByRole("button", { name: "Write my own", exact: true }).click();
+    await ownPhrase.fill(phrase);
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("heading", { name: "Write it once more", exact: true }).waitFor();
+    await ownPhrase.fill(phrase);
+    await page.getByRole("button", { name: "Open", exact: true }).click();
+  };
+  const secondPhrase = "second river lantern orange";
+  await dataIsReadable();
+  await toForgot();
+  await page.getByRole("button", { name: "I have my recovery key", exact: true }).waitFor();
+  await page.screenshot({ path: `${outputDir}/forgot-ways-mobile.png` });
+  await page.getByRole("button", { name: "Use this device", exact: true }).click();
+  await writeNewPhrase(secondPhrase);
+  await dataIsReadable();
+
+  // Turning device unlock off and on again after the change must still wrap the key that reads the data.
+  await page.goto(`${baseURL}/settings?panel=security`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("button", { name: "Turn off device unlock", exact: true }).click();
+  await page.getByRole("button", { name: "Turn on device unlock", exact: true }).click();
+  await page.getByLabel("Private passphrase", { exact: true }).fill(secondPhrase);
+  await page.getByRole("button", { name: "Turn on", exact: true }).click();
+  await page.getByRole("button", { name: "Turn off device unlock", exact: true }).waitFor({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Replace the key", exact: true }).waitFor();
+  await page.screenshot({ path: `${outputDir}/settings-security.png`, fullPage: true });
+  await page.goto(baseURL, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await dataIsReadable();
+
+  // Second way back: the recovery key, refused when wrong, read from its file.
+  const thirdPhrase = "third window market candle";
+  await toForgot();
+  await page.getByRole("button", { name: "I have my recovery key", exact: true }).click();
+  await page.getByLabel("Paste or type the key", { exact: true }).fill(recoveryKey.replace(/^./, (first) => (first === "2" ? "3" : "2")));
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "not the key of this space" }).waitFor();
+  await page.screenshot({ path: `${outputDir}/forgot-key-mobile.png` });
+  await page.getByLabel("Or open its file", { exact: true }).setInputFiles(recoveryFile);
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await writeNewPhrase(thirdPhrase);
+  await dataIsReadable();
+  await page.goto(baseURL, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Use my private passphrase", exact: true }).click();
+  await page.getByLabel("Private passphrase", { exact: true }).fill(secondPhrase);
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "Incorrect passphrase" }).waitFor({ timeout: 30_000 });
+  await page.getByLabel("Private passphrase", { exact: true }).fill(thirdPhrase);
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await dataIsReadable();
+
+  // Last resort: keeping changes nothing; erasing empties the device and starts over.
   await page.reload({ waitUntil: "networkidle" });
   // A double click never erases, wherever the second click lands (its place depends on the text's length).
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -158,6 +237,16 @@ try {
   await otherTab.close();
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.getByRole("heading", { name: "Your currency", exact: true }).waitFor();
+  // The same device can be chosen during setup; the recovery key left for later does not exist.
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await writeNewPhrase(passphrase);
+  await page.getByRole("heading", { name: "Your recovery key", exact: true }).waitFor({ timeout: 90_000 });
+  await page.getByRole("button", { name: "Later", exact: true }).click();
+  await page.getByRole("button", { name: "Use this device", exact: true }).click();
+  await page.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 90_000 });
+  await toForgot();
+  await page.getByRole("button", { name: "Use this device", exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "I have my recovery key", exact: true }).count(), 0, "a recovery key that was never kept is offered");
 
   await cdp.send("WebAuthn.removeVirtualAuthenticator", { authenticatorId });
   await context.close();

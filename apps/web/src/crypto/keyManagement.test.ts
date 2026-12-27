@@ -49,6 +49,13 @@ const { fakeKeyMeta, fakeByoProviderKeys } = vi.hoisted(() => {
       return Promise.resolve(record.id);
     }
 
+    update(id: string, changes: Partial<T>): Promise<number> {
+      const record = this.store.get(id);
+      if (record == null) return Promise.resolve(0);
+      this.store.set(id, { ...record, ...changes });
+      return Promise.resolve(1);
+    }
+
     clear(): void {
       this.store.clear();
     }

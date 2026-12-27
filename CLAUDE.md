@@ -57,6 +57,8 @@
   routes under the pathless `_vault` layout. Home shows one viewport (summary, one
   attention card, five recent movements) with the rest under a fold. Local
   financial-state flows are event-sourced and covered by domain/pillar tests.
+- **Forgotten passphrase:** replaced with device unlock or a recovery key, offered at setup and in
+  Settings › Security; the master key never changes, only its wraps (ADR-0019).
 - **Client data/security:** Dexie-backed local persistence, AES-GCM envelope
   helpers, passphrase key management with device unlock (WebAuthn PRF) enabled
   after setup from Settings › Security, sealed refresh-token session store, BYO-key

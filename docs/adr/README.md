@@ -56,6 +56,7 @@ the decisions and specs actually state.
 | [ADR-0016](./0016-daily-reminder-push-without-financial-data.md) | A daily reminder push that carries no financial data | Proposed | Y4NN 2026-10-17; CONTRACT INV-EGR-01/02 |
 | [ADR-0017](./0017-movement-kind-in-the-quick-line.md) | Read the kind of movement in the quick line, and ask when it is not certain | Proposed | Y4NN 2026-11-01; ADR-0014 |
 | [ADR-0018](./0018-personal-learning-from-corrections-on-the-device.md) | Learn the user's way of saying things from their own corrections, on the device | Proposed | Y4NN 2026-11-01; ADR-0017; CONTRACT INV-EGR-01/02 |
+| [ADR-0019](./0019-two-ways-back-from-a-forgotten-passphrase.md) | Two ways back from a forgotten passphrase, both on the user's side | Accepted | Y4NN 2026-12-27; amends ADR-0006 |
 
 ---
 

@@ -177,7 +177,7 @@
       },
       "phrase": {
         "title": "Your private passphrase",
-        "why": "It opens WiseMoney. Write it down: it cannot be recovered.",
+        "why": "It opens WiseMoney. Write it down or copy it somewhere safe.",
         "others": "Other words",
         "own": "Write my own",
         "noted": "I wrote it down"
@@ -202,6 +202,12 @@
       "deviceUnlockUnavailable": "Device unlock is unavailable here. The space uses the passphrase only.",
       "errors": {
         "failed": "Setup failed"
+      },
+      "device": {
+        "title": "Open with this device?",
+        "why": "Its fingerprint, face or code opens WiseMoney, even if you forget the passphrase.",
+        "use": "Use this device",
+        "failed": "The device could not be used. Try again, or do it later."
       }
     },
     "landing": {
@@ -238,14 +244,23 @@
     "overview": "Overview",
     "forgot": {
       "title": "Forgot your passphrase?",
-      "why": "Nobody can recover it, not even us.",
+      "why": "Choose how to prove it is you. Your data stays as it is.",
       "retry": "Try again",
       "startOver": "Erase and start over",
       "confirmTitle": "Erase everything on this device?",
       "confirmWhy": "This is final. If you have a backup, you can restore it right after.",
       "erase": "Erase everything",
       "keep": "Keep my data",
-      "failed": "Nothing was erased. Try again."
+      "failed": "Nothing was erased. Try again.",
+      "whyNoWay": "This space has no recovery key: nobody can recover the passphrase, not even us.",
+      "useDevice": "Use this device",
+      "useKey": "I have my recovery key",
+      "keyWhy": "You will then choose a new passphrase.",
+      "keyLabel": "Paste or type the key",
+      "keyFile": "Or open its file",
+      "keyWrong": "This is not the key of this space.",
+      "deviceFailed": "The device did not confirm. Your passphrase has not changed.",
+      "changeFailed": "The passphrase could not be changed. Try again."
     }
   },
   "nav": {
@@ -1372,8 +1387,8 @@
       "signOutFailed": "Could not sign out",
       "deviceUnlock": {
         "title": "Device unlock",
-        "description": "Use your screen lock. The passphrase stays the recovery key.",
-        "enabled": "Device unlock is on. The passphrase stays the recovery key.",
+        "description": "Open with your screen lock, even if you forget the passphrase.",
+        "enabled": "On for this device, even if you forget the passphrase.",
         "enable": "Turn on device unlock",
         "disable": "Turn off device unlock",
         "passphrase": "Private passphrase",
@@ -1507,7 +1522,10 @@
     "retry": "Retry",
     "undo": "Undo",
     "unknown": "Unknown",
-    "noCategories": "No categories yet. Create one in Settings, Accounts & categories."
+    "noCategories": "No categories yet. Create one in Settings, Accounts & categories.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyRefused": "The browser refused to copy."
   },
   "captureSheet": {
     "cashName": "Cash",
@@ -1628,5 +1646,21 @@
     "changedMeanwhile": "Your data changed during the action, for example in another tab. Nothing was modified: try again.",
     "gone": "Something this action uses no longer exists or was archived, perhaps in another tab. Nothing was modified: check the updated list, then try again.",
     "storage": "This device could not save: its storage may be full. Nothing was modified: free up some space, then try again."
+  },
+  "recoveryKey": {
+    "title": "Your recovery key",
+    "why": "Forgot your passphrase? This key lets you choose another. Keep it away from this device.",
+    "download": "Download the key",
+    "noted": "I wrote it down",
+    "later": "Later",
+    "failed": "The key was not saved. Try again.",
+    "fileName": "wisemoney-recovery-key.txt",
+    "file": "WiseMoney – recovery key\r\n\r\n{{code}}\r\n\r\nForgot your private passphrase? Open WiseMoney on your device, choose “Forgot your passphrase?” then “I have my recovery key”.\r\n\r\nThis file is not a backup: it does not contain your data.\r\nSomeone with this key and your device can open your space.\r\n",
+    "settings": {
+      "none": "It lets you choose a new passphrase if you forget yours.",
+      "exists": "You have one. Making another cancels the old one.",
+      "create": "Create a recovery key",
+      "replace": "Replace the key"
+    }
   }
 }

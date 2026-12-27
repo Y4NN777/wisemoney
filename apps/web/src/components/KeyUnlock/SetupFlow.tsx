@@ -1,77 +1,83 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, Check, ChevronRight } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Check, ChevronRight, Fingerprint } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import type { MasterKey } from "../../crypto/envelope.ts";
+import { enableWebAuthnUnlock, isDeviceUnlockReady, prepareRecoveryKey, type PreparedRecoveryKey } from "../../crypto/keyManagement.ts";
 import { DEFAULT_BASE_CURRENCY, guessBaseCurrency } from "../../domain/currencyStore.ts";
-import { askOneWord, isPhraseStrongEnough, suggestPhrase, tidyPhrase, type PhraseCheck } from "../../lib/privatePhrase.ts";
-import type { HareMood } from "../../mascot/hareRig.ts";
 import { currencyName } from "../../types/currencyNames.ts";
 import { currencyOptions } from "../../types/currencyOptions.ts";
 import { Button } from "../ui/button.tsx";
 import { ChoiceButton } from "../ui/choice-button.tsx";
-import { StageLayout, TextButton } from "./AuthFrame.tsx";
-import PassphraseInput from "./PassphraseInput.tsx";
+import { TextButton } from "./AuthFrame.tsx";
+import PhraseSteps from "./PhraseSteps.tsx";
+import RecoveryKeyCard from "./RecoveryKeyCard.tsx";
+import SetupFrame from "./SetupFrame.tsx";
 
-const STEP_COUNT = 2;
 const LISTED_CURRENCIES = [DEFAULT_BASE_CURRENCY, "EUR", "USD"];
-const ORDINALS = ["first", "second", "third", "fourth"] as const;
 
+/** From "rescue" on, the space exists. */
+type NewSpace = { masterKey: MasterKey; passphrase: string };
 type Stage =
   | { name: "currency" }
-  | { name: "suggested" }
-  | { name: "check"; question: PhraseCheck }
-  | { name: "own" }
-  | { name: "ownAgain"; first: string };
+  | { name: "phrase" }
+  | { name: "recoveryKey"; space: NewSpace; prepared: PreparedRecoveryKey }
+  | { name: "device"; space: NewSpace };
 
 type SetupFlowProps = {
   onBack: () => void;
   /** Creates the space; rejects when it could not. */
-  onCreate: (passphrase: string, currency: string) => Promise<void>;
+  onCreate: (passphrase: string, currency: string) => Promise<MasterKey>;
+  /** Opens the space that was created. */
+  onReady: (masterKey: MasterKey) => Promise<void>;
 };
 
-/** Currency, then the private phrase, then proof that it was noted: one thing per screen. */
-export default function SetupFlow({ onBack, onCreate }: SetupFlowProps) {
+/** Currency, private phrase, then two ways back in if it is forgotten: one thing per screen. */
+export default function SetupFlow({ onBack, onCreate, onReady }: SetupFlowProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? i18n.language;
 
   const guessed = useMemo(() => guessBaseCurrency(typeof navigator === "undefined" ? [] : navigator.languages), []);
   const [currency, setCurrency] = useState(guessed);
   const [otherCurrency, setOtherCurrency] = useState(false);
-  const [words, setWords] = useState(() => suggestPhrase(language));
-  const [own, setOwn] = useState("");
   const [stage, setStage] = useState<Stage>({ name: "currency" });
+  const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
 
-  const go = (next: Stage) => { setError(null); setOwn(""); setStage(next); };
-
-  const create = async (passphrase: string) => {
-    setError(null);
-    setCreating(true);
+  const openSpace = async ({ masterKey }: NewSpace) => {
+    setWorking(true);
     try {
-      await onCreate(passphrase, currency);
+      await onReady(masterKey);
     } catch {
       setError(t("keyUnlock.setup.errors.failed"));
-      setCreating(false);
+      setWorking(false);
     }
   };
 
-  const answer = (word: string, question: PhraseCheck) => {
-    if (word === words[question.index]) void create(words.join(" "));
-    else setError(t("keyUnlock.setup.check.wrong"));
+  const afterRecoveryKey = async (space: NewSpace) => {
+    if (await isDeviceUnlockReady()) setStage({ name: "device", space });
+    else await openSpace(space);
   };
 
-  const submitOwn = (event: FormEvent) => {
-    event.preventDefault();
-    if (creating) return;
-    if (stage.name === "ownAgain") {
-      if (tidyPhrase(own) === stage.first) void create(stage.first);
-      else setError(t("keyUnlock.setup.own.different"));
-    } else if (isPhraseStrongEnough(own)) go({ name: "ownAgain", first: tidyPhrase(own) });
-    else setError(t("keyUnlock.setup.own.weak"));
+  const create = async (passphrase: string) => {
+    const space = { masterKey: await onCreate(passphrase, currency), passphrase };
+    // The space is made: a recovery key that could not be prepared can still be made in Settings.
+    const prepared = await prepareRecoveryKey(passphrase).catch(() => null);
+    if (prepared == null) await afterRecoveryKey(space);
+    else setStage({ name: "recoveryKey", space, prepared });
   };
 
-  const mood = (calm: HareMood): HareMood => (creating ? "bravo" : error != null ? "wrong" : calm);
-  const errorLine = error != null && <p id="setup-error" role="alert" className="mb-3 font-semibold text-destructive">{error}</p>;
+  const useDevice = async (space: NewSpace) => {
+    setError(null);
+    setWorking(true);
+    try {
+      await enableWebAuthnUnlock(space.passphrase);
+    } catch {
+      setError(t("keyUnlock.setup.device.failed"));
+      setWorking(false);
+      return;
+    }
+    await openSpace(space);
+  };
 
   if (stage.name === "currency") {
     const listed = [...new Set([guessed, ...LISTED_CURRENCIES])];
@@ -102,135 +108,36 @@ export default function SetupFlow({ onBack, onCreate }: SetupFlowProps) {
             </ChoiceButton>
           )}
         </div>
-        <Button type="button" variant="relief" size="lg" className="w-full" onClick={() => go({ name: "suggested" })}>
+        <Button type="button" variant="relief" size="lg" className="w-full" onClick={() => setStage({ name: "phrase" })}>
           {t("keyUnlock.setup.continue")}
         </Button>
       </SetupFrame>
     );
   }
 
-  if (stage.name === "suggested") {
-    return (
-      <SetupFrame key="suggested" step={2} onBack={() => go({ name: "currency" })} title={t("keyUnlock.setup.phrase.title")} why={t("keyUnlock.setup.phrase.why")}>
-        <ol aria-label={t("keyUnlock.setup.phrase.title")} aria-live="polite" className="woven-foot mb-2 grid grid-cols-2 gap-x-3 gap-y-4 overflow-hidden rounded-[18px] bg-(--indigo) px-5 pb-8 pt-6 text-xl font-bold tracking-tight text-white">
-          {words.map((word, index) => (
-            <li key={word}><span aria-hidden="true" className="inline-block w-5 text-[13px] font-medium text-white/80">{index + 1}</span>{word}</li>
-          ))}
-        </ol>
-        <div className="mb-3 flex flex-wrap justify-between gap-x-4">
-          <TextButton onClick={() => setWords(suggestPhrase(language))}>{t("keyUnlock.setup.phrase.others")}</TextButton>
-          <TextButton onClick={() => go({ name: "own" })}>{t("keyUnlock.setup.phrase.own")}</TextButton>
-        </div>
-        <Button type="button" variant="relief" size="lg" className="w-full" onClick={() => go({ name: "check", question: askOneWord(words, language) })}>
-          {t("keyUnlock.setup.phrase.noted")}
-        </Button>
-      </SetupFrame>
-    );
+  if (stage.name === "phrase") {
+    return <PhraseSteps step={2} onBack={() => setStage({ name: "currency" })} onChosen={create} failedMessage={t("keyUnlock.setup.errors.failed")} />;
   }
 
-  if (stage.name === "check") {
-    const { question } = stage;
-    const title = t(`keyUnlock.setup.check.${ORDINALS[question.index] ?? "first"}`);
+  const { space } = stage;
+  const errorLine = error != null && <p role="alert" className="mb-3 font-semibold text-destructive">{error}</p>;
+
+  if (stage.name === "recoveryKey") {
     return (
-      <SetupFrame key="check" step={2} busy={creating} onBack={() => go({ name: "suggested" })} title={title} mood={mood("think")}>
-        <div role="group" aria-label={title} className="mb-4 grid gap-2">
-          {question.choices.map((word) => (
-            <ChoiceButton key={word} disabled={creating} onClick={() => answer(word, question)}>{word}</ChoiceButton>
-          ))}
-        </div>
+      <SetupFrame key="recoveryKey" step={3} busy={working} title={t("recoveryKey.title")} why={t("recoveryKey.why")}>
         {errorLine}
-        {creating ? <Opening /> : <TextButton onClick={() => go({ name: "suggested" })}>{t("keyUnlock.setup.check.again")}</TextButton>}
+        <RecoveryKeyCard prepared={stage.prepared} onDone={() => void afterRecoveryKey(space)} onLater={() => void afterRecoveryKey(space)} />
       </SetupFrame>
     );
   }
 
-  const again = stage.name === "ownAgain";
   return (
-    <SetupFrame
-      key={stage.name}
-      step={2}
-      busy={creating}
-      onBack={() => go({ name: again ? "own" : "suggested" })}
-      title={t(again ? "keyUnlock.setup.own.again" : "keyUnlock.setup.own.title")}
-      why={again ? undefined : t("keyUnlock.setup.own.why")}
-      mood={mood("think")}
-    >
-      <form onSubmit={submitOwn} noValidate>
-        <div className="mb-4">
-          <PassphraseInput
-            id="setup-passphrase"
-            aria-label={t("keyUnlock.login.passphraseTitle")}
-            value={own}
-            onChange={(event) => { setOwn(event.target.value); setError(null); }}
-            autoComplete="new-password"
-            autoFocus
-            disabled={creating}
-            aria-invalid={error != null}
-            aria-describedby={error != null ? "setup-error" : undefined}
-          />
-        </div>
-        {errorLine}
-        {creating ? <Opening /> : (
-          <Button type="submit" variant="relief" size="lg" className="w-full">
-            {t(again ? "keyUnlock.setup.own.open" : "keyUnlock.setup.continue")}
-          </Button>
-        )}
-      </form>
-      {!again && <TextButton className="mt-3" onClick={() => go({ name: "suggested" })}>{t("keyUnlock.setup.own.suggest")}</TextButton>}
+    <SetupFrame key="device" step={3} busy={working} title={t("keyUnlock.setup.device.title")} why={t("keyUnlock.setup.device.why")} mood={error != null ? "wrong" : "ask"}>
+      {errorLine}
+      <Button type="button" variant="relief" size="lg" className="w-full" disabled={working} onClick={() => void useDevice(space)}>
+        <Fingerprint className="h-5 w-5" aria-hidden="true" />{t("keyUnlock.setup.device.use")}
+      </Button>
+      <TextButton className="mt-3" disabled={working} onClick={() => void openSpace(space)}>{t("recoveryKey.later")}</TextButton>
     </SetupFrame>
-  );
-}
-
-function Opening() {
-  const { t } = useTranslation();
-  return <p role="status" className="min-h-11 font-semibold text-muted-foreground">{t("keyUnlock.setup.submitting")}</p>;
-}
-
-type SetupFrameProps = {
-  step: number;
-  title: string;
-  why?: string | undefined;
-  /** Leaves the hare out on a phone when absent: the phrase is the only thing to look at. */
-  mood?: HareMood;
-  busy?: boolean;
-  onBack: () => void;
-  children: ReactNode;
-};
-
-function SetupFrame({ step, title, why, mood, busy = false, onBack, children }: SetupFrameProps) {
-  const { t } = useTranslation();
-  const heading = useRef<HTMLHeadingElement>(null);
-  // Each screen announces itself, unless a field on it already took the focus.
-  useEffect(() => {
-    if (!(document.activeElement instanceof HTMLInputElement)) heading.current?.focus();
-  }, [title]);
-
-  return (
-    <StageLayout
-      label={t("keyUnlock.setup.aria")}
-      busy={busy}
-      mood={mood ?? "tell"}
-      hareOnPhone={mood != null}
-      header={(
-        <div className="-ml-3 flex max-w-[31rem] items-center gap-3">
-          <Button type="button" variant="ghost" size="icon" onClick={onBack} disabled={busy} aria-label={t("keyUnlock.setup.back")}>
-            <ArrowLeft aria-hidden="true" />
-          </Button>
-          <div role="img" aria-label={t("keyUnlock.setup.progress", { step, total: STEP_COUNT })} className="flex flex-1 gap-1.5">
-            {Array.from({ length: STEP_COUNT }, (_, index) => (
-              <span key={index} className={`h-[5px] flex-1 rounded-full ${index < step ? "bg-primary" : "bg-border"}`} />
-            ))}
-          </div>
-        </div>
-      )}
-      heading={(
-        <>
-          <h1 ref={heading} tabIndex={-1} className="text-balance text-[1.75rem] font-bold leading-tight tracking-tight outline-none md:text-[2.75rem]">{title}</h1>
-          {why != null && <p className="mt-2 text-[0.9375rem] text-muted-foreground md:text-base">{why}</p>}
-        </>
-      )}
-    >
-      {children}
-    </StageLayout>
   );
 }

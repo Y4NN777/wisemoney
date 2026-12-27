@@ -255,9 +255,10 @@ Explicit lock:
   clear master key + access JWT + decrypted query cache from memory
   retain only the AES-GCM-sealed refresh token in IndexedDB
 
-Recovery:
-  passphrase is the root of trust. Lose it ⇒ data is unrecoverable by design.
-  The recovery path is the lossless JSON export (re-import into a fresh setup).
+Forgotten passphrase (ADR-0019):
+  this device (WebAuthn) or the recovery key ──unwraps──▶ the same master key
+  new passphrase ──Argon2id(new salt)──▶ wraps that master key; data is not re-encrypted
+  With neither: the JSON export, re-imported into a fresh setup.
 ```
 
 - **Argon2id KDF parameters** (salt + tuned memory/iteration/parallelism cost) are
@@ -268,12 +269,11 @@ Recovery:
   are encrypted at rest at all times (INV-PERS-02, INV-KEY-03).
 - **WebAuthn-wrapped daily unlock.** After first setup, the master key is wrapped
   for convenient biometric unlock so the user is not retyping the passphrase every
-  session. The passphrase remains the recovery root; WebAuthn is a convenience
-  layer over it, not a replacement for it.
-- **Recovery is the JSON export.** Because losing the passphrase loses the data,
-  the lossless JSON export (INV-PERS-03) is the explicit, documented recovery
-  mechanism. The architecture must make exporting easy and must communicate that it
-  is the only backstop. *(The user-facing strength of this — passphrase entropy,
+  session. It can also put a new passphrase in place (ADR-0019).
+- **Recovery.** A forgotten passphrase is replaced with this device or the recovery
+  key (ADR-0019). For a lost device, or with neither, the lossless JSON export
+  (INV-PERS-03) is the only backstop. The architecture must make exporting easy and
+  must communicate that. *(The user-facing strength of this — passphrase entropy,
   export cadence prompts, the irreversibility warning — is a UX + threat-model
   concern; the architecture fixes the mechanism.)*
 

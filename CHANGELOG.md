@@ -15,8 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   word: it says an expense, fills its budgets, fixes the one that runs over, then
   learns. A tap drops it a coin, a tap on the phone moves on, and a button pauses
   it. One still picture under reduced motion.
-- **Forgotten passphrase** — the opening screen offers to try again or to erase
-  what is on the device and start over, then restore a backup if there is one.
+- **Forgotten passphrase** — two ways to choose a new one without losing anything:
+  the device's screen lock, or a recovery key given when the space is created
+  (copy it, download it or write it down; Settings can make or replace it). With
+  neither, the opening screen offers to try again, or to erase what is on the
+  device and start over, then restore a backup if there is one (ADR-0019).
 - **Language in one tap** — FR and EN sit side by side on the pages outside the
   app, instead of a list to open.
 
@@ -26,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   promises list and the install button are gone (Settings keeps the install).
 - **Creating a space** — one thing per screen: the currency, then a private
   passphrase of four suggested words to write down, then one word to tap back.
+  The four words can be copied.
   Writing your own stays possible. Opening forgives stray spaces and capitals.
 - **Opening and restoring** — same look as the setup, with the hare; the restore
   screen keeps only its form. On a computer, these screens and the setup use the

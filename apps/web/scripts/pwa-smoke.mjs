@@ -285,6 +285,10 @@ try {
   assert.equal(new Set(words).size, 4, "the suggested phrase does not have four different words");
   assert.notDeepEqual(words, firstWords, "Other words kept the same phrase");
   const passphrase = words.join(" ");
+  await appContext.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
+  await appPage.getByRole("button", { name: "Copy", exact: true }).click();
+  await appPage.getByRole("button", { name: "Copied", exact: true }).waitFor();
+  assert.equal(await appPage.evaluate(async () => await navigator.clipboard.readText()), passphrase, "Copy did not put the phrase on the clipboard");
   await appPage.screenshot({ path: `${outputDir}/setup-phrase.png`, fullPage: true });
   await appPage.getByRole("button", { name: "I wrote it down", exact: true }).click();
   const question = await appPage.getByRole("heading", { name: /^What is the/ }).innerText();
@@ -293,6 +297,10 @@ try {
   await appPage.getByRole("button", { name: choices.find((choice) => choice !== askedWord), exact: true }).click();
   await appPage.getByRole("alert").filter({ hasText: "That is not the right word." }).waitFor();
   await appPage.getByRole("button", { name: askedWord, exact: true }).click();
+  // The recovery key can wait; without a screen lock to use, setup ends there.
+  await appPage.getByRole("heading", { name: "Your recovery key", exact: true }).waitFor({ timeout: 90_000 });
+  await appPage.screenshot({ path: `${outputDir}/setup-recovery-key.png`, fullPage: true });
+  await appPage.getByRole("button", { name: "Later", exact: true }).click();
   try {
     await appPage.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 90_000 });
   } catch (error) {
@@ -322,8 +330,6 @@ try {
   await appPage.getByRole("button", { name: "Record a movement", exact: true }).click();
   // The quick line fills amount and note; erasing its number clears the amount it filled (ADR-0014).
   const quickLine = appPage.getByRole("dialog").getByLabel("Quick entry", { exact: true });
-  // The sheet puts the cursor on the amount shortly after it opens; type once it has settled.
-  await appPage.waitForFunction(() => document.activeElement?.getAttribute("inputmode") === "decimal");
   await quickLine.fill("lunch 700");
   assert.equal(await appPage.getByRole("dialog").getByLabel("Amount", { exact: true }).inputValue(), "700", "the quick line did not fill the amount");
   await quickLine.fill("lunch");

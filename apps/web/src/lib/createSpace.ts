@@ -10,15 +10,14 @@ type NewSpace = {
   currency: string;
   /** The account a fresh space starts with, named in the setup language. */
   accountName: string;
-  /** Opens the space; part of the attempt, so a failure here undoes it too. */
-  open: (masterKey: MasterKey) => Promise<void>;
 };
 
 /**
  * Creates the space on a device that has none, all or nothing. Every attempt derives a new key, so
  * anything a failed one left behind would be unreadable by the next and would break the space.
+ * Opening comes after, outside of this: once a recovery key has been given out, nothing undoes the space.
  */
-export async function createSpace({ passphrase, currency, accountName, open }: NewSpace): Promise<void> {
+export async function createSpace({ passphrase, currency, accountName }: NewSpace): Promise<MasterKey> {
   let accountEventId: string | null = null;
   try {
     const masterKey = await setupMasterKey(passphrase);
@@ -29,7 +28,7 @@ export async function createSpace({ passphrase, currency, accountName, open }: N
     // A new space starts its guided first session; spaces without this record (created before it
     // existed, or restored from an older backup) are never forced through it.
     await saveFirstSessionState({ completed: false, planLater: false }, masterKey);
-    await open(masterKey);
+    return masterKey;
   } catch (error) {
     if (accountEventId != null) await db.financialEvents.delete(accountEventId);
     await db.appSettings.bulkDelete([BASE_CURRENCY_SETTING_ID, FIRST_SESSION_SETTING_ID]);

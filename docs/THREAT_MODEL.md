@@ -338,8 +338,8 @@ INV-PERS-02, INV-KEY-03.
   disk or cloud storage unencrypted, can be attacked offline at leisure with no
   rate limiting.
 - **Mitigation:** enforce a minimum passphrase quality bar in the UI (length +
-  basic entropy check). Communicate to the user that the passphrase is the sole
-  recovery mechanism and that losing it means losing data. Argon2id parameters
+  basic entropy check). Offer a recovery key and device unlock at setup, and say
+  what losing all of them means (ADR-0019). Argon2id parameters
   must be tuned to current hardware: suggest memory ≥ 64 MiB, time ≥ 3, as a
   starting floor; tune upward on target hardware.
 
@@ -362,11 +362,14 @@ INV-PERS-02, INV-KEY-03.
 
 #### D — Data loss: lost passphrase
 
-- **Threat D-KEY-01 (accepted, by design).** Losing the passphrase makes the
-  encrypted IndexedDB store permanently unrecoverable. This is an explicit design
-  decision (ARCHITECTURE §7: "Lose passphrase = lose data (JSON export is the
-  recovery path)"). The mitigation is the lossless JSON export (INV-PERS-03) as
-  the recovery path.
+- **Threat D-KEY-01 (reduced 2026-12-27, ADR-0019).** A forgotten passphrase can be
+  replaced with this device's screen lock or with the recovery key. With neither, the
+  encrypted IndexedDB store is unrecoverable and only the JSON export (INV-PERS-03)
+  brings the data back.
+- **Threat I-KEY-06 (accepted).** Someone holding both the recovery key and the device
+  can open the space. The key is 130 random bits, never stored in clear, and can be
+  replaced. The master key is not rotated: an old copy of the storage still opens with
+  the passphrase or recovery key of that time.
   - **Implementation requirement:** the app must actively prompt the user to
     export regularly, and the export prompt must make the irreversibility of
     passphrase loss unambiguous. This is not a post-MVP concern; it belongs in
@@ -743,7 +746,8 @@ product at this scale (personal-finance, tens–hundreds of users).
 | Provider-side retention/training on full-egress data | Irreducible once data egresses. Mitigated by disclosure, consent, and verified provider terms. The user consciously opted in. |
 | Free-model training on managed-mode redacted/aggregate data (2026-06-05) | MVP managed mode routes to free-tier models (OpenRouter free, Gemini free) whose upstream providers require training/logging enabled as a condition of free access. Because managed-mode egress is structurally capped at aggregate/redacted (no individual amounts, dates, merchants, notes — INV-EGR-01), the training surface is aggregate statistical context only. This is a marginal residual layered on the existing I-EGR-01 accepted risk. It does not extend to raw financial PII, which is unreachable in managed mode at MVP. Accepted by design (ADR-0011). |
 | BYO-key mode client-side-only consent enforcement | User is sole principal, key-holder, and data subject. Server enforcement would eliminate the mode's defining property. Disclosed to user. |
-| Passphrase loss = unrecoverable data    | Explicit design choice. Recovery is the JSON export. Mitigated by active export prompts. |
+| Passphrase loss with no recovery key and no device unlock = unrecoverable data | No server can help, by design (ADR-0019). Recovery is then the JSON export. Mitigated by offering both at setup and by active export prompts. |
+| Master key not rotated when the passphrase or recovery key changes | An old copy of the storage opens with the old secrets. Re-encrypting every record on a phone that may stop midway was judged worse (ADR-0019). |
 | Plaintext export file (MVP)            | Disclosed at export time. Encrypted export is post-MVP. |
 | Rate-limit state lost on edge restart  | Acceptable at current scale. Redis path documented. |
 | JWT cannot be revoked (stateless)      | Mitigated by 15-min token lifetime. Full revocation requires server state (post-MVP if needed). |

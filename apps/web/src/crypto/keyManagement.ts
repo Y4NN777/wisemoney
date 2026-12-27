@@ -11,8 +11,10 @@
  *   WebAuthn / biometric ──PRF──▶ wrapping key ──unseals──▶ raw bytes
  *     ──import──▶ master key (in memory)
  *
- * Recovery: passphrase is the root of trust. Losing it makes data unrecoverable.
- * The lossless JSON export (INV-PERS-03) is the documented recovery mechanism.
+ * Forgotten passphrase (ADR-0019): the master key never changes and data is never re-encrypted.
+ *   Device unlock and the recovery key each hold a wrapped copy of it; either can put a new
+ *   passphrase in place. After that the passphrase no longer gives the master key itself but the
+ *   key that unwraps it (phraseWrappedKey). Without one of them, only a backup brings data back.
  *
  * INV-KEY-03: no raw master key material is ever stored unwrapped in persistent storage.
  *
@@ -26,8 +28,10 @@ import { argon2id } from "hash-wasm";
 import { startAuthentication } from "@simplewebauthn/browser";
 import type { AuthenticationResponseJSON } from "@simplewebauthn/browser";
 import { db } from "../db/schema.ts";
+import type { KeyMetaRecord } from "../db/schema.ts";
 import type { MasterKey } from "./envelope.ts";
 import { seal, open } from "./envelope.ts";
+import { generateRecoveryCode, readRecoveryCode, recoveryWrappingKey } from "./recoveryCode.ts";
 
 
 // ---------------------------------------------------------------------------
@@ -463,22 +467,18 @@ export async function hasWebAuthnUnlock(): Promise<boolean> {
  * Add WebAuthn daily unlock to an existing vault.
  *
  * The session master key is a non-extractable CryptoKey (INV-KEY-03), so the raw
- * Argon2id bytes needed by wrapMasterKeyWithWebAuthn can only come from a fresh
+ * bytes needed by wrapMasterKeyWithWebAuthn can only come from a fresh
  * derivation: the caller collects the passphrase again. keyMeta is written only
  * after the wrap succeeds, so a failed registration leaves passphrase unlock intact.
  */
 export async function enableWebAuthnUnlock(passphrase: string): Promise<void> {
-  if (!(await verifyPassphrase(passphrase))) {
-    throw new Error("enableWebAuthnUnlock: incorrect passphrase");
-  }
-  const meta = await db.keyMeta.get("primary");
-  if (meta == null) throw new Error("enableWebAuthnUnlock: keyMeta not initialised");
-
-  const credentialId = await createWebAuthnCredential();
-  const { rawBytes } = await deriveMasterKeyWithRaw(passphrase, meta.argon2idParams, meta.argon2idSalt);
+  const rawBytes = await rawFromPassphrase(passphrase, await requireKeyMeta());
+  if (rawBytes == null) throw new Error("enableWebAuthnUnlock: incorrect passphrase");
   try {
+    const credentialId = await createWebAuthnCredential();
     const wrapped = await wrapMasterKeyWithWebAuthn(rawBytes, credentialId);
-    await db.keyMeta.put({ ...meta, ...wrapped });
+    // Only its own fields: the record may have changed while the device was asking.
+    await db.keyMeta.update("primary", wrapped);
   } finally {
     rawBytes.fill(0);
   }
@@ -486,9 +486,7 @@ export async function enableWebAuthnUnlock(passphrase: string): Promise<void> {
 
 /** Remove WebAuthn daily unlock; the passphrase path is untouched. */
 export async function disableWebAuthnUnlock(): Promise<void> {
-  const meta = await db.keyMeta.get("primary");
-  if (meta == null) return;
-  await db.keyMeta.put({ ...meta, webAuthnHandle: null, wrappedKey: null, wrappedIv: null });
+  await db.keyMeta.update("primary", { webAuthnHandle: null, wrappedKey: null, wrappedIv: null });
 }
 
 // ---------------------------------------------------------------------------
@@ -561,6 +559,18 @@ export async function unwrapMasterKeyWithWebAuthn(
   wrappedKey: Uint8Array,
   wrappedIv: Uint8Array
 ): Promise<MasterKey> {
+  const rawBytes = await rawFromDevice(webAuthnHandle, wrappedKey, wrappedIv);
+  // Import recovered bytes as the session master key (non-extractable,
+  // encrypt/decrypt only — F1).
+  try {
+    return asMasterKey(await importRawAsAesGcm256(rawBytes));
+  } finally {
+    rawBytes.fill(0);
+  }
+}
+
+/** Internal: the caller MUST zero the returned bytes. */
+async function rawFromDevice(webAuthnHandle: Uint8Array, wrappedKey: Uint8Array, wrappedIv: Uint8Array): Promise<Uint8Array> {
   const prfBytes = await assertPrfBytes(webAuthnHandle);
   let wrappingKey: CryptoKey;
   try {
@@ -571,21 +581,7 @@ export async function unwrapMasterKeyWithWebAuthn(
 
   // Open the wrapped envelope to recover the raw master key bytes.
   const wrappingMasterKey = { _brand: "MasterKey" as const, key: wrappingKey };
-  const rawBytes = await open(
-    { ciphertext: wrappedKey, iv: wrappedIv },
-    wrappingMasterKey
-  );
-
-  // Import recovered bytes as the session master key (non-extractable,
-  // encrypt/decrypt only — F1).
-  let cryptoKey: CryptoKey;
-  try {
-    cryptoKey = await importRawAsAesGcm256(rawBytes);
-  } finally {
-    rawBytes.fill(0);
-  }
-
-  return asMasterKey(cryptoKey);
+  return await open({ ciphertext: wrappedKey, iv: wrappedIv }, wrappingMasterKey);
 }
 
 // ---------------------------------------------------------------------------
@@ -687,28 +683,139 @@ export async function decryptBYOKey(
  * @param passphrase - candidate passphrase to verify
  */
 export async function verifyPassphrase(passphrase: string): Promise<boolean> {
-  const meta = await db.keyMeta.get("primary");
-  if (meta == null) {
-    throw new Error(
-      "verifyPassphrase: keyMeta not initialised — call setupMasterKey first"
-    );
-  }
+  return (await openWithPassphrase(passphrase)) != null;
+}
 
-  const { masterKey } = await deriveMasterKey(
-    passphrase,
-    meta.argon2idParams,
-    meta.argon2idSalt
-  );
-
+/** The session master key for a passphrase, or null when it is not the right one. */
+export async function openWithPassphrase(passphrase: string): Promise<MasterKey | null> {
+  const rawBytes = await rawFromPassphrase(passphrase, await requireKeyMeta());
+  if (rawBytes == null) return null;
   try {
-    const verification = await open(
-      { ciphertext: meta.verificationToken, iv: meta.verificationIv },
-      masterKey
-    );
-    verification.fill(0);
+    return asMasterKey(await importRawAsAesGcm256(rawBytes));
+  } finally {
+    rawBytes.fill(0);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Forgotten passphrase (ADR-0019)
+// ---------------------------------------------------------------------------
+
+/** What proves that a person may put a new passphrase in place. */
+export type KeySource =
+  | { kind: "recoveryKey"; code: string }
+  | { kind: "device" };
+
+async function requireKeyMeta(): Promise<KeyMetaRecord> {
+  const meta = await db.keyMeta.get("primary");
+  if (meta == null) throw new Error("keyMeta not initialised — call setupMasterKey first");
+  return meta;
+}
+
+/** True when these bytes are the space's master key: they open the known constant sealed at setup. */
+async function isMasterKey(rawBytes: Uint8Array, meta: KeyMetaRecord): Promise<boolean> {
+  try {
+    const masterKey = asMasterKey(await importRawAsAesGcm256(rawBytes));
+    (await open({ ciphertext: meta.verificationToken, iv: meta.verificationIv }, masterKey)).fill(0);
     return true;
   } catch {
-    // AES-GCM auth tag mismatch → wrong passphrase.
+    return false;
+  }
+}
+
+/**
+ * The one way from a passphrase to the master key, for spaces that never changed it (the derivation
+ * is the key) and for those that did (the derivation unwraps it). Null when it is not the right one.
+ * Internal: the caller MUST zero the returned bytes.
+ */
+async function rawFromPassphrase(passphrase: string, meta: KeyMetaRecord): Promise<Uint8Array | null> {
+  const { masterKey: derived, rawBytes } = await deriveMasterKeyWithRaw(passphrase, meta.argon2idParams, meta.argon2idSalt);
+  let candidate = rawBytes;
+  if (meta.phraseWrappedKey != null && meta.phraseWrappedIv != null) {
+    rawBytes.fill(0);
+    try {
+      candidate = await open({ ciphertext: meta.phraseWrappedKey, iv: meta.phraseWrappedIv }, derived);
+    } catch {
+      return null;
+    }
+  }
+  if (await isMasterKey(candidate, meta)) return candidate;
+  candidate.fill(0);
+  return null;
+}
+
+/** Internal: the caller MUST zero the returned bytes. Null when the source does not open this space. */
+async function rawFrom(source: KeySource, meta: KeyMetaRecord): Promise<Uint8Array | null> {
+  let candidate: Uint8Array;
+  if (source.kind === "device") {
+    if (meta.webAuthnHandle == null || meta.wrappedKey == null || meta.wrappedIv == null) return null;
+    candidate = await rawFromDevice(meta.webAuthnHandle, meta.wrappedKey, meta.wrappedIv);
+  } else {
+    const code = await readRecoveryCode(source.code);
+    if (code == null || meta.recoveryWrappedKey == null || meta.recoveryWrappedIv == null) return null;
+    try {
+      candidate = await open({ ciphertext: meta.recoveryWrappedKey, iv: meta.recoveryWrappedIv }, await recoveryWrappingKey(code));
+    } catch {
+      return null;
+    }
+  }
+  if (await isMasterKey(candidate, meta)) return candidate;
+  candidate.fill(0);
+  return null;
+}
+
+/** Whether a recovery key opens this space, to say so before a new passphrase is chosen. */
+export async function recoveryKeyOpens(code: string): Promise<boolean> {
+  const rawBytes = await rawFrom({ kind: "recoveryKey", code }, await requireKeyMeta());
+  rawBytes?.fill(0);
+  return rawBytes != null;
+}
+
+/**
+ * Puts a new passphrase in place and returns the session key, or null when the source does not open
+ * the space. One write, after everything has been proved: a failure leaves the old passphrase working.
+ * Device unlock and the recovery key stay valid, since the master key is the same.
+ */
+export async function changePassphrase(source: KeySource, passphrase: string, params: Argon2idParams = DEFAULT_ARGON2ID_PARAMS): Promise<MasterKey | null> {
+  const rawBytes = await rawFrom(source, await requireKeyMeta());
+  if (rawBytes == null) return null;
+  try {
+    const { masterKey: wrappingKey, salt } = await deriveMasterKey(passphrase, params, null);
+    const { ciphertext: phraseWrappedKey, iv: phraseWrappedIv } = await seal(rawBytes, wrappingKey);
+    const masterKey = asMasterKey(await importRawAsAesGcm256(rawBytes));
+    await db.keyMeta.update("primary", { argon2idSalt: salt, argon2idParams: params, phraseWrappedKey, phraseWrappedIv });
+    return masterKey;
+  } finally {
+    rawBytes.fill(0);
+  }
+}
+
+export async function hasRecoveryKey(): Promise<boolean> {
+  return (await db.keyMeta.get("primary"))?.recoveryWrappedKey != null;
+}
+
+/** A recovery key shown to the person but not in force until `save`: leaving the page keeps the old one. */
+export type PreparedRecoveryKey = { code: string; save: () => Promise<void> };
+
+/** Null when the passphrase is not the right one. */
+export async function prepareRecoveryKey(passphrase: string): Promise<PreparedRecoveryKey | null> {
+  const rawBytes = await rawFromPassphrase(passphrase, await requireKeyMeta());
+  if (rawBytes == null) return null;
+  try {
+    const code = await generateRecoveryCode();
+    const { ciphertext: recoveryWrappedKey, iv: recoveryWrappedIv } = await seal(rawBytes, await recoveryWrappingKey((await readRecoveryCode(code))!));
+    return { code, save: async () => { await db.keyMeta.update("primary", { recoveryWrappedKey, recoveryWrappedIv }); } };
+  } finally {
+    rawBytes.fill(0);
+  }
+}
+
+/** Device unlock with this device's own screen lock; never on a page opened by IP address, which WebAuthn refuses. */
+export async function isDeviceUnlockReady(): Promise<boolean> {
+  if (!isWebAuthnAvailable() || /^[\d.]+$|:/.test(window.location.hostname)) return false;
+  try {
+    return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+  } catch {
     return false;
   }
 }

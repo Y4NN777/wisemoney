@@ -14,8 +14,7 @@ vi.mock("@/db/schema.ts", () => ({ db: {
 import { createSpace } from "./createSpace.ts";
 
 const key = {} as never;
-const open = vi.fn();
-const space = { passphrase: "mangue tambour soleil panier", currency: "XOF", accountName: "Espèces", open };
+const space = { passphrase: "mangue tambour soleil panier", currency: "XOF", accountName: "Espèces" };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -24,19 +23,18 @@ beforeEach(() => {
 });
 
 describe("createSpace", () => {
-  it("encrypts with the given phrase, in the chosen currency, and opens the space", async () => {
-    await createSpace(space);
+  it("encrypts with the given phrase, in the chosen currency, and gives the key back", async () => {
+    expect(await createSpace(space)).toBe(key);
     expect(calls.setupMasterKey).toHaveBeenCalledWith(space.passphrase);
     expect(calls.setStoredBaseCurrency).toHaveBeenCalledWith("XOF", key);
     expect(calls.createAccount).toHaveBeenCalledWith(expect.objectContaining({ name: "Espèces", initialBalance: { minorUnits: 0, currency: "XOF" } }));
-    expect(open).toHaveBeenCalledWith(key);
     expect(calls.deleteKey).not.toHaveBeenCalled();
   });
 
-  it.each([["saving the first session", calls.saveFirstSessionState], ["opening", open]] as const)("leaves nothing behind when %s fails", async (_step, failing) => {
+  it.each([["saving the first session", calls.saveFirstSessionState], ["choosing the currency", calls.setStoredBaseCurrency]] as const)("leaves nothing behind when %s fails", async (_step, failing) => {
     failing.mockRejectedValueOnce(new Error("storage full"));
     await expect(createSpace(space)).rejects.toThrow("storage full");
-    expect(calls.deleteEvent).toHaveBeenCalledWith("event-1");
+    if (calls.createAccount.mock.calls.length > 0) expect(calls.deleteEvent).toHaveBeenCalledWith("event-1");
     expect(calls.deleteSettings).toHaveBeenCalledWith(["baseCurrency", "firstSession"]);
     expect(calls.deleteKey).toHaveBeenCalledWith("primary");
   });

@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import {
-  deriveMasterKey,
+  openWithPassphrase,
   setupMasterKey,
-  verifyPassphrase,
   unwrapMasterKeyWithWebAuthn,
 } from "../../crypto/keyManagement.ts";
 import type { MasterKey } from "../../crypto/envelope.ts";
@@ -13,7 +12,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { MasterKeyContext, VaultActionsContext } from "../../lib/masterKeyContext.ts";
 import { clearCachedMasterKey, getCachedMasterKey, setCachedMasterKey } from "../../lib/vaultUnlocked.ts";
 import { createSpace } from "../../lib/createSpace.ts";
-import { isPhraseStrongEnough, matchingPhrase, tidyPhrase } from "../../lib/privatePhrase.ts";
+import { isPhraseStrongEnough, phraseCandidates, tidyPhrase } from "../../lib/privatePhrase.ts";
 import { recordPassphraseUnlock } from "../../lib/deviceUnlockOffer.ts";
 import { isStandaloneDisplayMode } from "../../lib/displayMode.ts";
 import { eraseSpace } from "../../lib/eraseSpace.ts";
@@ -185,7 +184,7 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
     );
   } else if (flow === "setup") {
     content = (
-      <SetupFlow onBack={() => setFlow("landing")} onCreate={(passphrase, currency) => createSpace({ passphrase, currency, accountName: t("captureSheet.cashName"), open: openVault })} />
+      <SetupFlow onBack={() => setFlow("landing")} onCreate={(passphrase, currency) => createSpace({ passphrase, currency, accountName: t("captureSheet.cashName") })} onReady={openVault} />
     );
   } else if (flow === "unlock-passphrase") {
     content = (
@@ -198,7 +197,7 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
       />
     );
   } else if (flow === "forgot") {
-    content = <ForgotPhrase onBack={() => setFlow("landing")} onRetry={() => setFlow(vaultUnlockFlow)} onErase={eraseAndStartOver} />;
+    content = <ForgotPhrase onBack={() => setFlow("landing")} onRetry={() => setFlow(vaultUnlockFlow)} onUnlock={openVault} onErase={eraseAndStartOver} />;
   } else if (flow === "unlock-webauthn") {
     content = (
       <WebAuthnUnlock
@@ -378,19 +377,13 @@ function PassphraseUnlock({ onBack, onForgot, onUnlock, error, setError }: Passp
     setSubmitting(true);
     void (async () => {
       try {
-        const opening = await matchingPhrase(passphrase, verifyPassphrase);
-        if (opening == null) {
+        let masterKey: MasterKey | null = null;
+        for (const candidate of phraseCandidates(passphrase)) masterKey ??= await openWithPassphrase(candidate);
+        if (masterKey == null) {
           setError(t("keyUnlock.unlock.errors.incorrectPassphrase"));
           setSubmitting(false);
           return;
         }
-        const meta = await db.keyMeta.get("primary");
-        if (meta == null) throw new Error("keyMeta not found");
-        const { masterKey } = await deriveMasterKey(
-          opening,
-          meta.argon2idParams,
-          meta.argon2idSalt,
-        );
         recordPassphraseUnlock();
         await onUnlock(masterKey);
       } catch {
