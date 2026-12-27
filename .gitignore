@@ -43,3 +43,6 @@ research-sources/
 
 # Agent worktrees (local only)
 .claude/worktrees/
+
+# Local prototype, kept out of the repository
+/mockup/
