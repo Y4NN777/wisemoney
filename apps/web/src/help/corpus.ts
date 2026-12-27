@@ -18,7 +18,7 @@ export type ProductTask = {
   features: string[];
 };
 
-/** Backward-compatible name used by the help page and chat components. */
+/** The name the help page and chat use. */
 export type HelpSection = ProductTask;
 
 const fr: ProductTask[] = [

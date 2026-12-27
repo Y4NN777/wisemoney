@@ -86,7 +86,7 @@ const LABELS: Record<LiteracyLocale, { example: string; action: string; watchOut
   fr: { example: "**Exemple :**", action: "**À faire cette semaine :**", watchOut: "**Attention :**" },
 };
 
-/** The lesson as plain Markdown: the on-device answer, and the trusted context sent to the tutor. */
+/** The lesson as the server gives it to the tutor. */
 export function unitAsMarkdown(unit: LiteracyUnit): string {
   const labels = LABELS[unit.locale];
   return [

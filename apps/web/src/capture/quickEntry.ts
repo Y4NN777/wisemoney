@@ -85,8 +85,6 @@ const INCOME_VERBS = new Set([
 ]);
 const INCOME_NOUNS = new Set(["salaire", "vente", "ventes", "bourse", "dividende", "dividendes", "interets", "recette", "recettes", "salary", "income", "sale", "sales", "refund"]);
 
-// Tokens
-
 type Token = {
   /** As written, for the note. */
   raw: string;
@@ -169,8 +167,6 @@ function isNumberWord(key: string): boolean {
   return key in UNITS || key in TENS || HUNDRED.has(key) || THOUSAND.has(key) || MILLION.has(key);
 }
 
-// Numbers
-
 type NumberSpan = { start: number; end: number; value: number; how: "digits" | "words" };
 
 /** Value of a run of number words, French or English; null when the run is not a number. */
@@ -247,8 +243,6 @@ function findNumbers(tokens: readonly Token[]): NumberSpan[] {
   }
   return spans;
 }
-
-// Items, amounts, direction, note
 
 type Item = { start: number; end: number; numbers: NumberSpan[] };
 

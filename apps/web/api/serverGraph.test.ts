@@ -4,11 +4,10 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 /**
- * Vercel compiles each file reachable from a function and keeps import specifiers as written.
- * On the Node runtime a specifier ending in ".ts" (or a "@/" alias) then fails with
- * ERR_UNKNOWN_FILE_EXTENSION / ERR_MODULE_NOT_FOUND, and the function answers 500 on every
- * request. The client fallback hides it, so it can go unseen
- * for weeks. Every file a function can reach must import siblings with ".js" specifiers.
+ * Vercel compiles each file reachable from a function and keeps import specifiers as written. On the Node runtime
+ * a specifier ending in ".ts" (or a "@/" alias) then fails with ERR_UNKNOWN_FILE_EXTENSION or
+ * ERR_MODULE_NOT_FOUND, and the function answers 500 on every request, which the client's fallback hides. Every
+ * file a function can reach imports its siblings with ".js".
  */
 const apiDir = dirname(fileURLToPath(import.meta.url));
 const webDir = resolve(apiDir, "..");

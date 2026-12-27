@@ -1,27 +1,15 @@
 /**
- * Hybrid key-management module.
+ * Keys (ARCHITECTURE §7, INV-KEY-02/03, INV-PERS-02, NFR-SEC-05).
  *
- * ARCHITECTURE §7; INV-KEY-02/03; INV-PERS-02; NFR-SEC-05.
+ *   passphrase ──Argon2id──▶ master key ──AES-GCM──▶ every record, and the user's own provider keys
+ *   device unlock ──WebAuthn PRF──▶ wrapping key ──▶ master key
  *
- * Setup flow:
- *   passphrase ──Argon2id──▶ master key (in memory)
- *   master key ──AES-GCM──▶ encrypts IndexedDB store + BYO key material
+ * The master key never changes and data is never encrypted again (ADR-0019). Device unlock and the recovery key
+ * each hold a wrapped copy of it, and either can put a new passphrase in place; from then on the passphrase gives
+ * the key that unwraps it (phraseWrappedKey). Without one of them, only a backup brings the data back.
  *
- * Daily unlock flow:
- *   WebAuthn / biometric ──PRF──▶ wrapping key ──unseals──▶ raw bytes
- *     ──import──▶ master key (in memory)
- *
- * Forgotten passphrase (ADR-0019): the master key never changes and data is never re-encrypted.
- *   Device unlock and the recovery key each hold a wrapped copy of it; either can put a new
- *   passphrase in place. After that the passphrase no longer gives the master key itself but the
- *   key that unwraps it (phraseWrappedKey). Without one of them, only a backup brings data back.
- *
- * INV-KEY-03: no raw master key material is ever stored unwrapped in persistent storage.
- *
- * Key-usage minimization:
- *   All CryptoKey imports grant ONLY ["encrypt","decrypt"]. No wrapKey/unwrapKey
- *   usage is needed because wrapping is performed via seal() treating raw bytes as
- *   opaque plaintext — the underlying WebCrypto key is never passed to wrapKey.
+ * INV-KEY-03: the master key is never stored unwrapped. Wrapping goes through seal(), so no key is ever
+ * extractable.
  */
 
 import { argon2id } from "hash-wasm";
@@ -34,26 +22,17 @@ import { seal, open } from "./envelope.ts";
 import { generateRecoveryCode, readRecoveryCode, recoveryWrappingKey } from "./recoveryCode.ts";
 
 
-// Types
-
-/** Argon2id KDF parameters stored in keyMeta alongside the salt. */
 type Argon2idParams = {
-  /** Memory in KiB. Minimum 65536 (64 MiB) per ARCHITECTURE §7. */
+  /** KiB; at least 65536 (64 MiB, ARCHITECTURE §7). */
   memory: number;
-  /** Iteration count. Minimum 3. */
+  /** At least 3. */
   iterations: number;
-  /** Parallelism degree. */
   parallelism: number;
 };
 
-// Constants
-
 /**
- * Production-grade Argon2id parameters (ARCHITECTURE §7, NFR-SEC-05).
- * memory=65536 KiB (64 MiB), iterations=3, parallelism=1.
- * These are the minimum acceptable values; they may be hardened in a future
- * key-rotation pass without breaking backward compatibility because
- * the params are stored plaintext in keyMeta.
+ * The minimum allowed (ARCHITECTURE §7, NFR-SEC-05). Stored with each space, so raising them leaves existing
+ * spaces readable.
  */
 export const DEFAULT_ARGON2ID_PARAMS: Argon2idParams = {
   memory: 65_536,
@@ -61,32 +40,20 @@ export const DEFAULT_ARGON2ID_PARAMS: Argon2idParams = {
   parallelism: 1,
 };
 
-/**
- * Known-constant plaintext sealed into keyMeta as the verificationToken.
- * MUST NOT change between versions — changing it would invalidate all
- * existing stored verification tokens (treat as a schema constant).
- */
+/** Never change it: every existing space holds this constant, sealed, to recognise its passphrase. */
 const VERIFICATION_CONSTANT = new TextEncoder().encode(
   "wisemoney-master-key-verification-v1"
 );
 
-/**
- * Fixed application salt for the WebAuthn PRF evaluation input.
- * Must be stable across sessions — the PRF output is deterministically bound
- * to this value and the credential. Exactly 32 bytes.
- */
+/** Never change it: the PRF output, so every device unlock already set up, depends on it. 32 bytes. */
 const WEBAUTHN_PRF_APP_SALT: BufferSource = (() => {
-  // "wisemoney-prf-salt-v1" = 21 bytes; pad to exactly 32 with nulls.
   const buf = new Uint8Array(32);
   const src = new TextEncoder().encode("wisemoney-prf-salt-v1");
   buf.set(src);
   return buf;
 })();
 
-/**
- * Create a local WebAuthn credential for optional device unlock.
- * The credential is not an account credential and never leaves this browser.
- */
+/** Not an account: the credential only serves to unlock, and never leaves this browser. */
 export async function createWebAuthnCredential(): Promise<Uint8Array> {
   if (typeof PublicKeyCredential === "undefined" || navigator.credentials == null) {
     throw new Error("WebAuthn is not supported by this browser");
@@ -129,31 +96,14 @@ export async function createWebAuthnCredential(): Promise<Uint8Array> {
   return new Uint8Array(credential.rawId.slice(0));
 }
 
-// Internal helpers
-
-/**
- * Wrap raw key bytes as a typed MasterKey.
- * The `_brand` discriminant is present only at the type level (erased at
- * runtime), so we cast here — the shape is correct.
- */
 function asMasterKey(key: CryptoKey): MasterKey {
-  // Construct with explicit _brand so the object satisfies MasterKey without
-  // a type assertion. The brand is type-level only (erased at runtime).
   const mk: MasterKey = { _brand: "MasterKey", key };
   return mk;
 }
 
-/**
- * Import 32 raw bytes as a non-extractable AES-GCM-256 CryptoKey.
- *
- * Key usage is intentionally restricted to ["encrypt","decrypt"] only.
- * Wrapping is performed via seal() treating raw key bytes as opaque plaintext,
- * so wrapKey/unwrapKey usage is never required here.
- */
+/** Non-extractable, and allowed to encrypt and decrypt only. */
 async function importRawAsAesGcm256(raw: Uint8Array): Promise<CryptoKey> {
-  // Normalize to Uint8Array<ArrayBuffer> via slice() to satisfy TS 5.9's
-  // stricter typed-array generics: Web Crypto importKey requires an
-  // ArrayBuffer-backed BufferSource, not SharedArrayBuffer-backed.
+  // slice(): Web Crypto's types want a plain ArrayBuffer behind the view.
   const normalised: Uint8Array<ArrayBuffer> = raw.slice();
   try {
     return await crypto.subtle.importKey(
@@ -168,30 +118,16 @@ async function importRawAsAesGcm256(raw: Uint8Array): Promise<CryptoKey> {
   }
 }
 
-/**
- * Encode a Uint8Array credential id to the base64url string format required
- * by @simplewebauthn/browser. Avoids spread of large arrays (the WebAuthn spec
- * allows credential ids up to 1023 bytes).
- */
+/** Built byte by byte: a credential id can hold 1023 bytes, too many to spread as arguments. */
 function credentialIdToBase64Url(id: Uint8Array): string {
   let s = "";
   for (let i = 0; i < id.length; i++) s += String.fromCharCode(id[i] ?? 0);
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
 
-/**
- * Normalize a WebAuthn PRF result to a 32-byte Uint8Array.
- *
- * The PRF extension returns either an ArrayBuffer or a Uint8Array depending on
- * browser / @simplewebauthn version. This helper handles both:
- * byteOffset must be respected when wrapping an existing ArrayBuffer view.
- *
- * @throws if the result is not exactly 32 bytes.
- */
+/** Some browsers return an ArrayBuffer, others a view; a view may start inside a larger buffer. */
 function normalizePrfOutput(raw: ArrayBuffer | Uint8Array): Uint8Array {
   if (raw instanceof Uint8Array) {
-    // Slice to get a fresh buffer that starts at byte 0 and has byteLength=32,
-    // regardless of the view's byteOffset into its backing ArrayBuffer.
     if (raw.byteLength !== 32) {
       throw new Error(
         `normalizePrfOutput: expected 32 bytes, got ${raw.byteLength}`
@@ -200,7 +136,6 @@ function normalizePrfOutput(raw: ArrayBuffer | Uint8Array): Uint8Array {
     return raw.slice(0, 32);
   }
 
-  // ArrayBuffer path.
   if (raw.byteLength !== 32) {
     throw new Error(
       `normalizePrfOutput: expected 32 bytes, got ${raw.byteLength}`
@@ -209,17 +144,11 @@ function normalizePrfOutput(raw: ArrayBuffer | Uint8Array): Uint8Array {
   return new Uint8Array(raw);
 }
 
-/**
- * Run a WebAuthn PRF assertion for the given credential and return the
- * normalized 32-byte PRF output as a disposable Uint8Array.
- *
- * Caller is responsible for zeroing the returned buffer after use.
- */
+/** The caller must zero the returned bytes. */
 async function assertPrfBytes(credentialId: Uint8Array): Promise<Uint8Array> {
   const credentialIdBase64 = credentialIdToBase64Url(credentialId);
 
-  // Generate a fresh random challenge. The challenge is not verified server-side
-  // in the BYO-key / local flow; it satisfies the WebAuthn API requirement.
+  // Nobody verifies this challenge: there is no server. WebAuthn requires one.
   const challengeBytes = crypto.getRandomValues(new Uint8Array(32));
   let challengeStr = "";
   for (let i = 0; i < challengeBytes.length; i++) {
@@ -233,14 +162,8 @@ async function assertPrfBytes(credentialId: Uint8Array): Promise<Uint8Array> {
         challenge: btoa(challengeStr),
         allowCredentials: [{ id: credentialIdBase64, type: "public-key" }],
         userVerification: "required",
-        // @simplewebauthn/browser re-declares AuthenticationExtensionsClientInputs
-        // in its own esm/types/dom.d.ts without the `prf` property (predates the
-        // W3C WebAuthn L3 PRF extension). The global DOM lib (TS 5.9.3) carries
-        // the full definition including prf. Construct the extensions value as the
-        // global type, then cast through unknown to the narrower simplewebauthn
-        // type — structurally safe because both share the same field name and the
-        // PRF bytes are passed at runtime regardless of the static type visible
-        // at the call site.
+        // @simplewebauthn/browser declares its own extension type without `prf`; the DOM's has it. Same object,
+        // hence the cast.
         extensions: {
           prf: { eval: { first: WEBAUTHN_PRF_APP_SALT } },
         } as unknown as AuthenticationExtensionsClientInputs,
@@ -252,7 +175,6 @@ async function assertPrfBytes(credentialId: Uint8Array): Promise<Uint8Array> {
     );
   }
 
-  // clientExtensionResults carries prf.results.first when PRF is supported.
   const prfFirst = (
     authResponse.clientExtensionResults as {
       prf?: { results?: { first?: ArrayBuffer | Uint8Array } };
@@ -269,25 +191,9 @@ async function assertPrfBytes(credentialId: Uint8Array): Promise<Uint8Array> {
   return normalizePrfOutput(prfFirst);
 }
 
-// deriveMasterKey (public API — unchanged from v1)
-
 /**
- * Derive the master key from a passphrase using Argon2id (hash-wasm).
- *
- * - If salt is null, generates a fresh 16-byte random salt (setup path).
- * - Runs Argon2id with memory >= 64 MiB, iterations >= 3 (ARCHITECTURE §7).
- * - Derives 32 raw bytes → imports as AES-GCM-256 CryptoKey (encrypt/decrypt only).
- * - Zeroes the intermediate raw buffer immediately after import.
- * - Salt and params are returned so the caller can persist them to keyMeta
- *   (they are public KDF parameters — not secrets — INV-KEY-03).
- *
- * NFR-SEC-05: passphrase strength is a caller responsibility. This function
- * does not block on low entropy — surface a warning in the UI layer before
- * calling here if passphrase strength validation is required.
- *
- * @param passphrase - raw user passphrase (never stored, never logged)
- * @param params     - Argon2id params; use DEFAULT_ARGON2ID_PARAMS on first setup
- * @param salt       - existing salt from keyMeta on restore/unlock; null on setup
+ * The master key from a passphrase; without a salt, a new one is drawn (setup). Salt and parameters are public and
+ * come back to be stored (INV-KEY-03). Passphrase strength is judged by the screens (NFR-SEC-05), not here.
  */
 export async function deriveMasterKey(
   passphrase: string,
@@ -297,26 +203,14 @@ export async function deriveMasterKey(
   const { masterKey, salt: effectiveSalt, params: effectiveParams, rawBytes } =
     await deriveMasterKeyWithRaw(passphrase, params, salt);
 
-  // Zero the raw bytes immediately — public callers must not receive them.
   rawBytes.fill(0);
 
   return { masterKey, salt: effectiveSalt, params: effectiveParams };
 }
 
-// deriveMasterKeyWithRaw (internal — caller must zero rawBytes)
-
 /**
- * Internal variant of deriveMasterKey that returns the raw Argon2id output
- * BEFORE zeroing, so it can be threaded through to wrapMasterKeyWithWebAuthn.
- *
- * CONTRACT: the caller MUST zero rawBytes (rawBytes.fill(0)) as soon as it is
- * no longer needed. This function must never be exported — it exists solely to
- * allow setupMasterKey to hand raw bytes to the WebAuthn wrap path without
- * requiring an extractable CryptoKey (which would violate INV-KEY-03).
- *
- * Raw bytes flow: deriveMasterKeyWithRaw →
- * setupMasterKey → wrapMasterKeyWithWebAuthn → zeroed inside wrap → then
- * setupMasterKey zeroes its own copy too.
+ * Internal, never exported: gives the raw bytes, which the caller MUST zero. Only wrapping needs them, since the
+ * key itself cannot be extracted (INV-KEY-03).
  */
 async function deriveMasterKeyWithRaw(
   passphrase: string,
@@ -331,7 +225,6 @@ async function deriveMasterKeyWithRaw(
   const effectiveSalt: Uint8Array =
     salt ?? crypto.getRandomValues(new Uint8Array(16));
 
-  // hash-wasm argon2id: outputType "binary" returns raw Uint8Array (no hex encoding).
   const raw = await argon2id({
     password: passphrase,
     salt: effectiveSalt,
@@ -342,8 +235,6 @@ async function deriveMasterKeyWithRaw(
     outputType: "binary",
   });
 
-  // Import a non-extractable CryptoKey. The raw buffer is NOT zeroed here —
-  // that is the caller's responsibility (see contract above).
   let cryptoKey: CryptoKey;
   try {
     cryptoKey = await importRawAsAesGcm256(raw);
@@ -360,31 +251,9 @@ async function deriveMasterKeyWithRaw(
   };
 }
 
-// setupMasterKey
-
 /**
- * First-time setup: derive the master key from a passphrase, seal a
- * verificationToken, and persist keyMeta to Dexie.
- *
- * If credentialId is provided, also wraps the master key for WebAuthn-backed
- * daily unlock by calling wrapMasterKeyWithWebAuthn with the raw key bytes
- * before they are zeroed. If the PRF extension is unsupported by the
- * authenticator, the error surfaces to the caller — setup is NOT aborted
- * (passphrase path remains usable; webAuthnHandle/wrappedKey/wrappedIv stay null).
- *
- * Writes:
- *   keyMeta["primary"] = {
- *     id, argon2idSalt, argon2idParams,
- *     webAuthnHandle: <credentialId | null>,
- *     wrappedKey: <ciphertext | null>,
- *     wrappedIv: <iv | null>,
- *     verificationToken, verificationIv
- *   }
- *
- * @param passphrase   - raw user passphrase (never stored)
- * @param params       - Argon2id params; defaults to DEFAULT_ARGON2ID_PARAMS
- * @param credentialId - WebAuthn credential handle; omit to skip WebAuthn setup
- * @returns the in-memory MasterKey for the current session
+ * Creates the space's key record. With a credential, device unlock is set up too; when the authenticator cannot,
+ * the error reaches the caller and nothing is written.
  */
 export async function setupMasterKey(
   passphrase: string,
@@ -438,8 +307,6 @@ export async function setupMasterKey(
   }
 }
 
-// Device unlock after setup (Settings > Security)
-
 /** True when the browser exposes WebAuthn at all; PRF support is only known at registration. */
 export function isWebAuthnAvailable(): boolean {
   return typeof PublicKeyCredential !== "undefined" && typeof navigator !== "undefined" && navigator.credentials != null;
@@ -451,12 +318,9 @@ export async function hasWebAuthnUnlock(): Promise<boolean> {
 }
 
 /**
- * Add WebAuthn daily unlock to an existing vault.
- *
- * The session master key is a non-extractable CryptoKey (INV-KEY-03), so the raw
- * bytes needed by wrapMasterKeyWithWebAuthn can only come from a fresh
- * derivation: the caller collects the passphrase again. keyMeta is written only
- * after the wrap succeeds, so a failed registration leaves passphrase unlock intact.
+ * Adds device unlock to an existing space. The session key cannot be extracted (INV-KEY-03), so the passphrase is
+ * asked again to derive the bytes to wrap. Written only after the wrap worked: a failure leaves the passphrase as
+ * it was.
  */
 export async function enableWebAuthnUnlock(passphrase: string): Promise<void> {
   const meta = await requireKeyMeta();
@@ -471,30 +335,13 @@ export async function enableWebAuthnUnlock(passphrase: string): Promise<void> {
   }
 }
 
-/** Remove WebAuthn daily unlock; the passphrase path is untouched. */
 export async function disableWebAuthnUnlock(): Promise<void> {
   await db.keyMeta.update("primary", { webAuthnHandle: null, wrappedKey: null, wrappedIv: null });
 }
 
-// wrapMasterKeyWithWebAuthn / unwrapMasterKeyWithWebAuthn
-
 /**
- * Wrap the raw master key bytes for WebAuthn-backed daily unlock.
- *
- * Uses the WebAuthn PRF extension (@simplewebauthn/browser v13).
- * The PRF output is a 32-byte deterministic value bound to the authenticator
- * credential and the fixed WEBAUTHN_PRF_APP_SALT. That output is imported as
- * a non-extractable AES-GCM wrapping key (encrypt/decrypt only), then used
- * to seal the raw master key bytes via seal(). The raw key bytes and PRF bytes
- * are zeroed before returning.
- *
- * BROWSER-ONLY: requires a WebAuthn authenticator with PRF (hmac-secret)
- * extension support. Integration verification uses Chrome's virtual CTAP2
- * authenticator; real-device behavior remains browser/platform dependent.
- *
- * @param rawMasterKeyBytes - 32 raw Argon2id output bytes (CALLER MUST ZERO after call)
- * @param credentialId      - WebAuthn credential handle (from registration)
- * @returns { webAuthnHandle, wrappedKey, wrappedIv }
+ * Seals the raw master key under a key the authenticator derives (WebAuthn PRF). Browser only. The caller MUST
+ * zero its own copy of the bytes.
  */
 export async function wrapMasterKeyWithWebAuthn(
   rawMasterKeyBytes: Uint8Array,
@@ -525,28 +372,12 @@ export async function wrapMasterKeyWithWebAuthn(
   }
 }
 
-/**
- * Unwrap the master key using WebAuthn (daily unlock path).
- *
- * Runs a PRF assertion with the stored credential, imports the PRF output as
- * the wrapping key, opens the wrapped envelope, imports the recovered raw bytes
- * as a non-extractable session master key, then zeros the raw bytes.
- *
- * BROWSER-ONLY: requires a real WebAuthn authenticator with PRF support.
- *
- * @param webAuthnHandle - stored credential handle (from keyMeta)
- * @param wrappedKey     - AES-GCM ciphertext of raw master key bytes (from keyMeta)
- * @param wrappedIv      - nonce for wrappedKey seal (from keyMeta)
- * @returns in-memory MasterKey for the current session
- */
 export async function unwrapMasterKeyWithWebAuthn(
   webAuthnHandle: Uint8Array,
   wrappedKey: Uint8Array,
   wrappedIv: Uint8Array
 ): Promise<MasterKey> {
   const rawBytes = await rawFromDevice(webAuthnHandle, wrappedKey, wrappedIv);
-  // Import recovered bytes as the session master key (non-extractable,
-  // encrypt/decrypt only).
   try {
     return asMasterKey(await importRawAsAesGcm256(rawBytes));
   } finally {
@@ -554,7 +385,7 @@ export async function unwrapMasterKeyWithWebAuthn(
   }
 }
 
-/** Internal: the caller MUST zero the returned bytes. */
+/** The caller MUST zero the returned bytes. */
 async function rawFromDevice(webAuthnHandle: Uint8Array, wrappedKey: Uint8Array, wrappedIv: Uint8Array): Promise<Uint8Array> {
   const prfBytes = await assertPrfBytes(webAuthnHandle);
   let wrappingKey: CryptoKey;
@@ -564,29 +395,11 @@ async function rawFromDevice(webAuthnHandle: Uint8Array, wrappedKey: Uint8Array,
     prfBytes.fill(0);
   }
 
-  // Open the wrapped envelope to recover the raw master key bytes.
   const wrappingMasterKey = { _brand: "MasterKey" as const, key: wrappingKey };
   return await open({ ciphertext: wrappedKey, iv: wrappedIv }, wrappingMasterKey);
 }
 
-// storeBYOKey / decryptBYOKey
-
-/**
- * Encrypt a BYO provider API key for at-rest storage (INV-KEY-02/03).
- *
- * Seals the raw API key under the session master key and writes the resulting
- * envelope to the byoProviderKeys Dexie store. The raw key is zeroed from its
- * Uint8Array representation after sealing; the JS string parameter itself
- * cannot be zeroed (JS strings are immutable/GC-managed — the caller should
- * avoid retaining the reference longer than necessary).
- *
- * The encrypted key is NEVER sent to the managed edge (INV-KEY-02). It is
- * decrypted in-memory only for the duration of a provider call.
- *
- * @param providerId - e.g. "openai", "gemini" (plaintext PK in byoProviderKeys)
- * @param rawApiKey  - raw string API key
- * @param masterKey  - session master key
- */
+/** Seals a provider key of the user's own (INV-KEY-02/03). It never goes to the edge. */
 export async function storeBYOKey(
   providerId: string,
   rawApiKey: string,
@@ -611,18 +424,7 @@ export async function storeBYOKey(
   });
 }
 
-/**
- * Decrypt a BYO provider API key for a single provider call (INV-KEY-02).
- *
- * Decrypts in-memory only. The returned string must be used immediately and
- * the reference discarded — do not persist, log, or pass the result beyond
- * the immediate provider call. The key is never transmitted to the managed
- * edge (INV-KEY-02).
- *
- * @param providerId - provider identifier as stored in byoProviderKeys
- * @param masterKey  - session master key
- * @returns raw API key string — caller must discard after use; do not persist or log
- */
+/** For one provider call: use the key at once, never store, log or pass it on (INV-KEY-02). */
 export async function decryptBYOKey(
   providerId: string,
   masterKey: MasterKey
@@ -646,23 +448,7 @@ export async function decryptBYOKey(
   }
 }
 
-// verifyPassphrase
-
-/**
- * Verify that a passphrase is correct without exposing the master key.
- *
- * Reads keyMeta["primary"], re-derives the key with the stored salt + params,
- * and attempts to decrypt the verificationToken with the verificationIv.
- * Returns true iff decryption succeeds (AEAD tag validates → passphrase correct).
- * Returns false on any decryption failure (wrong passphrase or corrupted token).
- *
- * The AEAD rejection is intentionally caught here and converted to false —
- * this is the correct pattern for passphrase verification (the auth tag IS
- * the verification mechanism). Contrast with open(), which lets rejection
- * propagate for data integrity purposes.
- *
- * @param passphrase - candidate passphrase to verify
- */
+/** A failed decryption is the answer here, not an error: the authentication tag is what tells a wrong passphrase. */
 export async function verifyPassphrase(passphrase: string): Promise<boolean> {
   return (await openWithPassphrase(passphrase)) != null;
 }
@@ -678,9 +464,6 @@ export async function openWithPassphrase(passphrase: string): Promise<MasterKey 
   }
 }
 
-// Forgotten passphrase (ADR-0019)
-
-/** What proves that a person may put a new passphrase in place. */
 export type KeySource =
   | { kind: "recoveryKey"; code: string }
   | { kind: "device" };
@@ -790,7 +573,6 @@ export async function hasRecoveryKey(): Promise<boolean> {
 /** A recovery key shown to the person but not in force until `save`: leaving the page keeps the old one. */
 export type PreparedRecoveryKey = { code: string; save: () => Promise<void> };
 
-/** Null when the passphrase is not the right one. */
 export async function prepareRecoveryKey(passphrase: string): Promise<PreparedRecoveryKey | null> {
   const meta = await requireKeyMeta();
   const rawBytes = await rawFromPassphrase(passphrase, meta);

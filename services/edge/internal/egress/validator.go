@@ -1,19 +1,6 @@
-// Package egress implements the structural payload cap for managed-mode egress
-// enforcement (AQ-01 resolution, THREAT_MODEL §3 Option C, INV-EGR-03a).
-//
-// Enforcement model:
-//
-//  1. Every managed AI request must conform
-//     to the aggregate-only schema (FR-CONSENT-07 / INV-EGR-01 ceiling). Any
-//     payload containing fields that can only appear in full-egress contexts
-//     (individual transaction amounts, dates, merchant names, free-text notes) is
-//     REJECTED with 400. The client's claimed egress level is not trusted —
-//     the payload is inspected structurally.
-//  2. Schema definitions for redacted-egress payloads are versioned here.
-//     Additions to the aggregate-only schema require an edge deployment.
-//
-// This package does NOT interpret financial semantics — it enforces schema shape.
-// No domain logic lives on the edge.
+// Package egress refuses a managed AI request that carries more than aggregates (INV-EGR-03a, INV-EGR-01,
+// FR-CONSENT-07, THREAT_MODEL §3). It inspects the payload itself and ignores the level the client claims.
+// It knows the shape of the fields, not what they mean.
 package egress
 
 import (
@@ -43,20 +30,16 @@ type redactedPayload struct {
 	TrendDirection          map[string]string        `json:"trendDirection"`
 }
 
-// Validator enforces egress schema shape at the edge boundary.
+// Validator checks a payload against the aggregate-only schema.
 type Validator struct{}
 
-// NewValidator constructs a Validator.
 func NewValidator() *Validator { return &Validator{} }
 
-// Validate checks that a managed payload matches the aggregate-only schema.
-// Returns a non-nil error with a descriptive message on violation.
-// On error the handler must return 400 to the client (INV-EGR-03a).
+// Validate returns an error for any field outside the schema; the handler must answer 400.
 func (v *Validator) Validate(payload json.RawMessage) error {
 	return v.validateRedacted(payload)
 }
 
-// validateRedacted enforces the exact aggregate-only payload schema.
 func (v *Validator) validateRedacted(payload json.RawMessage) error {
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal(payload, &fields); err != nil {

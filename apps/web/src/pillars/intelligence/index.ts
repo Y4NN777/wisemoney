@@ -12,12 +12,9 @@ export type IntelligenceFeatureId =
   | "pattern_detection";
 
 export type { AIResult, ProviderUnavailableSignal } from "@/ai/orchestration.ts";
-/** Prompt cap surfaced for the assistant input; the orchestration client enforces it. */
+/** Shown under the box; ai/orchestration.ts enforces it. */
 export { MAX_AI_PROMPT_LENGTH } from "@/ai/orchestration.ts";
 
-/**
- * Request an AI-driven insight for the current financial state.
- */
 export async function requestInsight(
   featureId: IntelligenceFeatureId,
   snapshot: FinancialStateSnapshot,
@@ -26,9 +23,6 @@ export async function requestInsight(
   return requestAI(featureId, "reasoning", snapshot, masterKey);
 }
 
-/**
- * Request a spending recommendation.
- */
 export async function requestRecommendation(
   featureId: IntelligenceFeatureId,
   snapshot: FinancialStateSnapshot,
@@ -37,9 +31,6 @@ export async function requestRecommendation(
   return requestAI(featureId, "reasoning", snapshot, masterKey);
 }
 
-/**
- * Request a financial prediction (e.g. next-month cash flow).
- */
 export async function requestPrediction(
   featureId: IntelligenceFeatureId,
   snapshot: FinancialStateSnapshot,
@@ -48,9 +39,6 @@ export async function requestPrediction(
   return requestAI(featureId, "classification", snapshot, masterKey);
 }
 
-/**
- * Detect behavioural patterns in financial data.
- */
 export async function detectPatterns(
   featureId: IntelligenceFeatureId,
   snapshot: FinancialStateSnapshot,

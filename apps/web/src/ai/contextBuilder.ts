@@ -2,12 +2,7 @@ import { readTransactionsInRange, replayUpTo, type FinancialStateSnapshot } from
 import type { FullEgressContext } from "@/consent/redaction.ts";
 import type { MasterKey } from "@/crypto/envelope.ts";
 
-/**
- * Build a full egress context from the current financial state snapshot.
- *
- * Computes aggregated context from the snapshot fields, and decrypts
- * individual transactions from the event store when full detail is needed.
- */
+/** Single movements are decrypted only when full detail is asked for. */
 export async function buildContext(
   snapshot: FinancialStateSnapshot,
   masterKey: MasterKey
@@ -49,10 +44,6 @@ export async function buildContext(
   };
 }
 
-/**
- * Load the most recent transactions within the snapshot's period window.
- * Decrypts each event's payload to extract transaction details.
- */
 async function loadRecentTransactions(
   snapshot: FinancialStateSnapshot,
   masterKey: MasterKey
@@ -79,9 +70,7 @@ async function loadRecentTransactions(
   }));
 }
 
-/**
- * Compute trend direction per category against the immediately preceding month.
- */
+/** Against the month just before. */
 export function computeTrends(
   current: Record<string, { minorUnits: number; currency: string }>,
   previous: Record<string, { minorUnits: number; currency: string }>

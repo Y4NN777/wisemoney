@@ -5,7 +5,6 @@ import type { ManageSection } from "@/routes/capture.tsx";
 import AccountsSection from "./AccountsSection.tsx";
 import CategoriesSection from "./CategoriesSection.tsx";
 
-/** One screen, two tabs: accounts and categories. */
 export default function AccountsCategoriesSection({ initialSection = "accounts" }: { initialSection?: ManageSection }) {
   const { t } = useTranslation();
   const { data: snapshot } = useFinancialState();

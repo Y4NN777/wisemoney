@@ -1,16 +1,5 @@
 package provider
 
-// router.go implements cross-provider fallback routing (FR-AIORCH-05,
-// ARCHITECTURE §9). Each task type has a primary and an ordered fallback chain
-// across different providers. Same-provider retry does NOT satisfy FR-AIORCH-05.
-//
-// Provider registration is operator-configurable through API-key presence.
-// Route order and provider endpoint URLs remain hardcoded (M-PROXY-01).
-//
-// Graceful degradation (INV-PROXY-04): if every provider in the chain for a task
-// type is unavailable, Router.Dispatch returns an error. The handler surfaces a
-// clear user message. Financial State is not affected.
-
 import (
 	"context"
 	"encoding/json"
@@ -21,7 +10,7 @@ import (
 	"github.com/y4nn/wisemoney/services/edge/internal/config"
 )
 
-// ErrUnknownTaskType identifies a client contract error, not provider outage.
+// ErrUnknownTaskType is the client's mistake, not a provider outage.
 var ErrUnknownTaskType = errors.New("unknown task type")
 
 const (
@@ -29,9 +18,8 @@ const (
 	defaultProviderDispatchTimeout = 55 * time.Second
 )
 
-// taskRouting maps task type names to an ordered list of provider names.
-// Primary is index 0; fallbacks are subsequent entries on different providers.
-// All entries must refer to providers registered in Router.providers.
+// taskRouting gives the providers of each task, in the order they are tried. One without an API key is
+// skipped.
 var taskRouting = map[string][]string{
 	"reasoning":      {"openrouter", "gemini", "deepseek"},
 	"classification": {"openrouter", "gemini", "deepseek"},
@@ -39,21 +27,18 @@ var taskRouting = map[string][]string{
 	"summarization":  {"openrouter", "gemini", "deepseek"},
 }
 
-// IsSupportedTaskType reports whether taskType has a configured routing contract.
 func IsSupportedTaskType(taskType string) bool {
 	_, ok := taskRouting[taskType]
 	return ok
 }
 
-// Router selects the appropriate provider adapter for a task type and applies
-// the cross-provider fallback chain.
+// Router tries the providers of a task in order.
 type Router struct {
 	providers       map[string]Provider
 	attemptTimeout  time.Duration
 	dispatchTimeout time.Duration
 }
 
-// NewRouter constructs the Router with all provider adapters registered.
 func NewRouter(cfg *config.Config) *Router {
 	r := &Router{
 		providers:       make(map[string]Provider),
@@ -72,9 +57,7 @@ func NewRouter(cfg *config.Config) *Router {
 	return r
 }
 
-// Dispatch routes a request to the primary provider for the task type and
-// falls back through the chain on failure (FR-AIORCH-05).
-// userID is the JWT sub — included for isolation bookkeeping, not for routing logic.
+// Dispatch returns the first answer. userID is not used to choose a provider.
 func (r *Router) Dispatch(ctx context.Context, userID, taskType string, payload json.RawMessage) (*NormalizedResponse, error) {
 	chain, ok := taskRouting[taskType]
 	if !ok {
@@ -109,18 +92,15 @@ func (r *Router) Dispatch(ctx context.Context, userID, taskType string, payload 
 			return nil, fmt.Errorf("provider: request cancelled: %w", ctx.Err())
 		}
 
-		// Only continue fallback on availability errors (FR-AIORCH-05).
-		// Non-availability errors (e.g. bad request) should not trigger fallback.
+		// Another provider would refuse a bad request too: only an unavailable one is worth replacing.
 		if errors.Is(err, ErrProviderUnavailable) {
 			lastErr = err
 			continue
 		}
 
-		// Permanent error — stop fallback chain.
 		return nil, fmt.Errorf("provider %s: %w", name, err)
 	}
 
-	// All providers exhausted (INV-PROXY-04: fail closed, never fabricate).
 	if lastErr == nil {
 		lastErr = ErrProviderUnavailable
 	}

@@ -1,23 +1,8 @@
 /**
- * edgeClient.ts — typed HTTP client for the WiseMoney edge auth API.
- *
- * ARCHITECTURE §3 (managed mode); INV-AUTH-01/02/03; FR-AUTH-01/02/03.
- *
- * This module is the SOLE place in the client that issues raw fetch() calls to
- * the edge. Components use the session store (src/auth/session.ts) which calls
- * these functions. No component calls fetch itself.
- *
- * Base URL is read from import.meta.env.VITE_EDGE_BASE_URL at call time so that
- * tests can stub it without module-level side-effects.
- *
- * All non-2xx responses are mapped to EdgeAuthError with the HTTP status code.
- * No response body is logged — access tokens and refresh tokens must not appear
- * in any logging surface (INV-AUTH-06).
+ * Calls to the edge (ARCHITECTURE §3, managed mode; INV-AUTH-01/02/03). Nothing else in the client calls it.
+ * Responses are never logged: they carry tokens (INV-AUTH-06).
  */
 
-// Types
-
-/** Shape returned by /v1/auth/login and /v1/auth/refresh. */
 export type AuthTokenResponse = {
   access_token: string;
   refresh_token: string;
@@ -25,23 +10,16 @@ export type AuthTokenResponse = {
   expires_in: number; // seconds until access token expiry
 };
 
-/** Request body for /v1/auth/register and /v1/auth/login. */
 type CredentialsRequest = {
   email: string;
   password: string;
 };
 
-/** Request body for /v1/auth/refresh. */
 type RefreshRequest = {
   refresh_token: string;
 };
 
-/**
- * Typed error thrown when the edge returns a non-2xx status.
- *
- * Callers may inspect `.status` to distinguish 401 Unauthorized (expired /
- * revoked token → re-login required) from 4xx/5xx operational errors.
- */
+/** `status` tells an expired or revoked token (401: log in again) from an outage. */
 export class EdgeAuthError extends Error {
   readonly status: number;
 
@@ -52,21 +30,14 @@ export class EdgeAuthError extends Error {
   }
 }
 
-// Internal helpers
-
 const REQUEST_TIMEOUT_MS = 30_000;
 
-/** Resolve the edge base URL from the Vite env variable. */
 function baseUrl(): string {
-  // import.meta.env.VITE_EDGE_BASE_URL is injected by Vite at build time.
-  // In test environments it is set by the vi.stubEnv() / process.env bridge.
-  // Trim trailing slash so callers can concatenate paths with a leading slash.
+  // Read at each call, so a test can set it.
   const raw: string = import.meta.env.VITE_EDGE_BASE_URL ?? "";
   const url = raw.replace(/\/$/, "");
 
-  // CWE-319: self-contained HTTPS guard so the guarantee travels with this
-  // module regardless of entry point. Bypass only in dev/test where TLS is
-  // not available (explicit allow-list; defaults to enforcing).
+  // CWE-319: refuses plain HTTP outside development and tests, whichever screen the call comes from.
   const mode: string = import.meta.env.MODE ?? "";
   if (mode !== "test" && mode !== "development") {
     if (!url.startsWith("https://")) {
@@ -77,15 +48,6 @@ function baseUrl(): string {
   return url;
 }
 
-/**
- * Issue a POST request to the edge and return the parsed JSON response.
- *
- * Throws EdgeAuthError on any non-2xx status. The body is parsed as JSON;
- * if parsing fails the raw status text is used as the error message.
- *
- * `authorization` is optional — omit for unauthenticated endpoints (register,
- * login, refresh all use the token in the body, not a Bearer header).
- */
 async function post<TBody, TResponse>(
   path: string,
   body: TBody,
@@ -110,7 +72,6 @@ async function post<TBody, TResponse>(
   });
 
   if (!response.ok) {
-    // Attempt to extract a message from the body; fall back to statusText.
     let message = response.statusText;
     try {
       const errBody = (await response.json()) as { message?: string };
@@ -118,7 +79,7 @@ async function post<TBody, TResponse>(
         message = errBody.message;
       }
     } catch {
-      // JSON parse failed — use statusText as message (already set above).
+      // The body is not JSON: the status text stands.
     }
     throw new EdgeAuthError(response.status, message);
   }
@@ -144,15 +105,7 @@ function parseAuthTokenResponse(value: unknown): AuthTokenResponse {
   return response as AuthTokenResponse;
 }
 
-// Public API
-
-/**
- * Register a new account on the edge.
- *
- * POST /v1/auth/register {email, password} → 201 (no token in response body).
- * The edge returns 201 with an empty or minimal body on success.
- * Throws EdgeAuthError on failure (e.g. 409 email already exists).
- */
+/** 201 without a token: the caller follows with a login. 409 when the email is taken. */
 export async function registerUser(
   email: string,
   password: string
@@ -161,12 +114,6 @@ export async function registerUser(
   await post<CredentialsRequest, unknown>("/v1/auth/register", body);
 }
 
-/**
- * Log in with credentials and obtain an access + refresh token pair.
- *
- * POST /v1/auth/login {email, password} → 200 {access_token, refresh_token, …}
- * Throws EdgeAuthError on failure (e.g. 401 bad credentials).
- */
 export async function loginUser(
   email: string,
   password: string
@@ -175,14 +122,7 @@ export async function loginUser(
   return parseAuthTokenResponse(await post<CredentialsRequest, unknown>("/v1/auth/login", body));
 }
 
-/**
- * Exchange a refresh token for a fresh access + refresh token pair.
- *
- * POST /v1/auth/refresh {refresh_token} → 200 {access_token, refresh_token, …}
- * The edge invalidates the submitted refresh token on success (rotation).
- * Throws EdgeAuthError on failure — 401 means the token is expired or revoked;
- * the session module must clear the local session on this status.
- */
+/** The token sent is dead once this succeeds. A 401 means the session is over: the caller clears it. */
 export async function refreshSession(
   refreshToken: string,
   signal?: AbortSignal,
@@ -191,9 +131,6 @@ export async function refreshSession(
   return parseAuthTokenResponse(await post<RefreshRequest, unknown>("/v1/auth/refresh", body, undefined, signal));
 }
 
-// AI proxy
-
-/** Response shape from POST /v1/ai/proxy (ARCHITECTURE §10a). */
 type AiProxyResponse = {
   content: string;
   provider: string;
@@ -214,20 +151,8 @@ function parseAiProxyResponse(value: unknown): AiProxyResponse {
 }
 
 /**
- * POST /v1/ai/proxy — forward a shaped egress context to the AI proxy.
- *
- * Headers per ARCHITECTURE §10a:
- *   Authorization: Bearer <accessToken>
- *   X-Egress-Level: redacted
- *   X-Feature: <featureId>
- *
- * Responses:
- *   200 → { content, provider }
- *   401 → EdgeAuthError(401) — token invalid/expired; caller should refresh once
- *   503 → EdgeAuthError(503) — all providers unavailable (INV-PROXY-04)
- *   400 → EdgeAuthError(400) — egress violation (structural payload cap)
- *
- * Throws EdgeAuthError for all non-2xx responses.
+ * 401: the caller refreshes once and tries again. 503: every provider is down (INV-PROXY-04). 400: the payload
+ * went over the redacted ceiling (ARCHITECTURE §10a).
  */
 export async function postAiProxy(args: {
   accessToken: string;
@@ -268,7 +193,7 @@ export async function postAiProxy(args: {
         message = errBody.message;
       }
     } catch {
-      // JSON parse failed — use statusText as message (already set above).
+      // The body is not JSON: the status text stands.
     }
     throw new EdgeAuthError(response.status, message);
   }

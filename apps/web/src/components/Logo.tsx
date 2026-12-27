@@ -1,5 +1,3 @@
-/** Reusable WiseMoney logo — full lockup or icon-only. */
-
 import { useId } from "react";
 
 type LogoProps = {

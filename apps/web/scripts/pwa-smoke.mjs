@@ -335,7 +335,7 @@ try {
   await appPage.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click();
   await appPage.getByRole("dialog").waitFor({ state: "detached" });
   await appPage.getByText("First movement recorded", { exact: true }).waitFor({ timeout: 30_000 });
-  // Step 3 is a section of Home now; "Later" puts it away.
+  // "Later" puts step 3 away.
   await appPage.getByRole("button", { name: /Set a budget/ }).waitFor();
   await appPage.waitForFunction(() => document.activeElement?.id === "start-guide-title");
   await appPage.screenshot({ path: `${outputDir}/start-guide-budget.png`, fullPage: true });
@@ -600,7 +600,7 @@ try {
   await appPage.getByRole("region", { name: "Your money at a glance", exact: true }).getByText("Smoke Cash", { exact: true }).waitFor();
   await appPage.getByRole("combobox", { name: "Account shown", exact: true }).click();
   await appPage.getByRole("option", { name: "All accounts", exact: true }).click();
-  // Date presets live on Activity now; "Month" is the default, "All" widens the range.
+  // "Month" is the default; "All" widens the range.
   await appPage.getByRole("link", { name: "Activity", exact: true }).click();
   const monthPreset = appPage.getByRole("tab", { name: "Month", exact: true });
   await monthPreset.waitFor();
@@ -664,8 +664,7 @@ try {
   await appPage.getByRole("banner").getByRole("link", { name: "Settings", exact: true }).click();
   await appPage.getByText("Accounts & categories", { exact: true }).click();
   const inactiveCategoriesTab = appPage.getByRole("tab", { name: "Categories", exact: true });
-  // The tabs now live on the Settings page itself, so the theme switch's colour transition is still
-  // running when they are queried; wait for it to finish instead of sampling mid-animation.
+  // The theme switch's colour transition is still running when the tabs are queried: wait for it to finish.
   await inactiveCategoriesTab.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
   assert.notEqual(
     await inactiveCategoriesTab.evaluate((element) => getComputedStyle(element).backgroundColor),

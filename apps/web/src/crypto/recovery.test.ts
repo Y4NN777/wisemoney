@@ -19,7 +19,6 @@ import { open, seal } from "./envelope.ts";
 import { changePassphrase, hasRecoveryKey, openWithPassphrase, prepareRecoveryKey, recoveryKeyOpens, setupMasterKey, verifyPassphrase } from "./keyManagement.ts";
 import { findRecoveryCode, generateRecoveryCode, readRecoveryCode } from "./recoveryCode.ts";
 
-/** Cheap derivation for tests only. */
 const TEST_PARAMS = { memory: 1024, iterations: 1, parallelism: 1 };
 const OLD = "mangue tambour soleil panier";
 const NEW = "pirogue miel lanterne village";

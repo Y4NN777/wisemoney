@@ -1,6 +1,5 @@
 import { DEFAULT_INCOME_CATEGORY_NAMES } from "./categoryHints.ts";
 
-/** Minimal structural category shape shared with the financial snapshot. */
 export type CaptureCategory = {
   id: string;
   name: string;
@@ -8,7 +7,6 @@ export type CaptureCategory = {
   isArchived: boolean;
 };
 
-/** Minimal transaction shape needed for recency ordering. */
 export type CaptureRecencyTransaction = {
   categoryId: string | null;
   accountId: string;

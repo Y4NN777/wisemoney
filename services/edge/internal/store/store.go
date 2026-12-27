@@ -1,16 +1,6 @@
-// Package store provides the pgx connection pool and the two repository types
-// the edge persists: users and refresh_tokens.
+// Package store keeps users and refresh tokens in PostgreSQL.
 //
-// CRITICAL INVARIANT (INV-PROXY-01):
-//
-//	This store contains NO financial data whatsoever.
-//	Permitted tables: users, refresh_tokens.
-//	Any column referencing a transaction, account, balance, amount, currency value,
-//	category, budget, goal, merchant, note, tag, or any financial concept is
-//	FORBIDDEN in this package by architectural contract.
-//
-// Rate-limit state is held in process memory (middleware/ratelimit.go), NOT in
-// Postgres (data-model.md §B.1).
+// INV-PROXY-01: no financial data, in any table or column, ever. It lives on the user's device.
 package store
 
 import (
@@ -20,8 +10,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// NewPool constructs a pgx connection pool for the edge auth database.
-// The DSN is the DATABASE_URL env var (format: postgres://user:pass@host:port/db).
 func NewPool(ctx context.Context, dsn string) (*pgxpool.Pool, error) {
 	pool, err := pgxpool.New(ctx, dsn)
 	if err != nil {

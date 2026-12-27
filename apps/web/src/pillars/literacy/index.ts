@@ -5,12 +5,6 @@ import { shapeEgress } from "@/consent/redaction.ts";
 import { getAICapability } from "@/lib/capabilities.ts";
 import { submit, type AIResult } from "@/ai/orchestration.ts";
 
-/**
- * Send a conversational message to the Literacy AI feature.
- *
- * Builds context from snapshot, shapes egress through consent redaction,
- * and routes to the AI orchestration client.
- */
 export async function sendConversationMessage(
   featureId: string,
   message: string,

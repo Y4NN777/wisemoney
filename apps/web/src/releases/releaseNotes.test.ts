@@ -34,7 +34,7 @@ describe("product release notes", () => {
       expect(french.title.trim()).not.toBe("");
       expect(english.title.trim()).not.toBe("");
       expect(french.highlights.map(({ id }) => id)).toEqual(english.highlights.map(({ id }) => id));
-      // The notes stay a short list of titles a longer page was not read.
+      // A longer page was not read.
       expect(french.highlights.length).toBeLessThanOrEqual(6);
       for (const { title } of [...french.highlights, ...english.highlights]) {
         expect(title.trim().length).toBeGreaterThan(0);

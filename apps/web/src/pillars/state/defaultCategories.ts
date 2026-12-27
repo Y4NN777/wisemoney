@@ -28,13 +28,7 @@ const DEFAULT_CATEGORIES = [
 
 const categorySeedByKey = new WeakMap<MasterKey, Promise<void>>();
 
-/**
- * Seed the default category set on first run.
- * Checks if any `isSystemDefault` categories already exist; if not, creates
- * the full set of income and expense defaults.
- *
- * Idempotent — safe to call on every app mount.
- */
+/** Does nothing when built-in categories exist, so it can run at every opening. */
 export async function seedDefaultCategories(
   masterKey: MasterKey,
 ): Promise<void> {

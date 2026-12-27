@@ -119,7 +119,6 @@ export default function CurrencySection() {
   return (
     <Card>
       <CardContent className="space-y-4 pt-4">
-        {/* Default currency */}
         <div className="space-y-2">
           <Label htmlFor="default-currency">{t("settings.currency.default")}</Label>
           <CurrencySelect id="default-currency" value={defaultCurrency} onValueChange={handleDefaultCurrencyChange} />
@@ -128,7 +127,6 @@ export default function CurrencySection() {
           </p>
         </div>
 
-        {/* FX Rate table */}
         <Disclosure title={t("settings.currency.exchangeRates")}>
         <div className="space-y-3">
           <div className="flex justify-end">
@@ -170,7 +168,6 @@ export default function CurrencySection() {
             </div>
           )}
 
-          {/* Add new rate */}
           <div className="rounded-lg border border-border bg-accent/45 p-3">
             <p className="text-xs font-medium text-muted-foreground">{t("settings.currency.addRate")}</p>
             <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_120px_auto] sm:items-end">

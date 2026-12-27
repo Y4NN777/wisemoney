@@ -149,7 +149,6 @@ export function HomeContent({
     [accountId, operations, periodEnd],
   );
 
-  // load AI insight
   const handleAiInsight = async () => {
     if (aiLoading || aiCapability?.available !== true) return;
     setAiLoading(true);
@@ -253,7 +252,6 @@ export function HomeContent({
             snapshot={snapshot}
           />
 
-          {/* ── Two-column layout on desktop ── */}
           <section className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
             {upcomingCommitments.length > 0 && (
               <Card>
@@ -311,7 +309,6 @@ export function HomeContent({
               </Card>
             )}
 
-            {/* Budgets */}
             {activeBudgets.length > 0 && (
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-3">
@@ -363,7 +360,6 @@ export function HomeContent({
             )}
           </section>
 
-          {/* ── Goals (full width) ── */}
           {activeGoals.length > 0 && (
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-3">

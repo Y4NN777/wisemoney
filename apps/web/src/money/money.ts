@@ -1,23 +1,13 @@
 /**
- * Money value object.
- *
- * INV-MON-01: every monetary amount stored or transmitted is represented as
- * (integer minor units, ISO-4217 currency code). Floating-point types are
- * prohibited at every storage and transmission boundary.
- *
- * e.g. EUR 12.34 → { minorUnits: 1234, currency: "EUR" }
+ * INV-MON-01: an amount is whole minor units and an ISO 4217 code, never a float: EUR 12.34 is { minorUnits: 1234,
+ * currency: "EUR" }.
  */
 export type Money = {
-  /** Integer minor units (cents, pence, etc.). MUST be a safe integer — no floats. */
   readonly minorUnits: number;
-  /** ISO-4217 three-letter currency code, e.g. "EUR", "USD", "GBP". */
   readonly currency: string;
 };
 
-/**
- * Runtime guard: throws if `minorUnits` is not a safe integer.
- * Call at every deserialization boundary to enforce INV-MON-01.
- */
+/** To call wherever an amount comes in from outside (INV-MON-01). */
 function assertValidMoney(value: unknown): asserts value is Money {
   if (
     typeof value !== "object" ||
@@ -43,15 +33,7 @@ function assertValidMoney(value: unknown): asserts value is Money {
   }
 }
 
-/**
- * Banker's rounding (half-even) to the nearest integer.
- *
- * - 2.5 → 2 (even floor)
- * - 3.5 → 4 (even ceil)
- * - 1.5 → 2 (even ceil)
- * - 4.5 → 4 (even floor)
- * - 2.51 → 3 (standard round up)
- */
+/** Half to even (2.5 → 2, 3.5 → 4), so repeated conversions do not drift upwards. */
 const fractionDigitsCache = new Map<string, number>();
 
 export function currencyFractionDigits(currency: string): number {
@@ -99,17 +81,7 @@ function divideHalfEven(numerator: bigint, denominator: bigint): bigint {
   return rounded * sign;
 }
 
-/**
- * Convert a Money value into a target currency using a cached FX rate string.
- *
- * Rate is a high-precision decimal string, never a float (INV-MON-01).
- * Uses banker's rounding (half-even) to the target currency's minor unit.
- * Reads from the local fxRates cache — never a live network call (INV-MON-03).
- *
- * @param amount   - source Money value
- * @param toCode   - ISO-4217 target currency
- * @param rateStr  - high-precision decimal rate string from fxRates store
- */
+/** The rate is a decimal string (INV-MON-01) from the device's own table, never from the network (INV-MON-03). */
 export function convertMoney(
   amount: Money,
   toCode: string,

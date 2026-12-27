@@ -44,7 +44,6 @@ function onnxRuntimeAssets(): Plugin {
   };
 }
 
-// https://vitejs.dev/config/
 export default defineConfig({
   define: {
     __ORT_VERSION__: JSON.stringify(ORT_VERSION),

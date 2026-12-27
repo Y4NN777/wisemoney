@@ -1,18 +1,11 @@
-// Package provider defines the Provider interface, provider adapters,
-// and the Router that handles task-type routing and cross-provider fallback.
+// Package provider calls the AI providers and falls back from one to the next.
 //
-// Architecture invariants:
-//   - INV-PROXY-03: every provider response is normalized to NormalizedResponse
-//     before it leaves this package. No consumer depends on provider-specific shapes.
-//   - FR-AIORCH-05: cross-provider fallback is mandatory. Same-provider retry does
-//     NOT satisfy this. The router tries providers in an ordered fallback chain.
-//   - INV-PROXY-04: if all providers for a task type fail, the router returns an
-//     error; it never fabricates a response.
-//   - M-PROXY-01: provider endpoint URLs are hardcoded — no user-configurable URL
-//     fields. The routing table selects by name, not URL (SSRF prevention).
+//   - INV-PROXY-03: nothing outside this package sees a provider's own response format.
+//   - INV-PROXY-04: when every provider fails, an error comes back, never a made-up answer.
+//   - FR-AIORCH-05: the fallback is another provider; retrying the same one does not count.
+//   - M-PROXY-01: provider URLs are constants, so no request can choose where the server calls (SSRF).
 //
-// Adding a provider: implement the Provider interface + add an adapter in this
-// package + add an entry to taskRouting in router.go. No cross-cutting change.
+// A new provider is an adapter here and its name in taskRouting (router.go).
 package provider
 
 import (
@@ -21,24 +14,19 @@ import (
 	"errors"
 )
 
-// NormalizedResponse is the single internal response shape all consumers depend on
-// (INV-PROXY-03). Provider-specific formats never escape this package.
+// NormalizedResponse is the one response shape (INV-PROXY-03).
 type NormalizedResponse struct {
-	// Content is the text content of the AI response.
 	Content string
 
-	// Provider identifies which provider produced this response (informational).
-	// Never logged alongside payload content (INV-PROXY-02).
+	// Provider names who answered. Never log it beside the content (INV-PROXY-02).
 	Provider string
 }
 
-// Provider is the interface every provider adapter must implement.
-// Dispatch sends a task payload to the provider and returns a NormalizedResponse.
+// Provider is what an adapter implements.
 type Provider interface {
 	Name() string
 	Dispatch(ctx context.Context, taskType string, payload json.RawMessage) (*NormalizedResponse, error)
 }
 
-// ErrProviderUnavailable is returned when a provider is unreachable or times out.
-// The Router uses this to trigger fallback (FR-AIORCH-05).
+// ErrProviderUnavailable is what makes the Router try the next provider (FR-AIORCH-05).
 var ErrProviderUnavailable = errors.New("provider: unavailable")

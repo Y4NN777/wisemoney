@@ -11,47 +11,38 @@ import (
 	"time"
 )
 
-// Config holds the typed, validated configuration for the edge process.
-// Field names map 1:1 to .env.example keys.
+// Config is the validated environment; its fields follow .env.example.
 type Config struct {
-	// Port the HTTP server listens on (EDGE_PORT; default 8080).
 	Port string
 
-	// DatabaseURL is the pgx DSN pointing to the auth-only Postgres instance.
-	// The edge Postgres holds ONLY users + refresh_tokens — NO financial data
-	// (INV-PROXY-01).
+	// DatabaseURL points to the auth database: users and refresh tokens, never financial data (INV-PROXY-01).
 	DatabaseURL string
 
-	// JWT parameters (INV-AUTH-03).
-	// JWTSigningKey is server-only; never transmitted to any client.
+	// INV-AUTH-03: the signing key never leaves the server.
 	JWTSigningKey string
 	JWTAccessTTL  time.Duration
 	JWTRefreshTTL time.Duration
 
-	// Argon2id KDF parameters (INV-AUTH-02).
-	// Minimum: memory >= 64 MiB (65536 KiB), iterations >= 3 (THREAT_MODEL §2.2).
+	// At least 64 MiB (65536 KiB) and 3 iterations (INV-AUTH-02, THREAT_MODEL §2.2).
 	Argon2MemoryKiB   uint32
 	Argon2Iterations  uint32
 	Argon2Parallelism uint8
 
-	// Rate-limit token bucket (in-memory).
-	// Redis is the documented scale-out path (ARCHITECTURE §11).
+	// Per process; Redis is the way to share it between several (ARCHITECTURE §11).
 	RateLimitRPS   float64
 	RateLimitBurst int
 
-	// TrustProxyHeaders enables client-IP extraction from X-Forwarded-For for
-	// deployments behind a trusted reverse proxy. Keep false for direct exposure.
+	// TrustProxyHeaders reads the client IP from X-Forwarded-For. Only behind a proxy that sets it: anyone else
+	// can forge it.
 	TrustProxyHeaders bool
 
-	// Managed-mode AI provider keys (server-side only; INV-KEY-01).
-	// Never transmitted to the client.
+	// INV-KEY-01: never sent to a client.
 	GeminiAPIKey     string
 	OpenRouterAPIKey string
 	DeepSeekAPIKey   string
 }
 
-// Load reads and validates configuration from environment variables.
-// Returns an error if any required variable is absent or malformed.
+// Load reports every missing or malformed variable at once.
 func Load() (*Config, error) {
 	var errs []error
 
@@ -150,8 +141,6 @@ func Load() (*Config, error) {
 		DeepSeekAPIKey:    os.Getenv("DEEPSEEK_API_KEY"),
 	}, nil
 }
-
-// helpers
 
 func envOr(key, def string) string {
 	if v := os.Getenv(key); v != "" {

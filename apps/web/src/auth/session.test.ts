@@ -1,29 +1,12 @@
 /**
- * The client auth session.
- *
- * Mocks:
- *   - db/schema.ts — in-memory fake for the authSession Dexie table.
- *   - edge/edgeClient.ts — vi.fn() stubs; no real HTTP.
- *
- * The real crypto/envelope.ts seal/open is used with a test MasterKey derived
- * via crypto.subtle.generateKey — this exercises the actual crypto path without
- * needing Argon2id (which is slow and requires hash-wasm WASM).
- *
- * Invariants asserted here:
- * INV-AUTH-06: The authSession record contains ONLY { id, refreshCiphertext,
- *   refreshIv }. Tests assert that no access_token field appears in the stored
- *   record, and that a plaintext refresh token does not appear in the record.
- *
- * INV-AUTH-07: Every session operation receives masterKey as a parameter. No
- *   test uses a module-scope masterKey reference shared across calls (each test
- *   passes it explicitly), confirming the API contract enforces unlock-coupling.
+ * The client auth session. The real envelope runs, under a generated key, so the sealing itself is tested without
+ * Argon2id's cost.
+ * INV-AUTH-06: the stored record holds the sealed refresh token and nothing else.
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { AuthSessionRecord } from "@/db/schema.ts";
 import type { AuthTokenResponse } from "@/edge/edgeClient.ts";
-
-// In-memory fake for authSession Dexie table
 
 const { fakeAuthSession } = vi.hoisted(() => {
   type AnyRecord = { id: string };
@@ -49,7 +32,6 @@ const { fakeAuthSession } = vi.hoisted(() => {
       this.store.clear();
     }
 
-    /** Test helper: read a record without going through the session API. */
     peek(id: string): T | undefined {
       return this.store.get(id);
     }
@@ -63,8 +45,6 @@ vi.mock("@/db/schema.ts", () => ({
     authSession: fakeAuthSession,
   },
 }));
-
-// Mock edge client — hoisted so vi.mock factory can reference these vars
 
 const { mockLoginUser, mockRegisterUser, mockRefreshSession, MockedEdgeAuthError } =
   vi.hoisted(() => {
@@ -89,11 +69,8 @@ vi.mock("@/edge/edgeClient.ts", () => ({
   loginUser: mockLoginUser,
   registerUser: mockRegisterUser,
   refreshSession: mockRefreshSession,
-  // Re-export EdgeAuthError so session.ts instanceof checks work.
   EdgeAuthError: MockedEdgeAuthError,
 }));
-
-// Import session API after mocks are in place
 
 import {
   login,
@@ -108,19 +85,14 @@ import {
   __getSessionStateForTest,
 } from "./session.ts";
 
-// Test MasterKey — generated via Web Crypto (no Argon2id / hash-wasm needed)
-
 async function makeTestMasterKey() {
   const raw = await crypto.subtle.generateKey(
     { name: "AES-GCM", length: 256 },
     false,
     ["encrypt", "decrypt"]
   );
-  // Cast through unknown to satisfy the opaque MasterKey brand.
   return { _brand: "MasterKey" as const, key: raw };
 }
-
-// Token response fixtures
 
 function makeTokenResponse(
   accessToken = "access.jwt",
@@ -135,15 +107,11 @@ function makeTokenResponse(
   };
 }
 
-// Reset state between tests
-
 beforeEach(() => {
   fakeAuthSession.clear();
   __resetSessionForTest();
   vi.clearAllMocks();
 });
-
-// register()
 
 describe("register", () => {
   it("delegates to registerUser and resolves", async () => {
@@ -157,8 +125,6 @@ describe("register", () => {
     await expect(register("a@b.com", "pass")).rejects.toBeInstanceOf(MockedEdgeAuthError);
   });
 });
-
-// login()
 
 describe("login", () => {
   it("stores access token in-memory and sets status authenticated", async () => {
@@ -183,13 +149,9 @@ describe("login", () => {
 
     if (record === undefined) throw new Error("record should exist");
 
-    // The record must NOT contain any field named access_token or a plaintext
-    // representation of the access token. Only { id, refreshCiphertext, refreshIv }.
     const recordAsMap = record as Record<string, unknown>;
     expect(recordAsMap["access_token"]).toBeUndefined();
 
-    // The refreshCiphertext bytes must not equal the UTF-8 encoding of the refresh token.
-    // (AES-GCM auth tag means plaintext != ciphertext for any non-empty input.)
     const plaintextBytes = new TextEncoder().encode("RT");
     const bytesMatch =
       record.refreshCiphertext.byteLength === plaintextBytes.byteLength &&
@@ -203,8 +165,6 @@ describe("login", () => {
 
     await login("u@x.com", "pass", masterKey);
 
-    // Scan every byte in the authSession record and confirm none of them
-    // form the access token string.
     const record = fakeAuthSession.peek("primary");
     if (record === undefined) throw new Error("record should exist");
 
@@ -218,20 +178,16 @@ describe("login", () => {
   });
 });
 
-// refresh()
-
 describe("refresh", () => {
   it("rotates: reseals new refresh token and updates in-memory access token", async () => {
     const masterKey = await makeTestMasterKey();
 
-    // Login to create the initial authSession record.
     mockLoginUser.mockResolvedValueOnce(makeTokenResponse("old.access", "old.refresh", 900));
     await login("u@x.com", "pass", masterKey);
 
     const recordAfterLogin = fakeAuthSession.peek("primary");
     const ivAfterLogin = recordAfterLogin?.refreshIv.slice();
 
-    // Refresh returns new tokens.
     mockRefreshSession.mockResolvedValueOnce(
       makeTokenResponse("new.access", "new.refresh", 900)
     );
@@ -239,14 +195,12 @@ describe("refresh", () => {
 
     expect(__getSessionStateForTest().accessToken).toBe("new.access");
 
-    // The authSession record must have been updated (new IV proves re-sealing).
     const recordAfterRefresh = fakeAuthSession.peek("primary");
     expect(recordAfterRefresh).toBeDefined();
     if (recordAfterRefresh === undefined || ivAfterLogin === undefined)
       throw new Error("setup failure");
 
-    // AES-GCM uses a fresh random IV on every seal(); the new IV should differ
-    // from the login IV with overwhelming probability.
+    // A fresh IV per seal: a changed one proves the token was sealed again.
     const ivUnchanged =
       recordAfterRefresh.refreshIv.byteLength === ivAfterLogin.byteLength &&
       recordAfterRefresh.refreshIv.every((b, i) => b === ivAfterLogin[i]);
@@ -270,7 +224,6 @@ describe("refresh", () => {
 
   it("throws when no authSession record exists", async () => {
     const masterKey = await makeTestMasterKey();
-    // No login — no record.
     await expect(refresh(masterKey)).rejects.toThrow("no authSession record");
   });
 
@@ -295,8 +248,6 @@ describe("refresh", () => {
   });
 });
 
-// getAccessToken()
-
 describe("getAccessToken", () => {
   it("returns the in-memory token when not near expiry", async () => {
     const masterKey = await makeTestMasterKey();
@@ -305,7 +256,6 @@ describe("getAccessToken", () => {
 
     const token = await getAccessToken(masterKey);
     expect(token).toBe("current.token");
-    // refreshSession should NOT have been called.
     expect(mockRefreshSession).not.toHaveBeenCalled();
   });
 
@@ -314,9 +264,7 @@ describe("getAccessToken", () => {
     mockLoginUser.mockResolvedValueOnce(makeTokenResponse("expiring", "rt", 900));
     await login("u@x.com", "pass", masterKey);
 
-    // Manually wind the expiry to 5s from now (within the 30s threshold).
-    // Read the current state set by login() and carry it forward with only
-    // the expiry overridden, so the store stays consistent.
+    // Five seconds left, inside the 30 s threshold.
     const stateAfterLogin = __getSessionStateForTest();
     __resetSessionForTest({
       status: stateAfterLogin.status,
@@ -336,8 +284,7 @@ describe("getAccessToken", () => {
   it("calls refresh when there is no in-memory token at all", async () => {
     const masterKey = await makeTestMasterKey();
 
-    // Simulate a locked state: authSession exists but in-memory token is gone.
-    // Seal a fake refresh token into the store manually.
+    // The state after a reload: a sealed token on the device, no access token in memory.
     const { seal } = await import("@/crypto/envelope.ts");
     const envelope = await seal(new TextEncoder().encode("rt.token"), masterKey);
     await fakeAuthSession.put({
@@ -354,8 +301,6 @@ describe("getAccessToken", () => {
     expect(token).toBe("restored.token");
   });
 });
-
-// lockSession()
 
 describe("lockSession", () => {
   it("drops the access token but preserves the sealed refresh session", async () => {
@@ -394,8 +339,6 @@ describe("lockSession", () => {
   });
 });
 
-// restoreSession()
-
 describe("restoreSession", () => {
   it("resolves with status unauthenticated when no authSession record exists", async () => {
     const masterKey = await makeTestMasterKey();
@@ -406,7 +349,6 @@ describe("restoreSession", () => {
   it("refreshes and sets authenticated when an authSession record exists", async () => {
     const masterKey = await makeTestMasterKey();
 
-    // Simulate a stored session (as if a previous login + page reload).
     const { seal } = await import("@/crypto/envelope.ts");
     const envelope = await seal(new TextEncoder().encode("stored.rt"), masterKey);
     await fakeAuthSession.put({
@@ -425,8 +367,6 @@ describe("restoreSession", () => {
     expect(__getSessionStateForTest().accessToken).toBe("restored.access");
   });
 });
-
-// logout()
 
 describe("logout", () => {
   it("clears in-memory token and deletes the authSession record", async () => {

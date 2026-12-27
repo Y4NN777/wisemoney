@@ -30,7 +30,7 @@ export type CalendarExport = {
   blob: Blob;
 };
 
-/** Trigger a browser download for a generated calendar without retaining its URL. */
+/** The object URL is revoked at once: it would keep the file in memory. */
 export function downloadCalendarExport(calendar: CalendarExport): void {
   const url = URL.createObjectURL(calendar.blob);
   const anchor = document.createElement("a");
@@ -193,7 +193,6 @@ function baseCalendarLines(locale: CalendarLocale, name: string): string[] {
   ];
 }
 
-/** Build one manually downloadable dated or recurring reminder without amounts. */
 export function createReminderCalendar(options: ReminderCalendarOptions): CalendarExport {
   const label = options.label.trim();
   if (label.length === 0 || label.length > 120) throw new Error("ics: invalid label");
@@ -235,7 +234,7 @@ const REVIEW_THEMES = {
   ],
 } as const;
 
-/** Build four weekly series, offset by one week and repeating every four weeks. */
+/** Each of the four weeks has its own theme, so it is four series, a week apart, repeating every four weeks. */
 export function createWeeklyReviewCalendar(options: WeeklyReviewCalendarOptions): CalendarExport {
   assertTimestamp(options.firstReviewAt, "firstReviewAt");
   const createdAt = options.createdAt ?? Date.now();

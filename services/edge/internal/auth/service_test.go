@@ -1,18 +1,6 @@
 package auth
 
-// service_test.go — unit tests for the pure-crypto layer of the auth package.
-//
-// Scope: hashPassword / verifyPassword / PHC string format / parseArgon2idPHC.
-// These tests require NO database and run in the golang container build.
-//
-// Out of scope (require Postgres — integration test follow-up):
-//   - HandleRegister / HandleLogin / HandleRefresh handler logic
-//   - Duplicate-email 409 mapping (requires DB with users_email_uq)
-//   - Token rotation and reuse-detection (requires DB with refresh_tokens)
-//   - Timing equalization for missing users (requires real FindByEmail path)
-//
-// Integration tests should use testcontainers-go (or a real DB fixture)
-// and are not written yet (CLAUDE.md, tracked follow-ups).
+// Needs no database. The handlers, rotation and reuse detection need one and are not tested yet.
 
 import (
 	"strings"
@@ -21,9 +9,7 @@ import (
 	"github.com/y4nn/wisemoney/services/edge/internal/config"
 )
 
-// testCfg returns a Config with tight-but-valid Argon2id params for fast tests.
-// Production minimums are 64 MiB / 3 iterations; test uses 64 KiB / 1 iteration
-// to keep CI fast while still exercising the real code path.
+// testCfg is far below the real parameters (64 MiB, 3 iterations), to stay fast.
 func testCfg() *config.Config {
 	return &config.Config{
 		Argon2MemoryKiB:   64 * 1024, // 64 MiB — must satisfy config.Load validation
@@ -32,8 +18,6 @@ func testCfg() *config.Config {
 	}
 }
 
-// testCfgFast uses the absolute minimum params accepted by config.Load.
-// Used only in tests that call hashPassword multiple times.
 func testCfgFast() *config.Config {
 	return &config.Config{
 		Argon2MemoryKiB:   64 * 1024,
@@ -41,8 +25,6 @@ func testCfgFast() *config.Config {
 		Argon2Parallelism: 1,
 	}
 }
-
-// hashPassword + verifyPassword round-trip
 
 func TestHashAndVerify_RoundTrip(t *testing.T) {
 	t.Parallel()
@@ -81,8 +63,6 @@ func TestHashAndVerify_WrongPassword(t *testing.T) {
 	}
 }
 
-// PHC string format assertions
-
 func TestHashPassword_PHCPrefix(t *testing.T) {
 	t.Parallel()
 	cfg := testCfgFast()
@@ -106,7 +86,6 @@ func TestHashPassword_PHCContainsConfigParams(t *testing.T) {
 		t.Fatalf("hashPassword: unexpected error: %v", err)
 	}
 
-	// The param segment must encode the exact values from cfg.
 	wantM := "m=65536"
 	wantT := "t=3"
 	wantP := "p=1"
@@ -126,15 +105,11 @@ func TestHashPassword_PHCSixFields(t *testing.T) {
 		t.Fatalf("hashPassword: unexpected error: %v", err)
 	}
 
-	// $argon2id$v=19$m=...,t=...,p=...$<salt>$<hash> — split on $ yields 6 parts
-	// with the leading empty string from the leading $.
 	parts := strings.Split(encoded, "$")
 	if len(parts) != 6 {
 		t.Errorf("expected 6 $-delimited parts in PHC string, got %d: %q", len(parts), encoded)
 	}
 }
-
-// Random salt: two hashes of the same password must differ
 
 func TestHashPassword_RandomSalt(t *testing.T) {
 	t.Parallel()
@@ -154,8 +129,6 @@ func TestHashPassword_RandomSalt(t *testing.T) {
 		t.Error("two hashes of the same password must differ (random salt)")
 	}
 }
-
-// Malformed PHC inputs to verifyPassword
 
 func TestVerifyPassword_MalformedHash_ReturnsError(t *testing.T) {
 	t.Parallel()
@@ -188,13 +161,10 @@ func TestVerifyPassword_MalformedHash_ReturnsError(t *testing.T) {
 	}
 }
 
-// Service.dummyPHC: valid, parseable, and carries cfg params
-
 func TestDummyPHC_Parses(t *testing.T) {
 	t.Parallel()
-	// Service.dummyPHC must be parseable so HandleLogin's timing-equalization
-	// call to verifyPassword does not return an error (which would short-circuit
-	// to 500). Also verifies it carries the real cfg params (M-AUTH-03 fix).
+	// An unreadable dummyPHC would make an unknown account answer 500, and cheaper parameters would show in the
+	// timing (M-AUTH-03).
 	cfg := testCfgFast()
 	svc := NewService(cfg, nil, nil)
 
@@ -213,16 +183,8 @@ func TestDummyPHC_Parses(t *testing.T) {
 	}
 }
 
-// Argon2 DoS upper-bound guards on password and email length
-//
-// These tests verify the validation constants introduced to prevent driving
-// Argon2id with a pathologically long password (CWE-400). Tests are
-// pure unit tests (no DB, no HTTP) — they call validateCredentialLengths which
-// is extracted from HandleRegister so it can be tested directly.
-
 func TestValidateCredentialLengths_ExactlyAtBoundary(t *testing.T) {
 	t.Parallel()
-	// Exactly maxPasswordLen bytes must be accepted.
 	pw := strings.Repeat("a", maxPasswordLen)
 	if err := validateCredentialLengths("user@example.com", pw); err != nil {
 		t.Errorf("expected nil for password at exactly maxPasswordLen, got %v", err)
@@ -231,7 +193,6 @@ func TestValidateCredentialLengths_ExactlyAtBoundary(t *testing.T) {
 
 func TestValidateCredentialLengths_OneBeyondMaxPassword(t *testing.T) {
 	t.Parallel()
-	// maxPasswordLen+1 bytes must be rejected.
 	pw := strings.Repeat("a", maxPasswordLen+1)
 	if err := validateCredentialLengths("user@example.com", pw); err == nil {
 		t.Error("expected error for password one byte over maxPasswordLen, got nil")
@@ -240,7 +201,6 @@ func TestValidateCredentialLengths_OneBeyondMaxPassword(t *testing.T) {
 
 func TestValidateCredentialLengths_OversizedEmail(t *testing.T) {
 	t.Parallel()
-	// maxEmailLen+1 bytes must be rejected.
 	local := strings.Repeat("a", maxEmailLen) // will push total > maxEmailLen with @x.y
 	email := local + "@x.y"
 	if err := validateCredentialLengths(email, "valid-password-123"); err == nil {
@@ -250,9 +210,6 @@ func TestValidateCredentialLengths_OversizedEmail(t *testing.T) {
 
 func TestValidateCredentialLengths_ExactlyAtEmailBoundary(t *testing.T) {
 	t.Parallel()
-	// An email whose len() == maxEmailLen must be accepted.
-	// Construct: pad local part so total is exactly 254 bytes.
-	// "...@x.y" = 5 chars; local = 254-5 = 249 chars.
 	local := strings.Repeat("a", maxEmailLen-len("@x.y"))
 	email := local + "@x.y"
 	if len(email) != maxEmailLen {
@@ -263,11 +220,8 @@ func TestValidateCredentialLengths_ExactlyAtEmailBoundary(t *testing.T) {
 	}
 }
 
-// parseArgon2Params upper-bound guards (CWE-20)
-
 func TestParseArgon2Params_RejectsOversizedMemory(t *testing.T) {
 	t.Parallel()
-	// m > 1 GiB (1<<20 KiB) must be rejected to prevent OOM on verify.
 	oversized := "$argon2id$v=19$m=1048577,t=3,p=1$c2FsdHNhbHRzYWx0c2FsdA$aGFzaGhhc2hoYXNoaGFzaA"
 	_, err := verifyPassword("any", oversized)
 	if err == nil {
@@ -277,7 +231,6 @@ func TestParseArgon2Params_RejectsOversizedMemory(t *testing.T) {
 
 func TestParseArgon2Params_RejectsOversizedIters(t *testing.T) {
 	t.Parallel()
-	// t > 64 must be rejected to prevent CPU exhaustion on verify.
 	oversized := "$argon2id$v=19$m=65536,t=65,p=1$c2FsdHNhbHRzYWx0c2FsdA$aGFzaGhhc2hoYXNoaGFzaA"
 	_, err := verifyPassword("any", oversized)
 	if err == nil {
@@ -287,8 +240,6 @@ func TestParseArgon2Params_RejectsOversizedIters(t *testing.T) {
 
 func TestParseArgon2Params_AcceptsMaxBoundaryValues(t *testing.T) {
 	t.Parallel()
-	// Exactly at the upper boundary must succeed (guard is strictly greater-than).
-	// Build a valid PHC at the boundary values and verify it parses cleanly.
 	salt := make([]byte, 16)
 	hash := make([]byte, 32)
 	phc := encodeArgon2idPHC(salt, hash, 1<<20, 64, 1)

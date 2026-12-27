@@ -1,9 +1,8 @@
 /**
- * Dictation through the browser's Web Speech API , to speak instead of typing in
- * WiseHelp and WiseLearn. Chrome sends audio to Google unless `processLocally` is set and the
- * language pack is there; Safari uses Apple's service and was reported missing in home-screen
- * apps (WebKit bug 225298, 2021). So: on the device when the browser says it can, otherwise the
- * browser's service with a visible note, and no button at all when the API is absent.
+ * Dictation through the browser's Web Speech API, to speak instead of typing in WiseHelp and WiseLearn. Chrome
+ * sends audio to Google unless `processLocally` is set and the language pack is there; Safari uses Apple's
+ * service. So: on the device when the browser says it can, otherwise the browser's service with a visible note,
+ * and no button at all when the API is absent.
  */
 export type RecognitionResultEvent = {
   resultIndex: number;

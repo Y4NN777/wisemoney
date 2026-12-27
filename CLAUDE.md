@@ -130,8 +130,6 @@
 - Rate-limit `/v1/auth/refresh` (register and login already are) and build password reset before login is exposed
   to real users; make the provider order configurable (FR-AIORCH-03).
 - Replace ad hoc logging with structured logging before production.
-- Implement transaction-backed refresh rotation to close the concurrent
-  double-issuance race.
 - Add Postgres-backed integration tests for edge handlers.
 - Quick line: read the kind of movement (transfer, goal, debt) and ask when unsure — ADR-0017
   (found 2026-11-01: transfers and deposits are saved as expenses). Then the personal learning window,

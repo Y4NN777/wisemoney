@@ -14,7 +14,7 @@ export type ReminderTypeSettings = {
 
 export type ReminderSettings = {
   version: 1;
-  /** Explicit user opt-in. No reminder is produced while false. */
+  /** The user's own choice; nothing is produced while false. */
   enabled: boolean;
   /** Optional cue while the app is open; background sound remains OS-controlled. */
   foregroundSound: boolean;

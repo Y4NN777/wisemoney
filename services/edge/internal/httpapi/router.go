@@ -1,20 +1,7 @@
-// Package httpapi wires the chi router, middleware chain, and route handlers
-// for the WiseMoney managed edge.
+// Package httpapi wires the routes and their middleware.
 //
-// Route layout:
-//
-//	GET  /health                 — unauthenticated liveness probe
-//	POST /v1/auth/register       — user registration (INV-AUTH-02)
-//	POST /v1/auth/login          — login; issues access JWT + refresh token
-//	POST /v1/auth/refresh        — refresh-token rotation (INV-AUTH-03)
-//	POST /v1/ai/proxy            — authenticated AI proxy (INV-AUTH-01, INV-PROXY-*)
-//
-// Middleware chain for authenticated routes:
-//
-//	LogSanitizer → JWTAuth → RateLimit → (handler)
-//
-// LogSanitizer sits outermost so it catches even auth-layer errors without
-// logging Authorization headers or financial payloads (INV-PROXY-02, M-PROXY-03).
+// LogSanitizer is outermost so that even a refused request is logged without its headers or body
+// (INV-PROXY-02, M-PROXY-03); JWTAuth comes before RateLimit, which counts per user.
 package httpapi
 
 import (
@@ -32,24 +19,16 @@ import (
 	"github.com/y4nn/wisemoney/services/edge/internal/store"
 )
 
-// Body-size ceilings (CWE-400: request body DoS prevention).
-// Limits are applied per-handler via withBodyLimit so each endpoint carries
-// only as much budget as its payload legitimately requires.
+// Body limits (CWE-400), one per kind of route.
 const (
-	// bodySizeSmall caps credential and feature-name endpoints. 8 KiB is
-	// several orders of magnitude above any valid JSON body for these routes
-	// (email ≤ 254 bytes, password ≤ 128 bytes, feature name small).
+	// bodySizeSmall is far above any valid credentials or refresh token.
 	bodySizeSmall = 8 * 1024 // 8 KiB
 
-	// bodySizeProxy caps the AI proxy endpoint. The redacted AI payload is the
-	// largest legitimate body on the edge; 1 MiB prevents unbounded memory
-	// allocation while accommodating typical context windows.
+	// bodySizeProxy leaves room for a full redacted context.
 	bodySizeProxy = 1 * 1024 * 1024 // 1 MiB
 )
 
-// withBodyLimit wraps h so that r.Body is capped at maxBytes before the handler
-// reads it. On exceed, json.Decode returns an error and the handler returns 413.
-// (CWE-400)
+// withBodyLimit makes decoding fail past maxBytes; the handler then answers 413.
 func withBodyLimit(maxBytes int64, h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
@@ -57,30 +36,24 @@ func withBodyLimit(maxBytes int64, h http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-// NewRouter constructs and returns the fully-wired chi router.
+// NewRouter returns the wired router.
 func NewRouter(cfg *config.Config, pool *pgxpool.Pool) http.Handler {
 	r := chi.NewRouter()
 
-	// Base middleware applied to all routes (including health).
-	// chi.Logger is NOT used directly — LogSanitizer is the only log middleware
-	// so it can enforce INV-PROXY-02 before anything else writes a log entry.
+	// chi's own logger is left out: LogSanitizer must be the only one to write (INV-PROXY-02).
 	r.Use(chiMiddleware.Recoverer)
 	r.Use(middleware.LogSanitizer)
 
-	// Unauthenticated routes.
 	r.Get("/health", healthHandler)
 
 	userRepo := store.NewUserRepository(pool)
 	tokenRepo := store.NewRefreshTokenRepository(pool)
 	authSvc := auth.NewService(cfg, userRepo, tokenRepo)
 
-	// bodySizeSmall applied to all auth endpoints: credentials + refresh token
-	// bodies are tiny; capping at 8 KiB prevents body-exhaustion DoS.
 	r.Post("/v1/auth/register", withBodyLimit(bodySizeSmall, authSvc.HandleRegister))
 	r.Post("/v1/auth/login", withBodyLimit(bodySizeSmall, authSvc.HandleLogin))
 	r.Post("/v1/auth/refresh", withBodyLimit(bodySizeSmall, authSvc.HandleRefresh))
 
-	// Authenticated + rate-limited routes.
 	jwtAuth := middleware.NewJWTAuth(cfg.JWTSigningKey)
 	rateLimiter := middleware.NewRateLimiter(cfg.RateLimitRPS, cfg.RateLimitBurst)
 
@@ -91,8 +64,6 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool) http.Handler {
 		providerRouter := provider.NewRouter(cfg)
 		egressValidator := egress.NewValidator()
 
-		// bodySizeProxy (1 MiB) on /v1/ai/proxy: AI context payloads can be larger
-		// than credential bodies but must still be bounded (CWE-400).
 		r.Post("/v1/ai/proxy", withBodyLimit(bodySizeProxy, newProxyHandler(providerRouter, egressValidator)))
 	})
 

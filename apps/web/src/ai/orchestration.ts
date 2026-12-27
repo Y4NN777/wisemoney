@@ -1,20 +1,10 @@
 /**
- * AI Orchestration client — manages transport selection and hides provider / mode
- * detail from all callers.
+ * Sends an AI request by one of two routes (ARCHITECTURE §3): the managed edge, redacted aggregates only, or
+ * straight to the provider with the user's own key (INV-AUTH-05).
  *
- * NFR-MOD-02: this is the ONLY module that knows about provider SDKs or adapters.
- * UI surfaces NEVER import this module directly; they go through the Intelligence
- * or Literacy pillars.
- *
- * Two paths (ARCHITECTURE §3 flows c and d):
- *   - Managed mode: client → Go edge (JWT, redacted aggregates only) → provider
- *   - BYO-key mode: client → provider directly (INV-AUTH-05)
- *
- * INV-PROXY-04: if all providers fail, return a ProviderUnavailableSignal — never
- * fabricate a response.
- *
- * INV-KEY-02 (BYO-key): decryptBYOKey is called in-memory; the key is passed to
- * the provider only for the direct request. Never sent to the edge or logged.
+ * NFR-MOD-02: the only module that knows providers; screens go through the pillars.
+ * INV-PROXY-04: when every provider fails, the caller is told so; an answer is never made up.
+ * INV-KEY-02: the user's key is opened in memory for the one call, never sent to the edge or logged.
  */
 
 import type { EgressContext } from "@/consent/redaction.ts";
@@ -24,13 +14,10 @@ import { postAiProxy, EdgeAuthError } from "@/edge/edgeClient.ts";
 import type { MasterKey } from "@/crypto/envelope.ts";
 import { decryptBYOKey } from "@/crypto/keyManagement.ts";
 
-/** AI task types — determine provider/model routing (ARCHITECTURE §9). */
 export type TaskType = "reasoning" | "classification" | "teaching" | "summarization";
 
-/** Operating mode. */
 export type AIMode = "managed" | "byo";
 
-/** Normalized AI response returned to all callers (INV-PROXY-03). */
 export type NormalizedAIResponse = {
   text: string;
   featureId: string;
@@ -38,11 +25,10 @@ export type NormalizedAIResponse = {
   provider: string;
 };
 
-/** Emitted when all providers for a task type are unavailable (INV-PROXY-04). */
+/** Every provider failed (INV-PROXY-04). */
 export type ProviderUnavailableSignal = {
   unavailable: true;
   taskType: TaskType;
-  /** User-facing message — clear, not fabricated. */
   message: string;
 };
 
@@ -51,37 +37,13 @@ export type AIResult = NormalizedAIResponse | ProviderUnavailableSignal;
 export const MAX_AI_PROMPT_LENGTH = 4000;
 const DIRECT_PROVIDER_TIMEOUT_MS = 30_000;
 
-// Internal helpers
-
-// Public API
-
 /**
- * Submit a shaped egress context to the appropriate AI transport.
- *
- * Two paths (selected via `mode`):
- *
- * MANAGED MODE:
- * 1. Reduce the context to redacted aggregates. Managed full egress is disabled.
- * 2. Obtain a valid access token via getAccessToken(masterKey) (refreshes near-expiry).
- * 3. POST to /v1/ai/proxy with the correct headers (ARCHITECTURE §10a).
- * 4. On 401: refresh once, retry with the fresh token. If 401 again → surface as
- *    unavailable (no infinite loop; INV-AUTH-07 respected throughout).
- * 5. On 503: return ProviderUnavailableSignal (INV-PROXY-04).
- * 6. On 200: return NormalizedAIResponse.
- *
- * BYO-KEY MODE:
- * 1. Look up the provider routing chain for the task type (byoRouting table).
- * 2. For each provider in the chain: decrypt the BYO API key via decryptBYOKey,
- *    call the provider directly via callProviderDirect, return on first success.
- * 3. If all providers fail, return ProviderUnavailableSignal (INV-PROXY-04).
- *
- * @param egressContext - already consent-shaped context from AIContextBuilder
- * @param taskType      - determines provider/model routing (ARCHITECTURE §9)
- * @param mode          - "managed" (edge-proxied) or "byo" (direct)
- * @param featureId     - consent + response attribution
- * @param masterKey     - in-memory master key (INV-AUTH-07: passed in, never retained)
+ * Managed: a 401 is refreshed and tried once more, never in a loop. Own key: each provider of the task's list is
+ * tried in turn.
+ * Either way, a ProviderUnavailableSignal when none answers (INV-PROXY-04). The master key is passed in, never
+ * kept (INV-AUTH-07).
  */
-// BYO-key routing configuration — mirrors edge router.go (FR-AIORCH-03)
+// The order of preference per task (FR-AIORCH-03), its own and not the edge's: here it is the user's keys that decide what exists.
 
 type ProviderRoute = {
   provider: string;
@@ -249,14 +211,9 @@ export async function submit(
     };
   }
 
-  // Managed path
-
-  // Obtain (or refresh near-expiry) access token. INV-AUTH-07: masterKey passed
-  // in, never retained in this module.
   const accessToken = await getAccessToken(masterKey);
 
-  // Managed MVP is aggregate-only regardless of local consent state. Full
-  // egress remains available only through the user-funded BYO path (ADR-0011).
+  // Redacted whatever the consent says: full detail only goes out with the user's own key (ADR-0011).
   const effectivePayload = toRedacted(egressContext);
 
   const callProxy = async (token: string): Promise<AIResult> => {
@@ -273,7 +230,6 @@ export async function submit(
       return { text: resp.content, featureId, taskType, provider: resp.provider };
     } catch (err) {
       if (err instanceof EdgeAuthError && err.status === 503) {
-        // All providers unavailable — surface a clear user-facing signal (INV-PROXY-04).
         return {
           unavailable: true,
           taskType,
@@ -281,8 +237,6 @@ export async function submit(
             "AI is temporarily unavailable. Your financial data is unaffected.",
         };
       }
-      // Re-throw all other errors (401, 400, network failures) so the caller
-      // or the retry wrapper can handle them.
       throw err;
     }
   };
@@ -291,12 +245,9 @@ export async function submit(
     return await callProxy(accessToken);
   } catch (err) {
     if (err instanceof EdgeAuthError && err.status === 401) {
-      // Token was rejected — perform one refresh attempt and retry.
-      // INV-AUTH-07: masterKey passed through, not retained.
       await refresh(masterKey);
       const freshToken = await getAccessToken(masterKey);
-      // Second attempt: if this 401s again the error propagates to the caller —
-      // no further retry to prevent loops (RFC 6749 §6; ADR-0012 M-AUTH-05).
+      // A second 401 reaches the caller, so there is no loop (RFC 6749 §6, M-AUTH-05).
       return await callProxy(freshToken);
     }
     throw err;

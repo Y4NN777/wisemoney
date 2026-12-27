@@ -1,30 +1,17 @@
 /**
- * Redaction module — shapes outbound AI contexts per consent level.
+ * What may leave the device for an AI provider, by consent level.
  *
- * INV-EGR-01: no raw transaction data (amount, date, merchant, note) may appear
- * in a redacted-egress context. Redacted ceiling: period totals per category,
- * income/expense totals, net cash flow, budget status %, goal progress %, trend
- * direction (FR-CONSENT-07).
- *
- * INV-EGR-02: full-egress is permitted only for the specific feature for which
- * the user has granted explicit individual consent.
- *
- * INV-EGR-03:
- *   (a) Managed mode: the Go edge enforces egress shape structurally (StructuralPayloadCap).
- *       This client-side shaping is defence-in-depth; the edge is the enforcement point.
- *   (b) BYO-key mode: this module is the maximum achievable enforcement (user as principal).
- *
- * NFR-MOD-03: this module and consentStore.ts are the ONLY components that shape
- * egress payloads. AIContextBuilder MUST pass every output through shapeEgress()
- * before any transport call.
+ * INV-EGR-01, the redacted ceiling: totals per category, income and expense totals, net cash flow, budget and goal
+ * percentages, trends. Never an amount, a date, a merchant or a note of one movement (FR-CONSENT-07).
+ * INV-EGR-02: full detail only for the feature that was granted it.
+ * INV-EGR-03: in managed mode the edge enforces the shape and this is a second barrier; with the user's own key it
+ * is the only one.
+ * NFR-MOD-03: contextBuilder.ts passes every context through shapeEgress() before it is sent.
  */
 
 import { getConsentLevel } from "./consentStore.ts";
 
-/**
- * Aggregated-only context — the redacted egress ceiling (INV-EGR-01).
- * Contains NO individual transaction detail.
- */
+/** The redacted ceiling (INV-EGR-01): no single movement. */
 export type RedactedEgressContext = {
   periodTotalsPerCategory: Record<string, { minorUnits: number; currency: string }>;
   totalIncome: { minorUnits: number; currency: string };
@@ -34,14 +21,10 @@ export type RedactedEgressContext = {
   budgetStatusPercent: Record<string, number>;
   /** Goal progress as a percentage per goal id. */
   goalProgressPercent: Record<string, number>;
-  /** Trend direction per category: "up" | "down" | "stable". */
   trendDirection: Record<string, "up" | "down" | "stable">;
 };
 
-/**
- * Full-egress context — includes raw transaction detail.
- * Only emitted for direct BYO transport when consent is FullGranted.
- */
+/** Only sent with the user's own key, once consent is FullGranted. */
 export type FullEgressContext = RedactedEgressContext & {
   transactions: Array<{
     id: string;
@@ -54,23 +37,9 @@ export type FullEgressContext = RedactedEgressContext & {
 
 export type EgressContext = RedactedEgressContext | FullEgressContext;
 
-/**
- * Downgrade a FullEgressContext to a RedactedEgressContext by stripping all
- * full-only fields before managed transport.
- *
- * FullEgressContext extends RedactedEgressContext by adding `transactions`.
- * This function returns a new object that contains only the RedactedEgressContext
- * keys, guaranteeing no full-only data crosses the managed egress boundary.
- *
- * Pure function — does not mutate the input. No `any`.
- *
- * INV-EGR-01 defence-in-depth: even if the caller already shaped a Full context,
- * managed transport must not send those details.
- */
+/** Drops what only a full context has, whatever the caller already did (INV-EGR-01). */
 export function toRedacted(ctx: EgressContext): RedactedEgressContext {
-  // Destructure to an explicit set of RedactedEgressContext keys.
-  // TypeScript narrows: if ctx is FullEgressContext the `transactions` key is
-  // present but is not in the destructured set — it is excluded by the spread.
+  // The kept fields are named one by one, so a field added later stays out until it is added here.
   const {
     periodTotalsPerCategory,
     totalIncome,
@@ -93,16 +62,8 @@ export function toRedacted(ctx: EgressContext): RedactedEgressContext {
 }
 
 /**
- * Shape a raw context into the permitted egress form for the given feature.
- *
- * This is the single gate all outbound AI contexts MUST pass through.
- * The AIContextBuilder calls this before any transport dispatch.
- *
- * - If consent is Redacted or NotPrompted → return redacted context (ceiling: INV-EGR-01).
- * - If consent is FullGranted → return a strictly reconstructed full context.
- *
- * @param featureId    - the feature requesting egress (per-feature consent gate)
- * @param rawContext   - context produced by AIContextBuilder; every nested value is revalidated
+ * The one gate for every context that leaves the device. Every nested value is rebuilt, not copied: an unexpected
+ * field cannot pass.
  */
 export function shapeEgress(
   featureId: string,

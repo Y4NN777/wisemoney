@@ -15,7 +15,6 @@ const GENERATED = 320;
 
 const lexicon = JSON.parse(readFileSync(new URL("../../../tools/categorize/context/west-africa-lexicon.json", import.meta.url), "utf8"));
 
-// --- Seeded random (mulberry32 from a string hash) -------------------------------------------
 function seeded(seed) {
   let state = 0;
   for (const char of seed) state = (Math.imul(state, 31) + char.charCodeAt(0)) >>> 0;
@@ -30,7 +29,7 @@ function seeded(seed) {
 const random = seeded(SEED);
 const pick = (items) => items[Math.floor(random() * items.length)];
 
-// --- French number words (standard spelling, as French dictation writes them) ----------------
+// Standard spelling, as French dictation writes them.
 const UNITS = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize"];
 const TENS = { 2: "vingt", 3: "trente", 4: "quarante", 5: "cinquante", 6: "soixante" };
 function below100(n) {
@@ -66,7 +65,6 @@ function frenchWords(n) {
   return rest === 0 ? head : `${head} ${below1000(rest)}`;
 }
 
-// --- Amounts and how they are written ---------------------------------------------------------
 const AMOUNTS = [25, 50, 100, 150, 200, 250, 300, 350, 400, 500, 600, 700, 750, 800, 1000, 1250, 1500, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7500, 10000, 12500, 15000, 20000, 25000, 35000, 50000, 75000, 100000, 150000, 250000];
 const grouped = (n, separator) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, separator);
 const FORMATS = [
@@ -85,7 +83,6 @@ const FORMATS = [
 ];
 const written = (n) => pick(FORMATS)(n);
 
-// --- Terms from the sourced lexicon -----------------------------------------------------------
 const fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const RESERVED = new Set([
   "et", "puis", "plus", "x", "a", "de", "du", "des", "la", "le", "les", "un", "une", "pour", "au", "aux", "en", "l", "d", "j", "m",
@@ -102,7 +99,6 @@ const terms = [...new Set(lexicon.countries.BF.filter((entry) => EXPENSE_KEYS.ha
 const people = [...new Set([...lexicon.people.map((entry) => entry.term).filter(usableTerm), "Awa", "Moussa", "Fatim", "Issa", "Salif", "Aminata"])];
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-// --- Templates: text and the reading it must give ---------------------------------------------
 const one = (amount, direction, note) => ({ amount: String(amount), direction, note });
 const TEMPLATES = [
   ["note-amount", () => { const t = pick(terms); const n = pick(AMOUNTS); return [`${t} ${written(n)}`, [one(n, null, t)]]; }],
@@ -119,7 +115,6 @@ const TEMPLATES = [
   ["two-purchases", () => { const [a, b] = [pick(terms), pick(terms)]; const [m, n] = [pick(AMOUNTS), pick(AMOUNTS)]; return [`${a} ${m} et ${b} ${n}`, [one(m, null, a), one(n, null, b)]]; }],
 ];
 
-// --- Curated phrases, checked by hand ----------------------------------------------------------
 const CURATED = [
   ["taxi 2000", [one(2000, null, "taxi")]],
   ["Taxi deux mille.", [one(2000, null, "Taxi")]],

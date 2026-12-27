@@ -119,7 +119,7 @@ export function TransactionForm({ direction, onDone }: TransactionFormProps) {
   useEffect(() => {
     setSelectedDirection(direction);
     setAccountId(accounts.find((account) => account.id === recentAccountId)?.id ?? accounts[0]?.id ?? "");
-    // Prefill only when the sheet mounts with new intent
+    // Filled when the sheet opens for something new, never while it is being typed in.
   }, [direction, recentAccountId, accounts.length]);
 
   useEffect(() => {

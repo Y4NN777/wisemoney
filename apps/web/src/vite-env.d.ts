@@ -1,8 +1,7 @@
 /// <reference types="vite/client" />
 /// <reference types="vite-plugin-pwa/client" />
 
-// Typed surface for environment variables consumed by the client.
-// Add each VITE_* variable here so unknown keys are caught at compile time.
+// Declare every VITE_ variable here, so a misspelt one does not compile.
 interface ImportMetaEnv {
   readonly VITE_EDGE_BASE_URL: string | undefined;
   readonly VITE_HELP_DAILY_UNITS: string | undefined;

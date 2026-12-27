@@ -1,21 +1,6 @@
-/**
- * redaction.ts unit tests.
- *
- * Coverage:
- *   R-01  toRedacted with FullEgressContext — strips `transactions`, retains all
- *         RedactedEgressContext fields, result has no full-only keys.
- *   R-02  toRedacted with RedactedEgressContext — identity-like (no-op on shape),
- *         retains all fields unchanged.
- *   R-03  toRedacted does not mutate the input.
- *   R-04  toRedacted result satisfies RedactedEgressContext structural contract
- *         (all required keys present, no extra keys).
- */
-
 import { describe, it, expect, vi } from "vitest";
 import type { FullEgressContext, RedactedEgressContext } from "./redaction.ts";
 import { shapeEgress, toRedacted } from "./redaction.ts";
-
-// Fixtures
 
 const REDACTED_BASE: RedactedEgressContext = {
   periodTotalsPerCategory: {
@@ -49,16 +34,12 @@ const FULL_CTX: FullEgressContext = {
   ],
 };
 
-// R-01: toRedacted strips full-only field from FullEgressContext
-
 describe("toRedacted — FullEgressContext input", () => {
   it("R-01: strips `transactions` and retains all RedactedEgressContext fields", () => {
     const result = toRedacted(FULL_CTX);
 
-    // Full-only field must be absent.
     expect("transactions" in result).toBe(false);
 
-    // All RedactedEgressContext fields must be present with correct values.
     expect(result.periodTotalsPerCategory).toEqual(
       REDACTED_BASE.periodTotalsPerCategory
     );
@@ -75,8 +56,6 @@ describe("toRedacted — FullEgressContext input", () => {
   });
 });
 
-// R-02: toRedacted with a RedactedEgressContext input (already redacted)
-
 describe("toRedacted — RedactedEgressContext input", () => {
   it("R-02: identity-like — all fields retained unchanged, no extra keys", () => {
     const result = toRedacted(REDACTED_BASE);
@@ -86,8 +65,6 @@ describe("toRedacted — RedactedEgressContext input", () => {
   });
 });
 
-// R-03: toRedacted does not mutate the input
-
 describe("toRedacted — immutability", () => {
   it("R-03: does not mutate the FullEgressContext passed in", () => {
     const snapshot = JSON.stringify(FULL_CTX);
@@ -95,8 +72,6 @@ describe("toRedacted — immutability", () => {
     expect(JSON.stringify(FULL_CTX)).toBe(snapshot);
   });
 });
-
-// R-04: result has exactly the RedactedEgressContext keys
 
 describe("toRedacted — structural contract", () => {
   it("R-04: result has exactly the seven RedactedEgressContext keys", () => {

@@ -1,11 +1,3 @@
-/**
- * edgeClient.ts unit tests.
- *
- * Mocks global fetch via vitest's vi.stubGlobal / vi.fn() pattern.
- * No real network calls are made. VITE_EDGE_BASE_URL is stubbed via
- * vi.stubEnv so the module picks up the test base URL.
- */
-
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   registerUser,
@@ -14,8 +6,6 @@ import {
   postAiProxy,
   EdgeAuthError,
 } from "./edgeClient.ts";
-
-// Fetch mock helpers
 
 function makeFetchResponse(
   status: number,
@@ -30,8 +20,6 @@ function makeFetchResponse(
   } as unknown as Response;
 }
 
-// Setup: stub VITE_EDGE_BASE_URL and fetch before each test
-
 const BASE = "https://edge.test";
 
 beforeEach(() => {
@@ -42,8 +30,6 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
-
-// registerUser
 
 describe("registerUser", () => {
   it("POSTs to /v1/auth/register and resolves on 201", async () => {
@@ -73,8 +59,6 @@ describe("registerUser", () => {
     );
   });
 });
-
-// loginUser
 
 describe("loginUser", () => {
   const TOKEN_RESPONSE = {
@@ -138,8 +122,6 @@ describe("loginUser", () => {
   });
 });
 
-// refreshSession
-
 describe("refreshSession", () => {
   const TOKEN_RESPONSE = {
     access_token: "new.access.token",
@@ -174,8 +156,6 @@ describe("refreshSession", () => {
   });
 });
 
-// EdgeAuthError
-
 describe("EdgeAuthError", () => {
   it("carries name, status, and message", () => {
     const err = new EdgeAuthError(403, "forbidden");
@@ -185,8 +165,6 @@ describe("EdgeAuthError", () => {
     expect(err).toBeInstanceOf(Error);
   });
 });
-
-// postAiProxy
 
 describe("postAiProxy", () => {
   const AI_OK = { content: "Here is your advice.", provider: "openai/gpt-4o" };
@@ -224,7 +202,6 @@ describe("postAiProxy", () => {
     expect(headers["Authorization"]).toBe("Bearer test.jwt");
     expect(headers["X-Egress-Level"]).toBe("redacted");
     expect(headers["X-Feature"]).toBe("feature-a");
-    // X-Consent-Assertion must NOT be present on a redacted request.
     expect(headers["X-Consent-Assertion"]).toBeUndefined();
 
     const body = JSON.parse(init.body as string) as unknown;
@@ -304,8 +281,6 @@ describe("postAiProxy", () => {
   });
 });
 
-// baseUrl() HTTPS guard (CWE-319)
-
 describe("baseUrl HTTPS guard", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -316,8 +291,6 @@ describe("baseUrl HTTPS guard", () => {
     vi.stubEnv("VITE_EDGE_BASE_URL", "http://insecure.example.com");
     vi.stubEnv("MODE", "production");
 
-    // Stub fetch so the guard can actually throw (not fetch) — but the guard
-    // fires inside baseUrl() before fetch is reached.
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       makeFetchResponse(200, {}, true)
     );

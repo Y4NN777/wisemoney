@@ -1,18 +1,10 @@
-// Package auth implements managed-mode user registration, login, and token
-// refresh for the WiseMoney edge.
+// Package auth registers users, logs them in and refreshes their tokens.
 //
-// Invariants enforced:
-//   - INV-AUTH-01: no unauthenticated path to proxy functionality (enforced at router).
-//   - INV-AUTH-02: passwords stored as Argon2id PHC-encoded strings; never plaintext.
-//   - INV-AUTH-03: JWTs signed with server-only key; expiry validated on every request.
-//   - INV-AUTH-04: per-user isolation — all lookups keyed on JWT sub or Postgres id.
-//
-// Threat mitigations wired here:
-//   - M-AUTH-01: per-IP + per-account rate limiting on authentication attempts.
-//   - M-AUTH-03: constant-time password comparison; uniform error messages for
-//     "no account" vs "wrong password" (account enumeration prevention).
-//   - M-AUTH-05: 15-min access JWT + rotating refresh token.
-//   - M-AUTH-06: routing keyed on JWT sub only; no client-supplied user ID trusted.
+//   - INV-AUTH-02: passwords are stored as Argon2id PHC strings, never in plaintext.
+//   - INV-AUTH-03: JWTs are signed with a key that never leaves the server.
+//   - INV-AUTH-04, M-AUTH-06: a user is known by the JWT sub, never by an ID the client sends.
+//   - M-AUTH-01: attempts are limited per IP and per account.
+//   - M-AUTH-03: an unknown account and a wrong password answer the same, in the same time.
 package auth
 
 import (
@@ -39,27 +31,17 @@ import (
 	"github.com/y4nn/wisemoney/services/edge/internal/store"
 )
 
-// emailRE is a minimal RFC-5321-aligned pattern: local@domain.tld.
-// Not exhaustive — rejects the most obvious malformed inputs without
-// becoming a validation library. Full validation happens at the DB level
-// via the CITEXT column and application-level uniqueness check.
+// emailRE only rejects what is plainly not an address; nothing proves an address but a message sent to it.
 var emailRE = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
 
-// minPasswordLen is the minimum acceptable password length (NFR-SEC-05, M-KEY-01).
-// This is a floor, not a strength meter — entropy analysis is out of scope here.
+// minPasswordLen is a floor (NFR-SEC-05, M-KEY-01), not a strength measure.
 const minPasswordLen = 12
 
-// maxPasswordLen caps the password accepted by HandleRegister before Argon2id
-// derivation. Without an upper bound an attacker can submit a multi-MiB string
-// and drive Argon2id memory/CPU costs to exhaustion (CWE-400).
-// 128 bytes is well above any real-world password while closing the DoS vector.
-// The body-size cap (8 KiB in the router) is the first line of defence;
-// this explicit check is the targeted, defence-in-depth control.
+// maxPasswordLen keeps a huge password from exhausting memory and CPU in Argon2id (CWE-400). The router's
+// body limit comes first; this one holds if that limit grows.
 const maxPasswordLen = 128
 
-// maxEmailLen is the RFC 5321 maximum total length of an email address (local +
-// @ + domain). Enforced to prevent a trivially large email field from reaching
-// DB queries or being stored (defence in depth).
+// maxEmailLen is the longest address RFC 5321 allows.
 const maxEmailLen = 254
 
 // Service handles auth HTTP endpoints.
@@ -67,33 +49,17 @@ type Service struct {
 	cfg    *config.Config
 	users  *store.UserRepository
 	tokens *store.RefreshTokenRepository
-	// dummyPHC is a pre-computed PHC string used in HandleLogin when no user is
-	// found, so the argon2 derivation cost is paid on both the found and not-found
-	// paths (M-AUTH-03 timing equalization).
-	//
-	// It is hashed with the SAME cfg params (m/t/p) as real passwords — the
-	// previous package-level var used t=1/m=64KiB (far cheaper than production
-	// m>=64MiB/t>=3), making the not-found path ~100x faster and timing-
-	// distinguishable (M-AUTH-03). Using cfg params closes the gap.
-	//
-	// Computed once at construction via hashPassword so the cost is paid at
-	// startup, not per-request. hashPassword only errors on rand.Read failure,
-	// which is a fatal OS-level RNG failure; panicking at construction is correct
-	// (the server cannot run safely without a working RNG).
+	// dummyPHC is checked when no user is found, so both answers take the same time (M-AUTH-03). It must be
+	// hashed with the parameters of real passwords: cheaper ones would show in the timing.
 	dummyPHC             string
 	authIPAttempts       *attemptLimiter
 	loginAccountAttempts *attemptLimiter
 }
 
-// NewService constructs an auth Service. It panics if the OS RNG is unavailable
-// (rand.Read failure during dummy PHC computation — a fatal startup condition).
+// NewService panics when the system has no working random generator: nothing here is safe without one.
 func NewService(cfg *config.Config, users *store.UserRepository, tokens *store.RefreshTokenRepository) *Service {
-	// Compute dummy PHC with real cfg params so HandleLogin's not-found path
-	// pays the same argon2 cost as the found path (M-AUTH-03).
 	dummy, err := hashPassword("dummy-password-wisemoney-placeholder", cfg)
 	if err != nil {
-		// rand.Read failure is an OS-level RNG failure; the server cannot
-		// operate safely. Panic is the correct response at construction time.
 		panic("auth: NewService: failed to compute dummy PHC (RNG unavailable): " + err.Error())
 	}
 	return &Service{
@@ -103,16 +69,8 @@ func NewService(cfg *config.Config, users *store.UserRepository, tokens *store.R
 	}
 }
 
-// Credential length validation (CWE-400)
-
-// validateCredentialLengths checks email and password against their upper bounds
-// before any expensive operation (Argon2id derivation). Returns a non-nil error
-// if either field exceeds its maximum.
-//
-// The error message is intentionally generic — callers must NOT expose it
-// verbatim in HTTP responses to avoid leaking which field failed (M-AUTH-03).
-// Callers should map any non-nil return to the same generic 400 they use for
-// other validation failures.
+// validateCredentialLengths runs before Argon2id (CWE-400). Its error names the field, so callers must
+// answer with a generic 400 instead of repeating it (M-AUTH-03).
 func validateCredentialLengths(email, password string) error {
 	if len(email) > maxEmailLen {
 		return errors.New("email exceeds maximum length")
@@ -123,17 +81,8 @@ func validateCredentialLengths(email, password string) error {
 	return nil
 }
 
-// HTTP handlers
-
-// HandleRegister handles POST /v1/auth/register.
-//
-// Security note — register enumeration (M-AUTH-03):
-// Registration inherently leaks account existence: a 409 on duplicate email
-// tells a probing attacker that the address is registered. This is an accepted
-// trade-off documented in THREAT_MODEL §2.3 — the generic error message
-// ("account conflict") minimises the signal without pretending the conflict
-// didn't occur. A fully opaque registration (e.g. always 201 + out-of-band
-// confirmation) is a UX/product decision deferred to Phase 2.
+// HandleRegister handles POST /v1/auth/register. A 409 tells that an address is registered: an accepted
+// trade-off (M-AUTH-03, THREAT_MODEL §2.3), kept quiet by a generic message.
 func (s *Service) HandleRegister(w http.ResponseWriter, r *http.Request) {
 	if !s.authIPAttempts.allow(requestIP(r, s.cfg.TrustProxyHeaders)) {
 		w.Header().Set("Retry-After", "900")
@@ -146,7 +95,6 @@ func (s *Service) HandleRegister(w http.ResponseWriter, r *http.Request) {
 		Password string `json:"password"`
 	}
 	if err := httpjson.DecodeObject(r.Body, &body); err != nil {
-		// Distinguish body-too-large (cap exceeded) from genuine malform.
 		var maxErr *http.MaxBytesError
 		if errors.As(err, &maxErr) {
 			writeError(w, http.StatusRequestEntityTooLarge, "payload_too_large", "request body exceeds limit")
@@ -156,7 +104,6 @@ func (s *Service) HandleRegister(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Input validation (INV-AUTH-02, NFR-SEC-05).
 	if body.Email == "" || !emailRE.MatchString(body.Email) {
 		writeError(w, http.StatusBadRequest, "invalid_request", "invalid email address")
 		return
@@ -165,9 +112,6 @@ func (s *Service) HandleRegister(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_request", "password does not meet minimum requirements")
 		return
 	}
-	// Upper-bound checks before Argon2id derivation (CWE-400).
-	// validateCredentialLengths returns a generic error — map to a generic 400
-	// to avoid revealing which field failed (M-AUTH-03).
 	if err := validateCredentialLengths(body.Email, body.Password); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_request", "invalid request")
 		return
@@ -181,9 +125,7 @@ func (s *Service) HandleRegister(w http.ResponseWriter, r *http.Request) {
 
 	_, err = s.users.Create(r.Context(), body.Email, hash)
 	if err != nil {
-		// Map unique-constraint violation to 409. Use a generic message to avoid
-		// confirming the email address is already registered (M-AUTH-03 best effort;
-		// see enumeration note on this handler).
+		// 23505 is PostgreSQL's unique violation; the message does not name the address (M-AUTH-03).
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 			writeError(w, http.StatusConflict, "conflict", "account conflict")
@@ -199,10 +141,6 @@ func (s *Service) HandleRegister(w http.ResponseWriter, r *http.Request) {
 }
 
 // HandleLogin handles POST /v1/auth/login.
-//
-// Timing equalization (M-AUTH-03): when the email is not found, verifyPassword
-// is called against dummyPHC so the argon2 cost is paid on both the found and
-// not-found paths. The result is discarded; the 401 is returned regardless.
 func (s *Service) HandleLogin(w http.ResponseWriter, r *http.Request) {
 	if !s.authIPAttempts.allow(requestIP(r, s.cfg.TrustProxyHeaders)) {
 		w.Header().Set("Retry-After", "900")
@@ -235,8 +173,7 @@ func (s *Service) HandleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Equalize timing: always pay the argon2 cost regardless of account existence.
-	// s.dummyPHC is computed with the same cfg params as real passwords (M-AUTH-03).
+	// The Argon2id cost is paid whether or not the account exists (M-AUTH-03).
 	hashToCheck := s.dummyPHC
 	if user != nil {
 		hashToCheck = user.PasswordHash
@@ -248,7 +185,6 @@ func (s *Service) HandleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Uniform 401 for both "no account" and "wrong password" (M-AUTH-03).
 	if user == nil || !ok {
 		writeError(w, http.StatusUnauthorized, "invalid_credentials", "invalid credentials")
 		return
@@ -281,16 +217,8 @@ func (s *Service) HandleLogin(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// HandleRefresh handles POST /v1/auth/refresh.
-//
-// Rotation semantics (M-AUTH-05, INV-AUTH-03, THREAT_MODEL §2.2):
-//   - Presented token is revoked before the new pair is issued.
-//   - If the token is already revoked (reuse detected), the entire token family
-//     for the user is invalidated (RevokeAllForUser) before returning 401.
-//
-// RefreshTokenRepository.Rotate revokes the presented token and inserts its
-// replacement in one PostgreSQL transaction. Its conditional UPDATE allows
-// exactly one concurrent request to win; a loser triggers family invalidation.
+// HandleRefresh handles POST /v1/auth/refresh. A token works once: one presented again, or beaten by a
+// concurrent request, revokes every token of its user (M-AUTH-05, THREAT_MODEL §2.2).
 func (s *Service) HandleRefresh(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		RefreshToken string `json:"refresh_token"`
@@ -318,33 +246,28 @@ func (s *Service) HandleRefresh(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if found == nil {
-		// Unknown token — not in the table (or already purged).
 		writeError(w, http.StatusUnauthorized, "invalid_token", "invalid or expired token")
 		return
 	}
 
-	// Reuse detection (THREAT_MODEL §2.2): token was already revoked.
-	// Invalidate the entire family and return 401 — the account may be compromised.
+	// Used twice: someone may have stolen it, so every token of the user goes.
 	if found.RevokedAt != nil {
 		_ = s.tokens.RevokeAllForUser(r.Context(), found.UserID)
 		writeError(w, http.StatusUnauthorized, "invalid_token", "invalid or expired token")
 		return
 	}
 
-	// Expiry check.
 	if !found.ExpiresAt.After(time.Now().UTC()) {
 		writeError(w, http.StatusUnauthorized, "invalid_token", "invalid or expired token")
 		return
 	}
 
-	// Confirm the user still exists (INV-AUTH-03).
 	user, err := s.users.FindByID(r.Context(), found.UserID)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "internal_error", "refresh failed")
 		return
 	}
 	if user == nil {
-		// User was deleted; invalidate remaining tokens and return 401.
 		_ = s.tokens.RevokeAllForUser(r.Context(), found.UserID)
 		writeError(w, http.StatusUnauthorized, "invalid_token", "invalid or expired token")
 		return
@@ -388,14 +311,11 @@ func (s *Service) HandleRefresh(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// JWT helpers
-
 type claims struct {
 	jwt.RegisteredClaims
 }
 
-// issueAccessJWT mints a short-lived access JWT signed with the server-only key
-// (INV-AUTH-03). Access TTL defaults to 15 min (M-AUTH-05).
+// issueAccessJWT signs a short-lived access JWT (INV-AUTH-03, M-AUTH-05).
 func (s *Service) issueAccessJWT(userID string) (string, error) {
 	now := time.Now().UTC()
 	c := claims{
@@ -410,18 +330,7 @@ func (s *Service) issueAccessJWT(userID string) (string, error) {
 	return token.SignedString([]byte(s.cfg.JWTSigningKey))
 }
 
-// Argon2id helpers (INV-AUTH-02)
-
-// hashPassword produces the Argon2id PHC string for storage.
-//
-// PHC format (https://github.com/P-H-C/phc-string-format/blob/master/phc-sf-spec.md):
-//
-//	$argon2id$v=19$m=<memKiB>,t=<iters>,p=<par>$<base64-salt>$<base64-hash>
-//
-// Both salt and hash are encoded with base64.RawStdEncoding (no padding),
-// per the PHC specification. Hand-rolled encoding is used rather than a
-// third-party library (no new dep; format is well-specified and trivially
-// testable; any deviation is caught by the round-trip test in service_test.go).
+// hashPassword returns an Argon2id PHC string (https://github.com/P-H-C/phc-string-format).
 func hashPassword(password string, cfg *config.Config) (string, error) {
 	salt := make([]byte, 16)
 	if _, err := rand.Read(salt); err != nil {
@@ -440,8 +349,7 @@ func hashPassword(password string, cfg *config.Config) (string, error) {
 	return encodeArgon2idPHC(salt, hash, cfg.Argon2MemoryKiB, cfg.Argon2Iterations, cfg.Argon2Parallelism), nil
 }
 
-// encodeArgon2idPHC encodes salt and hash bytes into the Argon2id PHC string.
-// Extracted so the dummyPHC initialiser and hashPassword share one implementation.
+// encodeArgon2idPHC uses unpadded base64, as the PHC format requires.
 func encodeArgon2idPHC(salt, hash []byte, memKiB, iters uint32, par uint8) string {
 	b64Salt := base64.RawStdEncoding.EncodeToString(salt)
 	b64Hash := base64.RawStdEncoding.EncodeToString(hash)
@@ -451,13 +359,8 @@ func encodeArgon2idPHC(salt, hash []byte, memKiB, iters uint32, par uint8) strin
 	)
 }
 
-// verifyPassword parses an Argon2id PHC string, re-derives the hash with the
-// stored parameters and salt, and compares the result in constant time (M-AUTH-03).
-//
-// Returns:
-//   - (true, nil)  — password matches
-//   - (false, nil) — password does not match (not an error)
-//   - (false, err) — PHC string is malformed (caller should return 500)
+// verifyPassword returns an error only when the stored string is malformed; a wrong password is
+// (false, nil).
 func verifyPassword(password, encodedHash string) (bool, error) {
 	memKiB, iters, par, salt, storedHash, err := parseArgon2idPHC(encodedHash)
 	if err != nil {
@@ -466,19 +369,17 @@ func verifyPassword(password, encodedHash string) (bool, error) {
 
 	derived := argon2.IDKey([]byte(password), salt, iters, memKiB, par, uint32(len(storedHash)))
 
-	// Constant-time comparison (M-AUTH-03): no early exit on mismatch.
+	// No early exit on mismatch (M-AUTH-03).
 	if subtle.ConstantTimeCompare(derived, storedHash) == 1 {
 		return true, nil
 	}
 	return false, nil
 }
 
-// parseArgon2idPHC parses a PHC-encoded Argon2id string.
-//
-// Expected format: $argon2id$v=19$m=<memKiB>,t=<iters>,p=<par>$<b64salt>$<b64hash>
-// Returns an error for any deviation from this format.
+// parseArgon2idPHC reads $argon2id$v=19$m=<KiB>,t=<iterations>,p=<parallelism>$<salt>$<hash> and refuses
+// anything else.
 func parseArgon2idPHC(encoded string) (memKiB, iters uint32, par uint8, salt, hash []byte, err error) {
-	// Split on $ — expected parts: ["", "argon2id", "v=19", "m=...,t=...,p=...", "<salt>", "<hash>"]
+	// The leading $ gives an empty first part.
 	parts := strings.Split(encoded, "$")
 	if len(parts) != 6 {
 		return 0, 0, 0, nil, nil, errors.New("invalid PHC string: wrong number of fields")
@@ -490,7 +391,6 @@ func parseArgon2idPHC(encoded string) (memKiB, iters uint32, par uint8, salt, ha
 		return 0, 0, 0, nil, nil, fmt.Errorf("invalid PHC string: unsupported version %q", parts[2])
 	}
 
-	// Parse m=<memKiB>,t=<iters>,p=<par>
 	memKiB, iters, par, err = parseArgon2Params(parts[3])
 	if err != nil {
 		return 0, 0, 0, nil, nil, err
@@ -509,7 +409,7 @@ func parseArgon2idPHC(encoded string) (memKiB, iters uint32, par uint8, salt, ha
 	return memKiB, iters, par, salt, hash, nil
 }
 
-// parseArgon2Params parses the param segment "m=<memKiB>,t=<iters>,p=<par>".
+// parseArgon2Params reads "m=<KiB>,t=<iterations>,p=<parallelism>".
 func parseArgon2Params(params string) (memKiB, iters uint32, par uint8, err error) {
 	for _, kv := range strings.Split(params, ",") {
 		pair := strings.SplitN(kv, "=", 2)
@@ -534,10 +434,8 @@ func parseArgon2Params(params string) (memKiB, iters uint32, par uint8, err erro
 	if memKiB == 0 || iters == 0 || par == 0 {
 		return 0, 0, 0, errors.New("invalid PHC params: m, t, and p must all be non-zero")
 	}
-	// Upper-bound guards (CWE-20): reject pathological stored params that would
-	// trigger OOM or CPU exhaustion on verify. Limits are deliberately generous
-	// (1 GiB memory, 64 iterations) — far above any reasonable production value —
-	// so they only catch malformed or maliciously crafted PHC strings.
+	// Far above any real setting: these only stop a corrupted or forged string from exhausting memory or CPU
+	// (CWE-20).
 	const maxMemKiB = 1 << 20 // 1 GiB
 	const maxIters = 64
 	if memKiB > maxMemKiB {
@@ -549,12 +447,8 @@ func parseArgon2Params(params string) (memKiB, iters uint32, par uint8, err erro
 	return memKiB, iters, par, nil
 }
 
-// Refresh token helpers
-
-// generateRefreshToken produces a cryptographically random token and its SHA-256
-// hash for storage (M-AUTH-04: 128-bit random, single-use). Only the hash is
-// persisted; the raw token is returned to the client once and never stored
-// (data-model.md §B.2 refresh_tokens.token_hash).
+// generateRefreshToken returns a random token and its SHA-256: the client gets the token once, only the hash
+// is stored (M-AUTH-04, data-model.md §B.2).
 func generateRefreshToken() (raw, hash string, err error) {
 	b := make([]byte, 32) // 256 bits — exceeds the 128-bit minimum (M-AUTH-04).
 	if _, err = rand.Read(b); err != nil {
@@ -570,8 +464,6 @@ func hashRefreshToken(raw string) string {
 	h := sha256.Sum256([]byte(raw))
 	return hex.EncodeToString(h[:])
 }
-
-// Response helpers
 
 func writeError(w http.ResponseWriter, status int, code, message string) {
 	w.Header().Set("Content-Type", "application/json")

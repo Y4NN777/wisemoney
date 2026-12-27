@@ -37,7 +37,6 @@ export default function BYOKeySection() {
   const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Load existing key status on mount
   useEffect(() => {
     let active = true;
     void (async () => {

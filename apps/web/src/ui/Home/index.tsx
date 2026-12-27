@@ -17,9 +17,6 @@ import HareTip from "./HareTip.tsx";
 import HareNudge, { isSpoken } from "./HareNudge.tsx";
 import { HomeContent } from "./HomeContent.tsx";
 
-// Summary card sub-component
-
-// Export default
 export default function Home() {
   const { t, i18n } = useTranslation();
   const now = new Date();

@@ -1,25 +1,16 @@
 /**
- * Dexie database schema — WiseMoney client IndexedDB store.
- *
- * data-model.md §A.2 is the authoritative source; this file implements it exactly.
- * ARCHITECTURE §7; INV-PERS-02; INV-EVT-01; INV-MON-01.
- *
- * Encryption boundary (data-model.md §A.1):
- *   PLAINTEXT:  structural index keys only (id, timestamp, type, entityId, …)
- *   ENCRYPTED:  all financial payload (amounts, notes, names, rates, key material)
+ * The database on the device (data-model.md §A.2, INV-PERS-02, INV-EVT-01, INV-MON-01).
+ * Readable: ids, dates, types and the other index keys. Encrypted: amounts, notes, names, rates, keys.
  */
 
 import Dexie, { type Table } from "dexie";
 
-// Record types — plaintext structural fields + encrypted envelope
-
-/** Shared encrypted envelope; identical across all stores. */
 type EncryptedRecord = {
   ciphertext: Uint8Array;
   iv: Uint8Array;
 };
 
-/** financialEvents — source of truth, append-only (INV-EVT-01). */
+/** The source of truth, append-only (INV-EVT-01). */
 export type FinancialEventRecord = EncryptedRecord & {
   id: string;         // UUID PK — plaintext
   timestamp: number;  // Unix ms UTC — plaintext, indexed
@@ -28,11 +19,8 @@ export type FinancialEventRecord = EncryptedRecord & {
 };
 
 /**
- * financialStateSnapshot — cached projection, subordinate to the event log.
- *
- * Singleton: id = "current".
- * If asOfEventId does not match the last event in financialEvents, the
- * FinancialState Engine must replay from inception before serving reads (INV-EVT-02).
+ * One record, "current": a cache of the event log. When asOfEventId is not the last event, the log is replayed
+ * first (INV-EVT-02).
  */
 type FinancialStateSnapshotRecord = EncryptedRecord & {
   id: string;             // singleton key "current" — plaintext PK
@@ -41,11 +29,8 @@ type FinancialStateSnapshotRecord = EncryptedRecord & {
 };
 
 /**
- * fxRates — locally-cached, user-editable rate table (ARCHITECTURE §5).
- *
- * id = "BASE/QUOTE" composite key, e.g. "EUR/USD".
- * Rate value is a high-precision decimal STRING inside ciphertext — never a float
- * (INV-MON-01). Conversions always read from this table, never a live call (INV-MON-03).
+ * The rate is a decimal string, never a float (INV-MON-01), read from here and never from the network
+ * (INV-MON-03).
  */
 export type FxRateRecord = EncryptedRecord & {
   id: string;             // composite "BASE/QUOTE" — plaintext PK
@@ -55,14 +40,8 @@ export type FxRateRecord = EncryptedRecord & {
 };
 
 /**
- * keyMeta — Argon2id KDF params + WebAuthn wrapped master key (singleton).
- *
- * id = "primary".
- * argon2idSalt and argon2idParams are INTENTIONALLY plaintext — they are public
- * KDF parameters; the passphrase is the secret (INV-KEY-03).
- * wrappedKey is the AES-GCM ciphertext of the raw master key bytes sealed under
- * the PRF-derived wrapping key. wrappedIv is the nonce for that sealing operation.
- * Both are null when WebAuthn unlock has not been configured.
+ * One record, "primary". Salt and parameters are readable on purpose: they are public, the passphrase is the
+ * secret (INV-KEY-03).
  */
 export type KeyMetaRecord = {
   id: string;                        // "primary" — plaintext PK
@@ -84,29 +63,15 @@ export type KeyMetaRecord = {
   recoveryWrappedIv?: Uint8Array;
 };
 
-/**
- * byoProviderKeys — BYO API key material, encrypted at rest (INV-KEY-02/03).
- *
- * id = provider identifier, e.g. "openai".
- * Raw key is never stored in plaintext anywhere (INV-KEY-03).
- * BYO keys transmitted ONLY to the intended AI provider endpoint (INV-KEY-02).
- */
+/** The user's own provider keys: sealed here, sent only to that provider (INV-KEY-02/03). */
 export type BYOProviderKeyRecord = EncryptedRecord & {
   id: string;       // provider identifier — plaintext PK
   provider: string; // human-readable provider name — plaintext
 };
 
 /**
- * authSession — sealed refresh-token store (INV-AUTH-06/ADR-0012).
- *
- * id = "primary" (singleton).
- * The access JWT is NEVER stored here — it lives only in the zustand session store
- * (module-scope in-memory). Only the refresh token is persisted, sealed under the
- * master key so the device-at-rest attacker cannot replay it without the passphrase.
- *
- * refreshCiphertext / refreshIv are the AES-GCM envelope from envelope.seal().
- * The masterKey is required to open() the record — INV-AUTH-07: no offline replay
- * without the unlock credential.
+ * One record, "primary": the refresh token, sealed, so a stolen device cannot use it without the passphrase
+ * (INV-AUTH-06/07, ADR-0012). The access JWT is never here.
  */
 export type AuthSessionRecord = {
   id: string;                    // "primary" — plaintext PK
@@ -124,29 +89,9 @@ export type AppSettingRecord = EncryptedRecord & {
   id: string;
 };
 
-// Dexie database class
-
 /**
- * WiseMoneyDB — current schema version: 7.
- *
- * Version 1 → 2: added `wrappedIv` to keyMeta (WebAuthn wrap IV, parallel to
- * wrappedKey). data-model.md §A.3 records the migration rationale.
- *
- * Version 2 → 3: added `authSession` store (ADR-0012, INV-AUTH-06).
- * Additive only — no transform on existing records.
- *
- * Version 3 → 4: indexed `categories.isSystemDefault` for idempotent default
- * category seeding.
- *
- * Version 4 → 5: removed unused projection stores. The encrypted event journal
- * and cached snapshot remain the only financial persistence surfaces.
- *
- * Version 5 → 6: added `appSettings` (encrypted base currency and preferences).
- *
- * Version 6 → 7: added `learnConversations` (encrypted WiseLearn history).
- *
- * Version increments on every schema change per data-model.md §A.3 strategy.
- * Projection stores are clearable + replayable from financialEvents (INV-EVT-01/02).
+ * The version goes up at every schema change (data-model.md §A.3). 4 indexes the built-in categories; 5 drops the
+ * projection stores nothing read; 6 adds the encrypted settings; 7 adds the WiseLearn conversations.
  */
 class WiseMoneyDB extends Dexie {
   financialEvents!: Table<FinancialEventRecord, string>;
@@ -161,9 +106,7 @@ class WiseMoneyDB extends Dexie {
   constructor() {
     super("WiseMoney");
 
-    // Version 1 — original schema; must remain present for Dexie's upgrade chain.
-    // PK is the first field in the index string; Dexie uses it as the primary key.
-    // Dexie index syntax: "pk, index1, index2, [compound+index]"
+    // Every version stays declared: Dexie upgrades a space from whichever one it was left at.
     this.version(1).stores({
       financialEvents:
         "id, timestamp, type, entityId, [type+timestamp]",
@@ -202,13 +145,9 @@ class WiseMoneyDB extends Dexie {
         "id, provider",
     });
 
-    // Version 2 — adds `wrappedIv` to keyMeta (WebAuthn seal nonce, matches wrappedKey).
-    // Upgrade callback sets the field to null on any existing "primary" record so reads
-    // against the new type are safe without a code-path branch.
+    // Version 2: the IV of the wrapped key. Existing records get null, so reads need no special case.
     this.version(2)
       .stores({
-        // Re-declare every store; Dexie requires all stores to be present in the
-        // version that changes them, even if the index definition is unchanged.
         financialEvents:
           "id, timestamp, type, entityId, [type+timestamp]",
 
@@ -246,18 +185,12 @@ class WiseMoneyDB extends Dexie {
           "id, provider",
       })
       .upgrade(async (tx) => {
-        // Set wrappedIv = null on the existing "primary" keyMeta record so it
-        // conforms to the updated KeyMetaRecord shape. New records written by
-        // setupMasterKey always include wrappedIv explicitly.
         await tx.table("keyMeta").where("id").equals("primary").modify({
           wrappedIv: null,
         });
       });
 
-    // Version 3 — adds `authSession` store (ADR-0012, INV-AUTH-06).
-    // Additive migration: no existing records are modified. The upgrade callback
-    // is a no-op but is declared explicitly to satisfy Dexie's upgrade chain
-    // requirement and to document intent for future readers.
+    // Version 3: the sealed refresh token (ADR-0012, INV-AUTH-06).
     this.version(3)
       .stores({
         financialEvents:
@@ -296,12 +229,9 @@ class WiseMoneyDB extends Dexie {
         byoProviderKeys:
           "id, provider",
 
-        // authSession: singleton store, keyed on id = "primary".
-        // Contains the sealed refresh token only — access JWTs are never persisted.
         authSession:
           "id",
       });
-    // No .upgrade() needed — pure addition of a new store; Dexie creates it empty.
     this.version(4)
       .stores({
         financialEvents:
@@ -406,5 +336,4 @@ class WiseMoneyDB extends Dexie {
   }
 }
 
-/** Singleton database instance — import and use across the app. */
 export const db = new WiseMoneyDB();

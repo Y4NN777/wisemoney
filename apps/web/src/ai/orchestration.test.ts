@@ -1,29 +1,8 @@
-/**
- * orchestration.ts unit tests — managed path.
- *
- * Mocks:
- *   - @/api/edgeClient       — postAiProxy, EdgeAuthError (vi.hoisted)
- *   - @/auth/session         — getAccessToken, refresh (vi.hoisted)
- *
- * No real network calls, no real crypto, no real localStorage.
- *
- * Coverage (managed path):
- *   M-01/M-02 managed requests use the fixed redacted proxy contract
- *   M-03  full-shaped context → stripped to managed redacted aggregates
- *   M-06  401 retry success — first call 401, refresh, second call 200 → NormalizedAIResponse
- *   M-07  401 twice         — both attempts 401 → EdgeAuthError(401) surfaces, no loop
- *   M-08  503               — returns ProviderUnavailableSignal (INV-PROXY-04)
- *   M-09  200               — returns NormalizedAIResponse with correct shape
- *   M-10  BYO mode          — rejects with "not yet implemented"
- */
-
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { RedactedEgressContext, FullEgressContext } from "@/consent/redaction.ts";
 import { submit } from "./orchestration.ts";
 import type { NormalizedAIResponse, ProviderUnavailableSignal } from "./orchestration.ts";
 import type { MasterKey } from "@/crypto/envelope.ts";
-
-// Hoisted mock factories — run before module imports
 
 const {
   mockPostAiProxy,
@@ -32,9 +11,7 @@ const {
   mockRefresh,
   mockDecryptBYOKey,
 } = vi.hoisted(() => {
-  // Minimal EdgeAuthError replica that satisfies instanceof checks inside the
-  // module under test. We need the real class shape without importing the real
-  // module (which would create a circular mock dependency).
+  // A copy of the class: importing the real one would load the module being mocked.
   class MockEdgeAuthError extends Error {
     readonly status: number;
     constructor(status: number, message: string) {
@@ -53,8 +30,6 @@ const {
   };
 });
 
-// Module mocks
-
 vi.mock("@/edge/edgeClient.ts", () => ({
   postAiProxy: mockPostAiProxy,
   EdgeAuthError: MockEdgeAuthError,
@@ -70,9 +45,6 @@ vi.mock("@/crypto/keyManagement.ts", () => ({
 }));
 
 
-// Test fixtures
-
-/** A fake MasterKey — orchestration passes it through; the mock ignores it. */
 const FAKE_MASTER_KEY = {} as MasterKey;
 
 const REDACTED_CTX: RedactedEgressContext = {
@@ -100,13 +72,6 @@ const FULL_CTX: FullEgressContext = {
 
 const PROXY_OK = { content: "Here is your advice.", provider: "openai/gpt-4o" };
 
-// Helpers
-
-/**
- * The args type for postAiProxy calls recorded by the mock.
- * We spell it out explicitly because vi.fn() mock.calls is typed as
- * unknown[][] when hoisted without explicit generics.
- */
 type ProxyArgs = {
   accessToken: string;
   feature: string;
@@ -115,31 +80,24 @@ type ProxyArgs = {
   prompt?: string;
 };
 
-/** Capture the args object from the last postAiProxy call. */
 function capturedArgs(): ProxyArgs {
   const calls = mockPostAiProxy.mock.calls;
   if (calls.length === 0) throw new Error("postAiProxy was not called");
   return calls[calls.length - 1]![0] as ProxyArgs;
 }
 
-/** Capture the args object from a specific postAiProxy call (0-indexed). */
 function capturedArgsAt(index: number): ProxyArgs {
   const call = mockPostAiProxy.mock.calls[index];
   if (call === undefined) throw new Error(`postAiProxy call[${index}] not found`);
   return call[0] as ProxyArgs;
 }
 
-// Setup
-
 beforeEach(() => {
   vi.clearAllMocks();
-  // Default happy-path session stub — override per test as needed.
   mockGetAccessToken.mockResolvedValue("access.jwt");
   mockRefresh.mockResolvedValue(undefined);
   mockDecryptBYOKey.mockRejectedValue(new Error("key not configured"));
 });
-
-// M-01 / M-02: managed requests use the redacted proxy contract
 
 describe("managed mode — redacted egress", () => {
   it("M-01: forwards feature and task attribution", async () => {
@@ -169,8 +127,6 @@ describe("managed mode — redacted egress", () => {
   });
 });
 
-// M-03: managed mode always strips full-only fields
-
 describe("managed mode — full-shaped context", () => {
   it("M-03: sends redacted aggregates without an assertion or transactions", async () => {
     mockPostAiProxy.mockResolvedValue(PROXY_OK);
@@ -192,16 +148,12 @@ describe("managed mode — full-shaped context", () => {
   });
 });
 
-// M-06 / M-07: 401 retry logic
-
 describe("managed mode — 401 retry", () => {
   it("M-06: 401 on first call → refresh + retry once → returns NormalizedAIResponse", async () => {
-    // First call: 401. Second call (after refresh): 200.
     mockPostAiProxy
       .mockRejectedValueOnce(new MockEdgeAuthError(401, "unauthorized"))
       .mockResolvedValueOnce(PROXY_OK);
 
-    // After refresh, getAccessToken returns a fresh token.
     mockGetAccessToken
       .mockResolvedValueOnce("access.jwt.original")
       .mockResolvedValueOnce("access.jwt.refreshed");
@@ -211,7 +163,6 @@ describe("managed mode — 401 retry", () => {
     expect(mockRefresh).toHaveBeenCalledOnce();
     expect(mockPostAiProxy).toHaveBeenCalledTimes(2);
 
-    // First call used original token, second used refreshed token.
     expect(capturedArgsAt(0).accessToken).toBe("access.jwt.original");
     expect(capturedArgsAt(1).accessToken).toBe("access.jwt.refreshed");
 
@@ -234,13 +185,10 @@ describe("managed mode — 401 retry", () => {
       (err: unknown) => err instanceof MockEdgeAuthError && err.status === 401
     );
 
-    // Exactly two proxy calls — no further retries.
     expect(mockPostAiProxy).toHaveBeenCalledTimes(2);
     expect(mockRefresh).toHaveBeenCalledOnce();
   });
 });
-
-// M-08: 503 → ProviderUnavailableSignal
 
 describe("managed mode — 503 unavailable", () => {
   it("M-08: 503 from edge → returns ProviderUnavailableSignal (INV-PROXY-04)", async () => {
@@ -256,8 +204,6 @@ describe("managed mode — 503 unavailable", () => {
     );
   });
 });
-
-// M-09: 200 → NormalizedAIResponse shape
 
 describe("managed mode — successful 200 response", () => {
   it("M-09: 200 response → NormalizedAIResponse with text, featureId, taskType, provider", async () => {
@@ -287,8 +233,6 @@ describe("managed mode — successful 200 response", () => {
     expect(args.payload).not.toHaveProperty("prompt");
   });
 });
-
-// M-10: BYO mode → not yet implemented
 
 describe("BYO mode", () => {
   it("M-10: mode=byo → returns unavailable when IndexedDB unavailable", async () => {

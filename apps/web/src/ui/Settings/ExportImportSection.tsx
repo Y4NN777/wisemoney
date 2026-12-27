@@ -225,21 +225,19 @@ export default function ExportImportSection() {
     setImportResult(null);
     setImportError(null);
 
-    // Reset the input so the same file can be re-selected
+    // Or choosing the same file again would do nothing.
     if (fileInputRef.current) fileInputRef.current.value = "";
 
     try {
       const text = await file.text();
       const parsed = JSON.parse(text) as Record<string, unknown>;
       if (parsed != null && typeof parsed === "object" && "ciphertext" in parsed && "iv" in parsed) {
-        // Encrypted export — need passphrase
         setPendingEncryptedImportText(text);
         setPassphrase("");
         setPassphraseError(null);
         setShowPassphraseDialog("import");
         return;
       }
-      // Plain JSON — import directly
       await doImport(text);
     } catch {
       const message = t("exportImport.import.errors.invalidFile");
@@ -645,7 +643,6 @@ export default function ExportImportSection() {
         </DialogContent>
       </Dialog>
 
-      {/* Passphrase dialog for encrypted export/import */}
       <Dialog
         open={showPassphraseDialog != null}
         onOpenChange={(open) => {

@@ -13,18 +13,15 @@ import (
 	"github.com/y4nn/wisemoney/services/edge/internal/provider"
 )
 
-// ProxyRequest is the body the client sends to /v1/ai/proxy.
-// Managed requests are always validated against the redacted schema.
+// ProxyRequest is the body of POST /v1/ai/proxy.
 type ProxyRequest struct {
-	// TaskType is one of: "reasoning", "classification", "teaching", "summarization"
-	// (FR-AIORCH-03, ARCHITECTURE §9).
+	// TaskType is one of the keys of provider.taskRouting (FR-AIORCH-03, ARCHITECTURE §9).
 	TaskType string `json:"task_type"`
 
-	// Payload is the AI context assembled by the client's AI Context Builder.
-	// Shape is validated against the egress schema before forwarding (INV-EGR-03a).
+	// Payload is checked against the aggregate-only schema before it goes anywhere (INV-EGR-03a).
 	Payload json.RawMessage `json:"payload"`
 
-	// Prompt is user-authored instruction text, separate from financial context.
+	// Prompt is what the user typed, kept apart from the financial context.
 	Prompt string `json:"prompt,omitempty"`
 }
 
@@ -35,32 +32,26 @@ type providerInput struct {
 	Prompt  string          `json:"prompt,omitempty"`
 }
 
-// ProxyResponse wraps the normalized AI provider response (INV-PROXY-03).
+// ProxyResponse is the same whichever provider answered (INV-PROXY-03).
 type ProxyResponse struct {
-	// Content is the normalized, provider-agnostic response text.
 	Content string `json:"content"`
 
-	// Provider records which provider served the request (informational only;
-	// never logged with payload — INV-PROXY-02).
+	// Provider names who answered. Never log it beside the payload (INV-PROXY-02).
 	Provider string `json:"provider"`
 }
 
 // newProxyHandler returns the handler for POST /v1/ai/proxy.
 func newProxyHandler(router *provider.Router, validator *egress.Validator) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		// UserID is extracted from the validated JWT by JWTAuth middleware (INV-AUTH-01).
-		// All routing decisions use JWT sub only — no client-supplied user ID trusted
-		// (INV-AUTH-04, M-AUTH-06).
+		// From the validated JWT, never from the body (INV-AUTH-04, M-AUTH-06).
 		userID := middleware.UserIDFromContext(r.Context())
 		if userID == "" {
 			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
 			return
 		}
 
-		// Request body
 		var req ProxyRequest
 		if err := httpjson.DecodeObject(r.Body, &req); err != nil {
-			// Distinguish body-too-large (cap exceeded) from malformed JSON.
 			var maxErr *http.MaxBytesError
 			if errors.As(err, &maxErr) {
 				http.Error(w, `{"error":"payload_too_large","message":"request body exceeds limit"}`, http.StatusRequestEntityTooLarge)
@@ -74,9 +65,7 @@ func newProxyHandler(router *provider.Router, validator *egress.Validator) http.
 			return
 		}
 
-		// Structural payload cap (AQ-01, INV-EGR-03a)
-		// Validate against the effective (possibly downgraded) egress level.
-		// A forced-redacted request carrying full-only fields is rejected 400.
+		// INV-EGR-03a: more than aggregates is refused here, whatever the client claims.
 		if err := validator.Validate(req.Payload); err != nil {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusBadRequest)
@@ -94,14 +83,13 @@ func newProxyHandler(router *provider.Router, validator *egress.Validator) http.
 			return
 		}
 
-		// Provider dispatch
 		resp, err := router.Dispatch(r.Context(), userID, req.TaskType, providerPayload)
 		if err != nil {
 			if errors.Is(err, provider.ErrUnknownTaskType) {
 				http.Error(w, `{"error":"invalid_task_type","message":"unsupported task type"}`, http.StatusBadRequest)
 				return
 			}
-			// Graceful degradation: AI unavailable must not affect Financial State (INV-PROXY-04).
+			// The app works without AI: say it is unavailable, never make up an answer (INV-PROXY-04).
 			http.Error(w, `{"error":"ai_unavailable","message":"AI providers are currently unavailable. Your financial data is unaffected."}`, http.StatusServiceUnavailable)
 			return
 		}

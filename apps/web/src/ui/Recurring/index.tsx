@@ -358,7 +358,6 @@ export default function Recurring() {
         })}
       </div>
 
-      {/* Realise dialog - pick account */}
       <Dialog
         open={realiseDialog != null}
         onOpenChange={(open) => {

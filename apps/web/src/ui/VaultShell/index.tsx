@@ -144,7 +144,6 @@ function RootLayout() {
         </div>
       </main>
 
-      {/* Mobile bottom nav */}
       <nav
         aria-label={t("nav.primaryAria")}
         className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background lg:hidden"

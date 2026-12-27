@@ -1,33 +1,11 @@
 /**
- * keyManagement.ts unit tests.
- *
- * Environment: vitest (Node ≥ 20). Web Crypto is available natively.
- *
- * TEST DEPENDENCY NOTE:
- * storeBYOKey, decryptBYOKey, verifyPassphrase, and setupMasterKey write/read
- * Dexie (IndexedDB). The real IndexedDB is not available in Node. The package
- * `fake-indexeddb` (npm: fake-indexeddb) would allow wiring Dexie to an
- * in-memory IDB shim without changing production code; it is NOT currently in
- * package.json. Rather than add a dependency without vetting (dependencies.md),
- * we mock the Dexie module with a minimal in-memory fake that satisfies the
- * exact Table API surface used by these functions (get, put). This avoids an
- * unvetted transitive dependency at the cost of a more explicit mock.
- *
- * If fake-indexeddb is ever vetted and added, replace the
- * vi.mock block below with:
- *   import "fake-indexeddb/auto";
- *   // and remove the vi.mock("../db/schema.ts") block entirely.
- *
- * The browser-level WebAuthn PRF round trip is covered by
- * scripts/webauthn-smoke.mjs with Chrome's virtual CTAP2 authenticator.
+ * Dexie is replaced by a minimal fake: IndexedDB does not exist in Node and fake-indexeddb is not a vetted
+ * dependency.
+ * WebAuthn needs a browser: scripts/webauthn-smoke.mjs covers it with Chrome's virtual authenticator.
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { KeyMetaRecord, BYOProviderKeyRecord } from "@/db/schema.ts";
-
-// Minimal in-memory Dexie table fake
-// vi.hoisted() ensures these are available when the vi.mock factory runs,
-// even after vitest hoists the vi.mock() call above the import statements.
 
 const { fakeKeyMeta, fakeByoProviderKeys } = vi.hoisted(() => {
   type AnyRecord = { id: string };
@@ -35,9 +13,6 @@ const { fakeKeyMeta, fakeByoProviderKeys } = vi.hoisted(() => {
   class FakeTable<T extends AnyRecord> {
     private store = new Map<string, T>();
 
-    // Return Promise.resolve() explicitly rather than marking the methods async:
-    // the Map operations are synchronous and async-with-no-await triggers the
-    // @typescript-eslint/require-await lint rule.
     get(id: string): Promise<T | undefined> {
       return Promise.resolve(this.store.get(id));
     }
@@ -70,7 +45,6 @@ const { fakeKeyMeta, fakeByoProviderKeys } = vi.hoisted(() => {
   };
 });
 
-// Mock the db singleton before importing keyManagement.
 vi.mock("@/db/schema.ts", () => ({
   db: {
     keyMeta: fakeKeyMeta,
@@ -79,7 +53,6 @@ vi.mock("@/db/schema.ts", () => ({
   },
 }));
 
-// Import under test after mock is in place.
 import {
   deriveMasterKey,
   setupMasterKey,
@@ -94,27 +67,17 @@ import {
   hasWebAuthnUnlock,
 } from "./keyManagement.ts";
 
-// Reduced Argon2id params for test speed
-
-/**
- * Use minimal Argon2id parameters in tests. Production defaults (64 MiB,
- * 3 iterations) take ~500ms per derivation — unacceptable in a test suite.
- * These values are only safe for test use; never use them in production code.
- */
+/** Far below what a real space uses, so the suite stays fast. */
 const TEST_PARAMS = {
   memory: 1024,   // 1 MiB — below production minimum, acceptable for tests only
   iterations: 1,
   parallelism: 1,
 };
 
-// Reset fake stores between tests
-
 beforeEach(() => {
   fakeKeyMeta.clear();
   fakeByoProviderKeys.clear();
 });
-
-// deriveMasterKey
 
 describe("deriveMasterKey", () => {
   it("generates a fresh 16-byte salt when salt is null", async () => {
@@ -129,7 +92,6 @@ describe("deriveMasterKey", () => {
     const { masterKey: key1 } = await deriveMasterKey("mypass", TEST_PARAMS, salt);
     const { masterKey: key2 } = await deriveMasterKey("mypass", TEST_PARAMS, salt);
 
-    // If both keys are the same, data sealed with key1 can be opened with key2.
     const { seal, open } = await import("./envelope.ts");
     const envelope = await seal(plaintext, key1);
     const recovered = await open(envelope, key2);
@@ -145,7 +107,6 @@ describe("deriveMasterKey", () => {
     const { masterKey: keyA } = await deriveMasterKey("mypass", TEST_PARAMS, salt1);
     const { masterKey: keyB } = await deriveMasterKey("mypass", TEST_PARAMS, salt2);
 
-    // Seal with keyA; open with keyB must fail (different keys).
     const { seal, open } = await import("./envelope.ts");
     const envelope = await seal(plaintext, keyA);
 
@@ -178,8 +139,6 @@ describe("deriveMasterKey", () => {
   });
 });
 
-// DEFAULT_ARGON2ID_PARAMS
-
 describe("DEFAULT_ARGON2ID_PARAMS", () => {
   it("meets minimum memory requirement (≥ 65536 KiB)", () => {
     expect(DEFAULT_ARGON2ID_PARAMS.memory).toBeGreaterThanOrEqual(65_536);
@@ -193,8 +152,6 @@ describe("DEFAULT_ARGON2ID_PARAMS", () => {
     expect(DEFAULT_ARGON2ID_PARAMS.parallelism).toBeGreaterThanOrEqual(1);
   });
 });
-
-// setupMasterKey + verifyPassphrase
 
 describe("setupMasterKey / verifyPassphrase", () => {
   it("setupMasterKey persists keyMeta and verifyPassphrase returns true for the correct passphrase", async () => {
@@ -212,7 +169,6 @@ describe("setupMasterKey / verifyPassphrase", () => {
   });
 
   it("verifyPassphrase throws when keyMeta has not been initialised", async () => {
-    // Store is cleared in beforeEach — no keyMeta present.
     await expect(verifyPassphrase("any")).rejects.toThrow(
       "keyMeta not initialised"
     );
@@ -229,8 +185,6 @@ describe("setupMasterKey / verifyPassphrase", () => {
     expect(recovered).toEqual(plaintext);
   });
 });
-
-// storeBYOKey / decryptBYOKey
 
 describe("storeBYOKey / decryptBYOKey", () => {
   async function makeKey() {
@@ -285,22 +239,15 @@ describe("storeBYOKey / decryptBYOKey", () => {
   });
 });
 
-// storeBYOKey opacity — INV-KEY-02
-
 describe("storeBYOKey opacity (INV-KEY-02)", () => {
   it("ciphertext stored for a BYO credential does not equal the plaintext encoding", async () => {
     const { masterKey } = await deriveMasterKey("byotest-f7", TEST_PARAMS, null);
-    // Synthetic fixture value representative of a provider token shape.
-    // The opacity assertion does not depend on the specific content.
     const fixture = "opacity-fixture-f7-xyzzy";
     await storeBYOKey("openai", fixture, masterKey);
 
     const record = await fakeByoProviderKeys.get("openai");
     if (record == null) throw new Error("record not found — test setup failure");
 
-    // AES-GCM ciphertext must not equal the UTF-8 encoding of the plaintext.
-    // The 16-byte auth tag guarantees length differs when plaintext < 16 bytes;
-    // for longer inputs we also check content byte-by-byte.
     const plaintextBytes = new TextEncoder().encode(fixture);
     const bytesMatch =
       record.ciphertext.byteLength === plaintextBytes.byteLength &&
@@ -342,16 +289,12 @@ describe("createWebAuthnCredential", () => {
   });
 });
 
-// Production Argon2id params — slow round-trip
-
 describe("DEFAULT_ARGON2ID_PARAMS round-trip (slow)", () => {
   it(
     "F8: deriveMasterKey with DEFAULT_ARGON2ID_PARAMS completes and produces " +
       "a working round-trip key (confirms hash-wasm accepts production params)",
     async () => {
-      // Intentionally uses production parameters (64 MiB, 3 iterations).
-      // Expected duration: 300–800 ms on a modern Node process.
-      // CI may filter with --testNamePattern if suite runtime budgets require it.
+      // The real parameters: 300 to 800 ms.
       const plaintext = new TextEncoder().encode("production-params-round-trip");
 
       const { masterKey } = await deriveMasterKey(
@@ -366,12 +309,10 @@ describe("DEFAULT_ARGON2ID_PARAMS round-trip (slow)", () => {
 
       expect(recovered).toEqual(plaintext);
     },
-    // 30-second timeout — Argon2id at 64 MiB is CPU-bound; CI runners may be slow.
+    // 30 s: CI machines derive slowly.
     30_000
   );
 });
-
-// WebAuthn PRF — Node failure behavior; browser round trip is in the smoke script
 
 describe("enableWebAuthnUnlock / disableWebAuthnUnlock", () => {
   const passphrase = "device-unlock-passphrase";
@@ -396,7 +337,6 @@ describe("enableWebAuthnUnlock / disableWebAuthnUnlock", () => {
       credentials: { create: vi.fn().mockResolvedValue(new FakePublicKeyCredential()) },
     });
     try {
-      // Registration succeeds but the PRF assertion is unavailable in Node, so the wrap throws.
       await expect(enableWebAuthnUnlock(passphrase)).rejects.toThrow();
     } finally {
       vi.unstubAllGlobals();
@@ -431,12 +371,9 @@ describe("enableWebAuthnUnlock / disableWebAuthnUnlock", () => {
 
 describe("wrapMasterKeyWithWebAuthn / unwrapMasterKeyWithWebAuthn", () => {
   it("wrapMasterKeyWithWebAuthn throws clearly in a non-browser environment", async () => {
-    // The first parameter is rawMasterKeyBytes (Uint8Array), not MasterKey.
     const rawBytes = crypto.getRandomValues(new Uint8Array(32));
     const credentialId = crypto.getRandomValues(new Uint8Array(32));
 
-    // In Node, startAuthentication (WebAuthn) is unavailable. The function must
-    // throw rather than silently succeeding or returning garbage.
     await expect(
       wrapMasterKeyWithWebAuthn(rawBytes, credentialId)
     ).rejects.toThrow();

@@ -1,10 +1,6 @@
 /**
- * Storage-level hints about the seeded default categories.
- *
- * Categories carry no direction field (INV-EVT-03 shape), but the seeding set is
- * split by direction in code. Pickers use these storage-level (English) names to
- * keep income categories out of expense mode. Single source shared by the
- * seeding logic and the capture pickers.
+ * Which built-in categories are for income. Categories carry no direction (INV-EVT-03), so the pickers tell them
+ * apart by the English name they are stored under.
  */
 export const DEFAULT_INCOME_CATEGORY_NAMES: readonly string[] = [
   "Salary",

@@ -1,23 +1,11 @@
 /**
- * Export / Import module.
+ * Export and import.
  *
- * INV-PERS-03: JSON export is lossless. Importing a JSON export reconstructs
- * the exact local state including the full event log, all entity references,
- * and all account/category/goal/budget records.
- *
- * INV-PERS-04: CSV and XLSX are human-readable summaries. They are NOT restore
- * formats and MUST NOT be presented to the user as backups.
- *
- * The lossless JSON export carries DECRYPTED payloads,
- * not ciphertext blobs. keyMeta (salt/KDF params/WebAuthn handle/wrappedKey) is
- * NOT included — it is regenerated on the target device at import time.
- * BYO provider key material is excluded from plaintext export.
- *
- * FR-PERSIST-08: optional passphrase-encrypted export wraps the plaintext JSON in
- * an additional AES-GCM envelope under a user-supplied export passphrase.
- *
- * WARN the user at export time that a plaintext JSON export exposes all financial
- * data in plaintext (M-EXPORT-01).
+ * INV-PERS-03: the JSON file restores everything, event for event.
+ * INV-PERS-04: CSV and XLSX are for reading, and must never be presented as backups.
+ * The JSON file holds readable data, not sealed records: the screen warns about it (M-EXPORT-01), and a passphrase
+ * can seal the file (FR-PERSIST-08). Keys are left out: the space that imports has its own, and provider keys are
+ * entered again.
  */
 
 import type { MasterKey } from "@/crypto/envelope.ts";
@@ -57,7 +45,6 @@ function decodeBase64(value: string, field: string): Uint8Array {
   return bytes;
 }
 
-/** Coerce a value of unknown type to string for output. */
 function str(val: unknown): string {
   if (typeof val === "string") return val;
   if (typeof val === "number") return String(val);
@@ -70,7 +57,6 @@ function csvCell(value: unknown): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-/** The lossless export document structure. */
 type WiseMoneyExport = {
   version: 1 | 2;
   exportedAt: number;
@@ -121,19 +107,6 @@ async function readAllDecryptedEvents(masterKey: MasterKey): Promise<WiseMoneyEx
   return events;
 }
 
-/**
- * Export all financial data as a lossless JSON blob (INV-PERS-03).
- *
- * Reads all events from IndexedDB, decrypts each with the master key,
- * and serialises as a WiseMoneyExport document.
- *
- * If `encrypt` is true (FR-PERSIST-08): derive a wrapping key from
- * `exportPassphrase` via Argon2id and AES-GCM-seal the JSON document.
- *
- * @param masterKey       - session master key for decrypting the store
- * @param encrypt         - if true, wrap with exportPassphrase (FR-PERSIST-08)
- * @param exportPassphrase - required if encrypt is true
- */
 export async function exportJSON(
   masterKey: MasterKey,
   encrypt: boolean,
@@ -188,17 +161,7 @@ export async function exportJSON(
   return blob;
 }
 
-/**
- * Import a JSON export and restore local state.
- *
- * If passphrase-encrypted (FR-PERSIST-08): decrypt with exportPassphrase first.
- * Validates the WiseMoneyExport structure, clears existing data, re-encrypts all
- * events under the current device's master key, and triggers a full replay.
- *
- * @param blob            - the export Blob (plain or encrypted JSON)
- * @param masterKey       - current device's session master key
- * @param exportPassphrase - required if the export is passphrase-encrypted
- */
+/** Replaces the financial data on the device: every event is sealed again under this device's key, then replayed. */
 export async function importJSON(
   blob: Blob,
   masterKey: MasterKey,
@@ -210,7 +173,7 @@ export async function importJSON(
   let doc: WiseMoneyExport;
   const raw = await blob.text();
 
-  // Try parsing as encrypted envelope first
+  // A sealed file is JSON too: that shape is looked for first.
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -355,11 +318,7 @@ function validateExportDocument(value: unknown): WiseMoneyExport {
   return candidate as WiseMoneyExport;
 }
 
-/**
- * Export a human-readable CSV summary.
- *
- * INV-PERS-04: this is NOT a restore format.
- */
+/** Not a restore format (INV-PERS-04). */
 export async function exportCSV(
   masterKey: MasterKey
 ): Promise<Blob> {
@@ -380,12 +339,7 @@ export async function exportCSV(
   return new Blob([csv], { type: "text/csv" });
 }
 
-/**
- * Export a human-readable XLSX summary.
- *
- * INV-PERS-04: same restrictions as exportCSV.
- * Uses write-excel-file to emit a real zipped OOXML workbook in the browser.
- */
+/** Not a restore format (INV-PERS-04). */
 export async function exportXLSX(
   masterKey: MasterKey
 ): Promise<Blob> {

@@ -1,30 +1,16 @@
-/**
- * envelope.ts unit tests — AES-GCM seal/open round-trip.
- *
- * Environment: vitest (Node ≥ 20). Web Crypto (crypto.subtle,
- * crypto.getRandomValues) is available natively in Node 20+.
- */
-
 import { describe, it, expect } from "vitest";
 import { seal, open } from "./envelope.ts";
 import type { MasterKey } from "./envelope.ts";
 
-// Helpers
-
-/** Generate a fresh non-extractable AES-GCM-256 CryptoKey for test use. */
 async function makeTestKey(): Promise<MasterKey> {
   const key = await crypto.subtle.generateKey(
     { name: "AES-GCM", length: 256 },
     false,
     ["encrypt", "decrypt"]
   );
-  // The _brand discriminant is type-level only (erased at runtime).
-  // Construct the object with the full shape so no assertion is needed.
   const mk: MasterKey = { _brand: "MasterKey", key };
   return mk;
 }
-
-// Tests
 
 describe("seal / open round-trip", () => {
   it("round-trips arbitrary plaintext", async () => {
@@ -73,8 +59,6 @@ describe("seal — IV properties", () => {
     const { iv: iv1 } = await seal(plaintext, key);
     const { iv: iv2 } = await seal(plaintext, key);
 
-    // The probability of two random 96-bit values colliding is ~2^-96 — treat
-    // a collision here as a bug in crypto.getRandomValues.
     expect(iv1).not.toEqual(iv2);
   });
 
@@ -106,10 +90,6 @@ describe("open — authentication / error paths", () => {
 
     const envelope = await seal(plaintext, key);
 
-    // Flip the first byte of ciphertext — invalidates the AEAD tag.
-    // Non-null assertion: tampered is a freshly-allocated copy of a non-empty
-    // ciphertext (AES-GCM output is always at least 16 bytes for the auth tag),
-    // so index 0 is guaranteed to exist.
     const tampered = new Uint8Array(envelope.ciphertext);
     tampered[0] = tampered[0]! ^ 0xff;
 
@@ -124,7 +104,6 @@ describe("open — authentication / error paths", () => {
 
     const envelope = await seal(plaintext, key);
 
-    // Non-null assertion: IV is always exactly 12 bytes, so index 0 is present.
     const tamperedIv = new Uint8Array(envelope.iv);
     tamperedIv[0] = tamperedIv[0]! ^ 0xff;
 
