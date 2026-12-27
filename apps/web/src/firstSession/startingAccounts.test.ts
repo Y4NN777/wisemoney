@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-type Account = { id: string; name: string; type: string; currency: string; isActive: boolean; opening: number };
+type Account = { id: string; name: string; type: string; currency: string; isActive: boolean; opening: number; moved?: number };
 const world = vi.hoisted(() => ({ accounts: [] as Account[], moved: false, failOn: null as string | null, stored: vi.fn() }));
 vi.mock("../domain/financialOperations.ts", () => ({ hasAnyMoneyMovement: vi.fn(() => Promise.resolve(world.moved)) }));
-vi.mock("../domain/financialState.ts", () => ({ getSnapshot: vi.fn(() => Promise.resolve({ baseCurrency: "XOF", accounts: world.accounts.map((account) => ({ ...account })) })) }));
+vi.mock("../domain/financialState.ts", () => ({ getSnapshot: vi.fn(() => Promise.resolve({ baseCurrency: "XOF", accounts: world.accounts.map((account) => ({ ...account, initialBalance: { minorUnits: account.opening }, balance: { minorUnits: account.opening + (account.moved ?? 0) } })) })) }));
 vi.mock("./firstSession.ts", () => ({ updateFirstSessionState: world.stored }));
 vi.mock("../pillars/state/index.ts", () => ({
   createAccount: vi.fn(({ name, type, initialBalance }: { name: string; type: string; initialBalance: { minorUnits: number; currency: string } }) => {
@@ -51,6 +51,20 @@ describe("saving where the money is", () => {
     world.accounts = [{ id: "default", name: "Espèces", type: "cash", currency: "XOF", isActive: true, opening: 0 }];
     await save(bank(38000));
     expect(active().map(([name]) => name)).toEqual(["Espèces", "Banque"]);
+  });
+
+  it("takes the amount as what is there now, even after a first expense", async () => {
+    world.moved = true;
+    world.accounts[0]!.moved = -700;
+    await save(cash(50000));
+    expect(world.accounts[0]!.opening - 700).toBe(50000);
+  });
+
+  it("uses an account already renamed or added in Settings", async () => {
+    world.accounts[0]!.name = "Portefeuille";
+    world.accounts.push({ id: "om", name: "Orange Money", type: "mobile_money", currency: "XOF", isActive: true, opening: 0 });
+    await save(cash(100), momo(200));
+    expect(active()).toEqual([["Portefeuille", "XOF", 100], ["Orange Money", "XOF", 200]]);
   });
 
   it("replaces it when the main currency changed before the first movement", async () => {

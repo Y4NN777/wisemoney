@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { Check, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useOpenCaptureSheet } from "../components/CaptureSheet/index.tsx";
@@ -16,6 +16,8 @@ type StartGuideProps = {
   guide: Guide;
   snapshot: FinancialStateSnapshot;
   defaultAccountNames: readonly string[];
+  /** The step last seen, kept by Home: this section is drawn again when the first movement arrives. */
+  lastStep: MutableRefObject<GuideStep | null | undefined>;
   /** The whole page while nothing is recorded; then a section above Home. */
   asPage: boolean;
   /** Puts the rest off, or closes the finished guide. */
@@ -23,13 +25,18 @@ type StartGuideProps = {
 };
 
 /** « Pour commencer »: three things to do, the one to do now is a button, and the hare acts it out. */
-export default function StartGuide({ guide, snapshot, defaultAccountNames, asPage, onClose }: StartGuideProps) {
+export default function StartGuide({ guide, snapshot, defaultAccountNames, lastStep, asPage, onClose }: StartGuideProps) {
   const { t } = useTranslation();
   const openCapture = useOpenCaptureSheet();
   const [sheet, setSheet] = useState<"accounts" | "plan" | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const { done, next } = guide;
   const finished = next == null;
+  // The button that was just used is gone: the focus goes to the title, not to the top of the page.
+  useEffect(() => {
+    if (lastStep.current !== undefined && lastStep.current !== next) heading.current?.focus();
+    lastStep.current = next;
+  }, [lastStep, next]);
   const Title = asPage ? "h1" : "h2";
   const doneCount = GUIDE_STEPS.filter((step) => done[step]).length;
   // The row that opened the sheet is no longer a button once its step is done.

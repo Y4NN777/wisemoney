@@ -337,6 +337,7 @@ try {
   await appPage.getByText("First movement recorded", { exact: true }).waitFor({ timeout: 30_000 });
   // Step 3 is a section of Home now; "Later" puts it away.
   await appPage.getByRole("button", { name: /Set a budget/ }).waitFor();
+  await appPage.waitForFunction(() => document.activeElement?.id === "start-guide-title");
   await appPage.screenshot({ path: `${outputDir}/start-guide-budget.png`, fullPage: true });
   await appPage.getByRole("button", { name: "Later", exact: true }).click();
   await appPage.getByRole("heading", { name: "To get started", exact: true }).waitFor({ state: "detached" });

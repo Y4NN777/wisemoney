@@ -1,4 +1,4 @@
-import { Fragment, useState, useMemo, useEffect, type ReactNode } from "react";
+import { Fragment, useRef, useState, useMemo, useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useFinancialOperations, useFinancialState, useHasAnyMoneyMovement, useHistoricalState, useTransactionsInRange } from "../../hooks/useFinancialState.ts";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card.tsx";
@@ -26,7 +26,7 @@ import AssistantCard from "../../components/AssistantCard/index.tsx";
 import LearnCard from "../../components/LearnCard/index.tsx";
 import StartGuide from "../../firstSession/StartGuide.tsx";
 import { useFirstSessionState, useUpdateFirstSession } from "../../firstSession/hooks.ts";
-import { selectGuide, type Guide } from "../../firstSession/firstSession.ts";
+import { selectGuide, type Guide, type GuideStep } from "../../firstSession/firstSession.ts";
 import { comparePeriodAmounts } from "./periodComparison.ts";
 import { homeNudge } from "./homeNudge.ts";
 import {
@@ -513,6 +513,7 @@ export default function Dashboard() {
   const updateFirstSession = useUpdateFirstSession();
   // Kept after it is stored as over, so the last step is seen done before the guide goes away.
   const [finishedGuide, setFinishedGuide] = useState<Guide | null>(null);
+  const lastGuideStep = useRef<GuideStep | null | undefined>(undefined);
   const defaultAccountNames = [...new Set([...i18n.languages.map((language) => t("captureSheet.cashName", { lng: language })), "Cash", "Espèces"])];
   const operationsQuery = useFinancialOperations({ enabled: hasMovementQuery.data === true });
   const openCaptureSheet = useOpenCaptureSheet();
@@ -591,7 +592,7 @@ export default function Dashboard() {
   if (firstSessionQuery.isLoading) return null;
   const shownGuide = guide ?? finishedGuide;
   const startGuide = shownGuide == null ? null : (
-    <StartGuide guide={shownGuide} snapshot={currentQuery.data} defaultAccountNames={defaultAccountNames} asPage={hasMovementQuery.data !== true} onClose={closeGuide} />
+    <StartGuide guide={shownGuide} snapshot={currentQuery.data} defaultAccountNames={defaultAccountNames} lastStep={lastGuideStep} asPage={hasMovementQuery.data !== true} onClose={closeGuide} />
   );
   if (startGuide != null && hasMovementQuery.data !== true) return <main aria-label={t("dashboard.title")} className="app-page">{startGuide}</main>;
   const dashboardMode = getDashboardMode(hasMovementQuery.data === true);

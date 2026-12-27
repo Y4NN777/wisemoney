@@ -27,7 +27,7 @@ export default function BudgetSheet({ open, onClose, focusAfter, snapshot }: Bud
   const { data: transactions } = useTransactionsInRange(0, until);
   // What was just spent on comes first: that is the budget the user has in mind.
   const categories = useMemo(
-    () => orderCategoriesForDirection(snapshot.categories, "expense", recentCategoryIds(transactions ?? [])),
+    () => orderCategoriesForDirection(snapshot.categories, "expense", recentCategoryIds((transactions ?? []).filter(({ direction }) => direction === "expense"))),
     [snapshot.categories, transactions],
   );
   const [chosenId, setChosenId] = useState<string | null>(null);

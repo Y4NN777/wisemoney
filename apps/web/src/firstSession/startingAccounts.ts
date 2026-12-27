@@ -33,14 +33,18 @@ export async function saveStartingAccounts({ chosen, defaultAccountNames, master
   const kept = new Set<string>();
 
   for (const { type, name, minorUnits } of chosen) {
-    const existing = active.find((account) => account.currency === baseCurrency && account.type === type && (account.name === name || isDefault(account)));
+    const sameKind = active.filter((account) => account.currency === baseCurrency && account.type === type);
+    // An account renamed or added in Settings before answering is the one the user means.
+    const existing = sameKind.find((account) => account.name === name) ?? sameKind.find(isDefault) ?? (sameKind.length === 1 ? sameKind[0] : undefined);
     if (existing == null) {
       await createAccount({ name, type, initialBalance: { minorUnits: minorUnits ?? 0, currency: baseCurrency }, masterKey });
       continue;
     }
     kept.add(existing.id);
     if (minorUnits != null) {
-      await updateAccount({ accountId: existing.id, name: existing.name, type, openingBalance: { minorUnits, currency: baseCurrency }, masterKey });
+      // The user says what is there now: what already moved on the account is taken out of the start.
+      const moved = existing.balance.minorUnits - existing.initialBalance.minorUnits;
+      await updateAccount({ accountId: existing.id, name: existing.name, type, openingBalance: { minorUnits: minorUnits - moved, currency: baseCurrency }, masterKey });
     }
   }
 

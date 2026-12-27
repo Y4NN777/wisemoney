@@ -5,7 +5,8 @@ import type { FinancialStateSnapshot } from "../domain/financialState.ts";
 /**
  * « Pour commencer » on Home: three things to do, in the order that makes sense to someone who knows
  * nothing yet (their accounts, a first movement, a first budget). What was done is read from the data;
- * only what the data cannot say is stored, encrypted with the rest of the settings so a backup keeps it.
+ * only what the data cannot say is stored, encrypted with the rest of the settings. A backup does not
+ * carry it: a restored space with movements has no guide, an empty one starts it again.
  */
 export type FirstSessionState = {
   /** The guide is over: everything done, or put off with "Later". */
