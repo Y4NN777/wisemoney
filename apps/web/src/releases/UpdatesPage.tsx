@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowUpRight, BookOpen, Check } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import LanguageSwitcher from "../components/LanguageSwitcher.tsx";
+import LanguageToggle from "../components/LanguageToggle.tsx";
 import Logo from "../components/Logo.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { openHelp } from "../help/navigation.ts";
@@ -45,7 +45,7 @@ export default function UpdatesPage() {
             <span className="hidden sm:inline">{t("updatesPage.back")}</span>
           </Button>
           <Logo variant="icon" className="h-9 w-9 justify-self-center" />
-          <LanguageSwitcher compact />
+          <LanguageToggle />
         </div>
       </header>
 

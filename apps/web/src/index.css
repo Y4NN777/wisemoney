@@ -401,6 +401,17 @@
     background: var(--woven);
   }
 
+  .woven-top {
+    border-top: 7px solid;
+    border-image: var(--woven) 7;
+  }
+
+  /* Ears and hat go past their box when it jumps; the browser would cut them off. */
+  .hare [data-s="hare"],
+  .hare [data-s="hare"] > svg {
+    overflow: visible;
+  }
+
   .hare > svg {
     display: block;
     width: 100%;

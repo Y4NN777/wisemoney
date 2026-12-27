@@ -8,15 +8,15 @@ import { HARE_ART, HARE_DEFS } from "./hareArt.ts";
 export type HareMood = "rest" | "hello" | "ask" | "think" | "warn" | "kind" | "bravo" | "tell" | "wrong";
 export type HareOutfit = "" | "learn" | "help";
 
-type Pose = {
+export type HarePose = {
   lx: number; ly: number; lhx: number; lhy: number; rx: number; ry: number; rhx: number; rhy: number;
   el: number; er: number; hd: number; px: number; py: number; wide: number; happy: number;
   bl: number; br: number; bt: number; mw: number; mc: number; mo: number; lean: number;
 };
 type PoseName = Exclude<HareMood, "tell" | "wrong">;
 
-const REST: Pose = { lx: 58, ly: 176, lhx: 63, lhy: 197, rx: 142, ry: 176, rhx: 137, rhy: 197, el: -27, er: 27, hd: 0, px: 0, py: 0, wide: 1, happy: 0, bl: 0, br: 0, bt: 0, mw: 11, mc: 4, mo: 0, lean: 0 };
-const POSES: Record<PoseName, Partial<Pose>> = {
+const REST: HarePose = { lx: 58, ly: 176, lhx: 63, lhy: 197, rx: 142, ry: 176, rhx: 137, rhy: 197, el: -27, er: 27, hd: 0, px: 0, py: 0, wide: 1, happy: 0, bl: 0, br: 0, bt: 0, mw: 11, mc: 4, mo: 0, lean: 0 };
+const POSES: Record<PoseName, Partial<HarePose>> = {
   rest: {},
   hello: { mo: 0.55, mw: 13, mc: 5, hd: 3, bl: -2, br: -2 },
   ask: { rx: 152, ry: 168, rhx: 170, rhy: 152, hd: 5, mo: 0.2, px: 2, lean: 2, bl: -1, br: -1 },
@@ -26,10 +26,10 @@ const POSES: Record<PoseName, Partial<Pose>> = {
   bravo: { lx: 46, ly: 158, lhx: 38, lhy: 112, rx: 154, ry: 158, rhx: 162, rhy: 112, happy: 1, mw: 15, mc: 6, mo: 0.9, el: -34, er: 34, bl: -3, br: -3 },
 };
 /** Held still, the greeting keeps its hand up instead of waving. */
-const STILL_HELLO: Partial<Pose> = { rx: 152, ry: 164, rhx: 164, rhy: 120 };
-const KEYS = Object.keys(REST) as (keyof Pose)[];
+const STILL_HELLO: Partial<HarePose> = { rx: 152, ry: 164, rhx: 164, rhy: 120 };
+const KEYS = Object.keys(REST) as (keyof HarePose)[];
 /** Stiffness and damping: ears trail, eyes and mouth are quick, the body is in between. */
-const SPRING: Partial<Record<keyof Pose, readonly [number, number]>> = { el: [130, 9], er: [130, 9], px: [420, 34], py: [420, 34], happy: [380, 34], mo: [380, 34] };
+const SPRING: Partial<Record<keyof HarePose, readonly [number, number]>> = { el: [130, 9], er: [130, 9], px: [420, 34], py: [420, 34], happy: [380, 34], mo: [380, 34] };
 const BODY_SPRING = [190, 17] as const;
 
 const GRAVITY = 1150;
@@ -40,6 +40,7 @@ const SUBSTEPS = 4;
 const ASK_THEN_THINK_MS = 1900;
 const STARTLE_THEN_KIND_MS = 1100;
 const POKE_MS = 850;
+const JUMP_SPEED = 175;
 
 const { sin, max, min, hypot, abs, random } = Math;
 const n = (value: number) => value.toFixed(2);
@@ -55,7 +56,7 @@ function tick(now: number) {
   lastFrame = now;
   let moving = false;
   for (const hare of active) {
-    if (!hare.visible) continue;
+    if (!hare.visible || hare.paused) continue;
     moving = true;
     for (let i = 0; i < SUBSTEPS; i += 1) hare.step(dt / SUBSTEPS);
     hare.draw();
@@ -84,14 +85,17 @@ function arm(sx: number, sy: number, cx: number, cy: number, hx: number, hy: num
 export class HareRig {
   readonly element: SVGSVGElement;
   visible = true;
+  /** Holds the drawing where it is, until resumed. */
+  paused = false;
   private readonly parts: Record<string, SVGElement> = {};
   private readonly still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   private readonly observer: IntersectionObserver;
   private readonly timers = new Set<number>();
   private mood: PoseName = "rest";
-  private pose: Pose = { ...REST };
-  private target: Pose = { ...REST };
-  private readonly speed = Object.fromEntries(KEYS.map((key) => [key, 0])) as Pose;
+  private base: Partial<HarePose> = {};
+  private pose: HarePose = { ...REST };
+  private target: HarePose = { ...REST };
+  private readonly speed = Object.fromEntries(KEYS.map((key) => [key, 0])) as HarePose;
   private height = 0;
   private fall = 0;
   private squash = 0;
@@ -107,7 +111,7 @@ export class HareRig {
   private box: DOMRect | null = null;
   private boxAt = 0;
 
-  constructor(host: HTMLElement) {
+  constructor(host: Element) {
     if (document.getElementById("lv-fur") == null) document.body.insertAdjacentHTML("afterbegin", HARE_DEFS);
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 -8 200 252");
@@ -164,8 +168,23 @@ export class HareRig {
     }
   }
 
+  /** A gesture of its own, for a scene: the pose is held until the next one, talking for a while if asked. */
+  act(pose: Partial<HarePose>, talkingFor = 0) {
+    this.clearTimers();
+    this.mood = "rest";
+    this.base = pose;
+    this.target = { ...REST, ...pose };
+    this.talking = talkingFor;
+    if (this.still) { this.pose = { ...this.target }; this.draw(); }
+  }
+
+  jump() { if (!this.still) this.hop(JUMP_SPEED); }
+
+  resume() { this.paused = false; wake(); }
+
   private take(mood: PoseName) {
     this.mood = mood;
+    this.base = POSES[mood];
     this.moodClock = 0;
     this.nextHop = 3 + random() * 2;
     this.target = { ...REST, ...POSES[mood] };
@@ -187,13 +206,13 @@ export class HareRig {
 
   private readonly poke = () => {
     if (this.still) return;
-    const back = this.mood;
+    const back = this.base;
     this.hops = 1;
     this.hop(190);
     this.speed.el -= 420;
     this.speed.er += 420;
     this.target = { ...this.target, happy: 1, mo: 0.8, mw: 14, mc: 6 };
-    this.later(POKE_MS, () => { if (this.mood === back) this.target = { ...REST, ...POSES[back] }; });
+    this.later(POKE_MS, () => { if (this.base === back) this.target = { ...REST, ...back }; });
   };
 
   private hop(speed: number) {
@@ -213,7 +232,7 @@ export class HareRig {
   }
 
   /** Where the eyes go: the finger for a moment after it moved, otherwise small wandering looks. */
-  private lookAt(goal: Pose) {
+  private lookAt(goal: HarePose) {
     let { x, y } = this.gaze;
     if (pointer != null && pointer.at > performance.now() - GAZE_MEMORY_MS) {
       if (this.box == null || this.clock - this.boxAt > 0.3) { this.box = this.element.getBoundingClientRect(); this.boxAt = this.clock; }

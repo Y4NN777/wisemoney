@@ -140,7 +140,6 @@
     },
     "login": {
       "passphraseTitle": "Private passphrase",
-      "passphraseDescription": "Three random words make a good passphrase. Nobody can reset it: write it down somewhere safe.",
       "errors": {
         "passwordsMismatch": "The two passphrases do not match"
       }
@@ -168,10 +167,38 @@
     "backToOverview": "Back to overview",
     "setup": {
       "aria": "Set up private space",
-      "title": "Create your private space",
-      "confirmPassphrase": "Confirm private passphrase",
-      "submitting": "Setting up…",
-      "createVault": "Create private space",
+      "back": "Back",
+      "progress": "Step {{step}} of {{total}}",
+      "continue": "Continue",
+      "submitting": "Opening…",
+      "currency": {
+        "title": "Your currency",
+        "other": "Another currency"
+      },
+      "phrase": {
+        "title": "Your private passphrase",
+        "why": "It opens WiseMoney. Write it down: it cannot be recovered.",
+        "others": "Other words",
+        "own": "Write my own",
+        "noted": "I wrote it down"
+      },
+      "check": {
+        "first": "What is the first word?",
+        "second": "What is the second word?",
+        "third": "What is the third word?",
+        "fourth": "What is the fourth word?",
+        "wrong": "That is not the right word.",
+        "again": "See the phrase again"
+      },
+      "own": {
+        "title": "Write your private passphrase",
+        "why": "At least four words.",
+        "again": "Write it once more",
+        "weak": "Too easy to guess. Use four different words.",
+        "different": "That is not the same phrase.",
+        "open": "Open",
+        "suggest": "Suggest a phrase"
+      },
       "deviceUnlockUnavailable": "Device unlock is unavailable here. The space uses the passphrase only.",
       "errors": {
         "failed": "Setup failed"
@@ -182,7 +209,10 @@
       "title": "Financial intelligence, made simple.",
       "openVault": "Open my space",
       "start": "Start",
-      "restore": "Restore a backup"
+      "restore": "Restore a backup",
+      "show": "The WiseMoney hare uses the app: it says an expense, fills its budgets, fixes the one that runs over, then learns.",
+      "pause": "Pause the animation",
+      "play": "Resume the animation"
     },
     "restore": {
       "aria": "Restore an existing WiseMoney space",
@@ -1509,7 +1539,7 @@
       "invalid": "Give the account a name and a valid opening balance.",
       "done": "Accounts ready.",
       "currencyLabel": "Main currency",
-      "currencyHint": "Guessed from your phone. Fixed once an account has movements."
+      "currencyHint": "Fixed once an account has movements."
     },
     "movement": {
       "label": "First movement",

@@ -2,7 +2,7 @@ import { ArrowLeft, Bot, ChevronDown, ChevronRight, Download, Search, Sparkles }
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Logo from "../components/Logo.tsx";
-import LanguageSwitcher from "../components/LanguageSwitcher.tsx";
+import LanguageToggle from "../components/LanguageToggle.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { Input } from "../components/ui/input.tsx";
 import { getHelpSections, searchHelpSections } from "./corpus.ts";
@@ -57,7 +57,7 @@ export default function HelpPage() {
             <span className="hidden sm:inline">{t("helpPage.back")}</span>
           </Button>
           <Logo variant="icon" className="h-9 w-9 justify-self-center" />
-          <LanguageSwitcher compact />
+          <LanguageToggle />
         </div>
       </header>
 

@@ -1,15 +1,11 @@
-import { lazy, Suspense } from "react";
 import { HelpCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 import Logo from "../Logo.tsx";
 import { openHelp } from "../../help/navigation.ts";
 import { useHideWiseBotLauncher } from "../../help/WiseBotProvider.tsx";
-import Hare from "../../mascot/Hare.tsx";
-
-// The dropdown library behind the language switcher is as large as the rest of this page, so it
-// arrives after the first paint; the placeholder keeps the header from shifting.
-const LanguageSwitcher = lazy(() => import("../LanguageSwitcher.tsx"));
+import HareShow from "../../mascot/HareShow.tsx";
+import LanguageToggle from "../LanguageToggle.tsx";
 
 type LandingOnboardingProps = {
   onStart: () => void;
@@ -35,11 +31,11 @@ export default function LandingOnboarding({ onStart, onRestore, hasVault, busy =
       <section className="flex flex-col px-6 pb-8 pt-3 md:px-[clamp(2.5rem,6vw,7rem)]">
         <header className="flex items-center justify-between gap-3">
           <Logo variant="icon" className="h-12 w-12" />
-          <div className="-mr-2 flex items-center gap-1">
-            <Button type="button" variant="ghost" size="icon" onClick={() => openHelp()} aria-label={t("helpPage.open")}>
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="ghost" size="icon" className="h-12 w-12 rounded-[14px] border-2 border-border bg-card shadow-[0_3px_0_var(--border)]" onClick={() => openHelp()} aria-label={t("helpPage.open")}>
               <HelpCircle aria-hidden="true" />
             </Button>
-            <Suspense fallback={<span aria-hidden="true" className="block h-11 w-[72px]" />}><LanguageSwitcher compact /></Suspense>
+            <LanguageToggle />
           </div>
         </header>
         <div className="flex flex-1 flex-col justify-center gap-5 pt-5">
@@ -58,8 +54,8 @@ export default function LandingOnboarding({ onStart, onRestore, hasVault, busy =
           </div>
         </div>
       </section>
-      <section className="woven-foot flex min-h-0 items-center justify-center bg-hare-stage px-4 pb-8 pt-6">
-        <Hare mood="hello" className="h-[min(18.75rem,40vh)] md:h-[min(27.5rem,60vh)]" />
+      <section className="woven-foot flex min-h-0 items-center justify-center bg-hare-stage px-2 pb-6 pt-3">
+        <HareShow className="max-h-[44vh] w-[min(100%,24rem)] md:max-h-[70vh] md:w-[min(94%,42rem)]" />
       </section>
     </main>
   );

@@ -140,7 +140,6 @@
     },
     "login": {
       "passphraseTitle": "Phrase privée",
-      "passphraseDescription": "Trois mots au hasard font une bonne phrase. Personne ne peut la réinitialiser : notez-la en lieu sûr.",
       "errors": {
         "passwordsMismatch": "Les deux phrases privées ne correspondent pas"
       }
@@ -167,11 +166,39 @@
     "back": "Retour",
     "backToOverview": "Retour à la présentation",
     "setup": {
-      "aria": "Configuration de l'espace privé",
-      "title": "Créer votre espace privé",
-      "confirmPassphrase": "Confirmer la phrase privée",
-      "submitting": "Configuration…",
-      "createVault": "Créer l'espace privé",
+      "aria": "Créer votre espace privé",
+      "back": "Retour",
+      "progress": "Étape {{step}} sur {{total}}",
+      "continue": "Continuer",
+      "submitting": "Ouverture…",
+      "currency": {
+        "title": "Votre devise",
+        "other": "Autre devise"
+      },
+      "phrase": {
+        "title": "Votre phrase privée",
+        "why": "Elle ouvre WiseMoney. Notez-la : elle est impossible à récupérer.",
+        "others": "D’autres mots",
+        "own": "Écrire une phrase",
+        "noted": "C’est noté"
+      },
+      "check": {
+        "first": "Quel est le premier mot ?",
+        "second": "Quel est le deuxième mot ?",
+        "third": "Quel est le troisième mot ?",
+        "fourth": "Quel est le quatrième mot ?",
+        "wrong": "Ce n’est pas le bon mot.",
+        "again": "Revoir la phrase"
+      },
+      "own": {
+        "title": "Écrivez votre phrase privée",
+        "why": "Quatre mots au moins.",
+        "again": "Écrivez-la encore une fois",
+        "weak": "Trop facile à deviner. Mettez quatre mots différents.",
+        "different": "Ce n’est pas la même phrase.",
+        "open": "Ouvrir",
+        "suggest": "Proposer une phrase"
+      },
       "deviceUnlockUnavailable": "Déverrouillage de l’appareil indisponible ici. L’espace utilise la phrase privée seule.",
       "errors": {
         "failed": "Échec de la configuration"
@@ -182,7 +209,10 @@
       "title": "L’intelligence financière, en simple.",
       "openVault": "Ouvrir mon espace",
       "start": "Commencer",
-      "restore": "Restaurer une sauvegarde"
+      "restore": "Restaurer une sauvegarde",
+      "show": "Le lièvre de WiseMoney utilise l’application : il dicte une dépense, remplit ses budgets, corrige celui qui déborde, puis apprend.",
+      "pause": "Mettre l’animation en pause",
+      "play": "Reprendre l’animation"
     },
     "restore": {
       "aria": "Restaurer un espace WiseMoney existant",
@@ -1509,7 +1539,7 @@
       "invalid": "Donnez un nom au compte et un solde de départ valide.",
       "done": "Comptes prêts.",
       "currencyLabel": "Devise principale",
-      "currencyHint": "Devinée depuis votre téléphone. Fixe dès qu’un compte a des mouvements."
+      "currencyHint": "Fixe dès qu’un compte a des mouvements."
     },
     "movement": {
       "label": "Premier mouvement",
