@@ -1,4 +1,4 @@
-import { publicPageNavigation } from "../lib/publicPageNavigation.ts";
+import { publicPageNavigation } from "@/lib/publicPageNavigation.ts";
 import { PRODUCT_VERSION } from "./releaseNotes.ts";
 
 const updatesPage = publicPageNavigation("/updates");

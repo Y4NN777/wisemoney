@@ -5,5 +5,5 @@ import { Route as vaultLayoutRoute } from "./_vault.tsx";
 export const Route = createRoute({
   getParentRoute: () => vaultLayoutRoute,
   path: "/budgets",
-  component: vaultPage(() => import("../ui/Budgets/index.tsx")),
+  component: vaultPage(() => import("@/ui/Budgets/index.tsx")),
 });

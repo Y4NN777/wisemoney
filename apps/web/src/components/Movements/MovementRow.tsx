@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { operationAmountForAccount, operationEffect } from "../../analytics/operations.ts";
-import type { FinancialOperation } from "../../domain/financialOperations.ts";
-import type { FinancialStateSnapshot } from "../../domain/financialState.ts";
-import { formatMoney } from "../../types/money.ts";
+import { operationAmountForAccount, operationEffect } from "@/analytics/operations.ts";
+import type { FinancialOperation } from "@/domain/financialOperations.ts";
+import type { FinancialStateSnapshot } from "@/domain/financialState.ts";
+import { formatMoney } from "@/money/money.ts";
 import { operationIcon, operationTitle } from "./describe.ts";
-import IconTile from "../IconTile.tsx";
+import IconTile from "@/components/IconTile.tsx";
 
 export function MovementAmount({ operation, accountId, className = "" }: { operation: FinancialOperation; accountId: string | null; className?: string }) {
   const amount = operationAmountForAccount(operation, accountId);

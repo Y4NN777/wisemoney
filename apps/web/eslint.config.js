@@ -47,6 +47,29 @@ export default [
       }],
     },
   },
+  // Shared components know nothing of the screens that use them.
+  {
+    files: ["src/components/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [
+          { group: ["@/ui/**", "@/routes/**"], message: "A shared component must not depend on a screen or a route." },
+          { group: ["**/ai/*", "@/ai/*"], message: "NFR-MOD-02: import AI through pillars/intelligence or pillars/literacy, not the orchestration client." },
+          { group: ["openai", "@google/genai", "@google/generative-ai", "@anthropic-ai/*"], message: "NFR-MOD-02: provider SDKs never enter the UI." },
+        ],
+      }],
+    },
+  },
+  // The core runs without the interface: no React screen, component or route below this line.
+  {
+    files: ["ai", "analytics", "auth", "calendar", "capture", "consent", "crypto", "db", "domain", "edge", "exportImport", "firstSession", "literacy", "money", "pillars", "vault"].map((folder) => `src/${folder}/**/*.{ts,tsx}`),
+    ignores: ["src/pillars/state/**"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [{ group: ["@/ui/**", "@/components/**", "@/routes/**"], message: "The core must not depend on the interface." }],
+      }],
+    },
+  },
   // NFR-MOD-01: Financial State stays independent of the AI pillars (ARCHITECTURE.md §12 rule 1).
   {
     files: ["src/pillars/state/**/*.{ts,tsx}"],
@@ -54,6 +77,7 @@ export default [
       "no-restricted-imports": ["error", {
         patterns: [
           { group: ["**/pillars/intelligence/*", "@/pillars/intelligence/*", "**/pillars/literacy/*", "@/pillars/literacy/*", "**/ai/*", "@/ai/*"], message: "NFR-MOD-01: the state pillar must not depend on intelligence, literacy or the AI client." },
+          { group: ["@/ui/**", "@/components/**", "@/routes/**"], message: "The core must not depend on the interface." },
         ],
       }],
     },

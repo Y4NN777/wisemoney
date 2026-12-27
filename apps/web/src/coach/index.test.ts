@@ -10,18 +10,18 @@ const DAY = 86_400_000;
 function context(patch: Partial<LocalCoachContext> = {}): LocalCoachContext {
   return {
     locale: "fr", surfaceId: "dashboard", sessionStartedAt: NOW - 21_000, sessionNudgeShown: false,
-    interactionBusy: false, wiseBotOpen: false, accountCount: 1, hasTransaction: true, hasTransfer: true,
+    interactionBusy: false, helpChatOpen: false, accountCount: 1, hasTransaction: true, hasTransfer: true,
     planningUsed: true, remindersEnabled: true, hasDatedItems: false, backupCreated: true,
     repeatedFaultCode: null, repeatedTaskId: null, ...patch,
   };
 }
 
-describe("WiseBot coach decisions", () => {
+describe("WiseHelp coach decisions", () => {
   it("waits twenty seconds and never interrupts busy input", () => {
     const history = resetCoachHistory(NOW - DAY);
     expect(decideCoachNudge(context({ sessionStartedAt: NOW - 19_999 }), DEFAULT_COACH_SETTINGS, history, NOW)).toMatchObject({ reason: "too-early" });
     expect(decideCoachNudge(context({ interactionBusy: true }), DEFAULT_COACH_SETTINGS, history, NOW)).toMatchObject({ reason: "busy" });
-    expect(decideCoachNudge(context({ wiseBotOpen: true }), DEFAULT_COACH_SETTINGS, history, NOW)).toMatchObject({ reason: "busy" });
+    expect(decideCoachNudge(context({ helpChatOpen: true }), DEFAULT_COACH_SETTINGS, history, NOW)).toMatchObject({ reason: "busy" });
   });
 
   it("prioritises recovery, then first account and first transaction", () => {

@@ -13,5 +13,5 @@ export const Route = createRoute({
   getParentRoute: () => vaultLayoutRoute,
   path: "/learn",
   validateSearch: parseLearnSearch,
-  component: vaultPage(() => import("../ui/Learn/index.tsx")),
+  component: vaultPage(() => import("@/ui/Learn/index.tsx")),
 });

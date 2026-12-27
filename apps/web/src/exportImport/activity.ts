@@ -1,6 +1,6 @@
-import type { FinancialOperation, FinancialOperationKind } from "../domain/financialOperations.ts";
-import { operationAmountForAccount, operationEffect } from "../analytics/operations.ts";
-import { currencyFractionDigits } from "../types/money.ts";
+import type { FinancialOperation, FinancialOperationKind } from "@/domain/financialOperations.ts";
+import { operationAmountForAccount, operationEffect } from "@/analytics/operations.ts";
+import { currencyFractionDigits } from "@/money/money.ts";
 
 export type ActivityExportLocale = "fr" | "en";
 

@@ -1,9 +1,9 @@
 import { ArrowRightLeft, PiggyBank, Repeat2, type LucideIcon } from "lucide-react";
 import type { useTranslation } from "react-i18next";
-import type { FinancialOperation } from "../../domain/financialOperations.ts";
-import type { FinancialStateSnapshot } from "../../domain/financialState.ts";
-import { categoryIcon } from "../../lib/categoryIcon.ts";
-import { categoryDisplayName } from "../../lib/categoryName.ts";
+import type { FinancialOperation } from "@/domain/financialOperations.ts";
+import type { FinancialStateSnapshot } from "@/domain/financialState.ts";
+import { categoryIcon } from "@/lib/categoryIcon.ts";
+import { categoryDisplayName } from "@/lib/categoryName.ts";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
 

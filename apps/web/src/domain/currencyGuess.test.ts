@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-vi.mock("../db/schema.ts", () => ({ db: { appSettings: { get: vi.fn(), put: vi.fn() }, fxRates: { toArray: vi.fn() } } }));
+vi.mock("@/db/schema.ts", () => ({ db: { appSettings: { get: vi.fn(), put: vi.fn() }, fxRates: { toArray: vi.fn() } } }));
 import { guessBaseCurrency } from "./currencyStore.ts";
 
 describe("guessBaseCurrency", () => {

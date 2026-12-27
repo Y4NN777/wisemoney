@@ -21,8 +21,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { AuthSessionRecord } from "../db/schema.ts";
-import type { AuthTokenResponse } from "../api/edgeClient.ts";
+import type { AuthSessionRecord } from "@/db/schema.ts";
+import type { AuthTokenResponse } from "@/edge/edgeClient.ts";
 
 // ---------------------------------------------------------------------------
 // In-memory fake for authSession Dexie table
@@ -61,7 +61,7 @@ const { fakeAuthSession } = vi.hoisted(() => {
   return { fakeAuthSession: new FakeTable<AuthSessionRecord>() };
 });
 
-vi.mock("../db/schema.ts", () => ({
+vi.mock("@/db/schema.ts", () => ({
   db: {
     authSession: fakeAuthSession,
   },
@@ -90,7 +90,7 @@ const { mockLoginUser, mockRegisterUser, mockRefreshSession, MockedEdgeAuthError
     };
   });
 
-vi.mock("../api/edgeClient.ts", () => ({
+vi.mock("@/edge/edgeClient.ts", () => ({
   loginUser: mockLoginUser,
   registerUser: mockRegisterUser,
   refreshSession: mockRefreshSession,
@@ -359,7 +359,7 @@ describe("getAccessToken", () => {
 
     // Simulate a locked state: authSession exists but in-memory token is gone.
     // Seal a fake refresh token into the store manually.
-    const { seal } = await import("../crypto/envelope.ts");
+    const { seal } = await import("@/crypto/envelope.ts");
     const envelope = await seal(new TextEncoder().encode("rt.token"), masterKey);
     await fakeAuthSession.put({
       id: "primary",
@@ -432,7 +432,7 @@ describe("restoreSession", () => {
     const masterKey = await makeTestMasterKey();
 
     // Simulate a stored session (as if a previous login + page reload).
-    const { seal } = await import("../crypto/envelope.ts");
+    const { seal } = await import("@/crypto/envelope.ts");
     const envelope = await seal(new TextEncoder().encode("stored.rt"), masterKey);
     await fakeAuthSession.put({
       id: "primary",

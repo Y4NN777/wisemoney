@@ -1,26 +1,25 @@
-import ExportImportSection from "../ExportImport/index.tsx";
-import BYOKeySettings from "../BYOKeySettings/index.tsx";
+import ExportImportSection from "./ExportImportSection.tsx";
+import BYOKeySection from "./BYOKeySection.tsx";
 import DevicesSection from "./DevicesSection.tsx";
-import VoiceSetup from "../../voice/setup/VoiceSetup.tsx";
+import VoiceSetup from "./VoiceSetup.tsx";
 import CurrencySection from "./CurrencySection.tsx";
-import LanguageSwitcher from "../../components/LanguageSwitcher.tsx";
+import LanguageSwitcher from "./LanguageSwitcher.tsx";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, BellRing, Bot, ChevronRight, Coins, DatabaseBackup, Download, Info, Languages, Mic, ShieldCheck, Sparkles, SunMoon, WalletCards, type LucideIcon } from "lucide-react";
-import ReminderSettingsSection from "../../components/ReminderSettingsSection.tsx";
-import { useReminders } from "../../reminders/ReminderProvider.tsx";
-import { Button } from "../../components/ui/button.tsx";
-import { openUpdates } from "../../releases/navigation.ts";
-import { PRODUCT_VERSION } from "../../releases/releaseNotes.ts";
-import ThemeSettings from "../../components/ThemeSettings.tsx";
-import { useInstallAction } from "../../components/HelpActions.tsx";
-import CoachSettingsSection from "../../components/CoachSettingsSection.tsx";
-import { useFinancialState } from "../../hooks/useFinancialState.ts";
-import { ManagementSections } from "../Capture/ManagementSections.tsx";
-import type { ManageSection } from "../../routes/capture.tsx";
-import { Route as SettingsRoute, parseSettingsSearch, type SettingsPanelId } from "../../routes/settings.tsx";
-import IconTile from "../../components/IconTile.tsx";
+import RemindersSection from "./RemindersSection.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { openUpdates } from "@/releases/navigation.ts";
+import { PRODUCT_VERSION } from "@/releases/releaseNotes.ts";
+import ThemeChoice from "./ThemeChoice.tsx";
+import { useInstallAction } from "@/hooks/useInstallAction.ts";
+import CoachSection from "./CoachSection.tsx";
+import { useFinancialState } from "@/hooks/useFinancialState.ts";
+import { ManagementSections } from "./ManagementSections.tsx";
+import type { ManageSection } from "@/routes/capture.tsx";
+import { Route as SettingsRoute, parseSettingsSearch, type SettingsPanelId } from "@/routes/settings.tsx";
+import IconTile from "@/components/IconTile.tsx";
 
 function AccountsCategoriesSection({ initialSection = "accounts" }: { initialSection?: ManageSection }) {
   const { t } = useTranslation();
@@ -62,20 +61,6 @@ const SECTIONS: readonly { id: SectionId; icon: LucideIcon; titleKey: string }[]
   { id: "about", icon: Info, titleKey: "settings.about.title" },
 ];
 
-function RemindersSection() {
-  const reminders = useReminders();
-  return (
-    <ReminderSettingsSection
-      settings={reminders.settings}
-      permission={reminders.permission}
-      onChange={reminders.updateSettings}
-      onRequestPermission={reminders.requestPermission}
-      onTestNotification={reminders.testNotification}
-      onExportWeeklyCalendar={reminders.exportWeeklyCalendar}
-    />
-  );
-}
-
 function AssistantSection() {
   const { t } = useTranslation();
   return (
@@ -86,7 +71,7 @@ function AssistantSection() {
           {t("settings.sections.ai.openAssistant")}
         </Link>
       </Button>
-      <BYOKeySettings />
+      <BYOKeySection />
     </>
   );
 }
@@ -128,7 +113,7 @@ function SectionBody({ panel }: { panel: SettingsPanelId }) {
     case "data":
       return <ExportImportSection />;
     case "tips":
-      return <CoachSettingsSection />;
+      return <CoachSection />;
     case "assistant":
       return <AssistantSection />;
     case "about":
@@ -143,7 +128,7 @@ function SectionBody({ panel }: { panel: SettingsPanelId }) {
  */
 export default function Settings() {
   const { t } = useTranslation();
-  // The route's search type is circular through the lazy component; re-parse like Operations does.
+  // The route's search type is circular through the lazy component; re-parse like Activity does.
   const rawSearch: unknown = SettingsRoute.useSearch();
   const { panel } = parseSettingsSearch(typeof rawSearch === "object" && rawSearch != null ? rawSearch as Record<string, unknown> : {});
 
@@ -191,7 +176,7 @@ export default function Settings() {
               <h2 className="font-semibold">{t("settings.appearance.title")}</h2>
             </div>
           </div>
-          <ThemeSettings />
+          <ThemeChoice />
         </div>
       </section>
 

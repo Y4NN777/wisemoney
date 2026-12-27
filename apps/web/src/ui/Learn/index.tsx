@@ -3,26 +3,26 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowUp, BookOpen, ExternalLink, Square, SquarePen } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { AI_CAPABILITY_QUERY_KEY } from "../../components/AssistantCard/index.tsx";
-import AiNotice from "../../components/AiNotice.tsx";
-import { Button } from "../../components/ui/button.tsx";
-import HareHead from "../../mascot/HareHead.tsx";
-import { TypingDots } from "../../components/ui/typing-dots.tsx";
-import { useAutoGrow } from "../../components/ui/useAutoGrow.ts";
-import { appendDictated } from "../../voice/dictation.ts";
-import DictationButton, { DictationNote } from "../../voice/DictationButton.tsx";
-import { useDictation } from "../../voice/useDictation.ts";
-import { grantLearnProviderConsent, hasLearnProviderConsent } from "../../consent/consentStore.ts";
-import HelpMessageMarkdown from "../../help/HelpMessageMarkdown.tsx";
-import { getAICapability } from "../../lib/capabilities.ts";
-import { useMasterKey } from "../../lib/masterKeyContext.ts";
-import { splitAnswer } from "../../literacy/answerText.ts";
-import { conversationTitle, loadLearnConversation, saveLearnConversation, type StoredTutorMessage } from "../../literacy/conversationStore.ts";
+import { AI_CAPABILITY_QUERY_KEY } from "@/ui/Home/AssistantCard.tsx";
+import AiNotice from "@/components/AiNotice.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import HareHead from "@/mascot/HareHead.tsx";
+import { TypingDots } from "@/components/ui/typing-dots.tsx";
+import { useAutoGrow } from "@/hooks/useAutoGrow.ts";
+import { appendDictated } from "@/voice/dictation.ts";
+import DictationButton, { DictationNote } from "@/voice/DictationButton.tsx";
+import { useDictation } from "@/voice/useDictation.ts";
+import { grantLearnProviderConsent, hasLearnProviderConsent } from "@/consent/consentStore.ts";
+import ChatMarkdown from "@/components/ChatMarkdown.tsx";
+import { getAICapability } from "@/lib/capabilities.ts";
+import { useMasterKey } from "@/vault/masterKeyContext.ts";
+import { splitAnswer } from "@/literacy/answerText.ts";
+import { conversationTitle, loadLearnConversation, saveLearnConversation, type StoredTutorMessage } from "@/literacy/conversationStore.ts";
 import LearnHistory from "./LearnHistory.tsx";
-import { LITERACY_STARTERS } from "../../literacy/starters.ts";
-import { tipById } from "../../literacy/tips.ts";
-import { Route as LearnRoute, type LearnSearch } from "../../routes/learn.tsx";
-import { TutorUnavailableError, askTutor, type TutorAnswer } from "../../pillars/literacy/index.ts";
+import { LITERACY_STARTERS } from "@/literacy/starters.ts";
+import { tipById } from "@/literacy/tips.ts";
+import { Route as LearnRoute, type LearnSearch } from "@/routes/learn.tsx";
+import { TutorUnavailableError, askTutor, type TutorAnswer } from "@/pillars/literacy/index.ts";
 
 type TutorMessage = {
   id: number;
@@ -315,7 +315,7 @@ const TOPICS = ["budget", "saving", "bank", "credit", "scams", "investing"] as c
 function AnswerBody({ text }: { text: string }) {
   return (
     <div className="text-[0.9375rem] leading-relaxed text-foreground">
-      <HelpMessageMarkdown text={splitAnswer(text).body} />
+      <ChatMarkdown text={splitAnswer(text).body} />
     </div>
   );
 }

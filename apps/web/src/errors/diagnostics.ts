@@ -1,6 +1,6 @@
-import type { SurfaceId } from "../help/corpus.ts";
-import type { AppFaultCode } from "../help/context.ts";
-import { PRODUCT_VERSION } from "../releases/releaseNotes.ts";
+import type { SurfaceId } from "@/help/corpus.ts";
+import type { AppFaultCode } from "@/help/context.ts";
+import { PRODUCT_VERSION } from "@/releases/releaseNotes.ts";
 
 const DIAGNOSTICS_KEY = "wisemoney.local-diagnostics.v1";
 export const DIAGNOSTICS_CHANGED_EVENT = "wisemoney:diagnostics-changed";

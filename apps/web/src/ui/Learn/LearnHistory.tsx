@@ -1,15 +1,15 @@
 import { History, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "../../components/ui/button.tsx";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "../../components/ui/sheet.tsx";
-import { useMasterKey } from "../../lib/masterKeyContext.ts";
+import { Button } from "@/components/ui/button.tsx";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet.tsx";
+import { useMasterKey } from "@/vault/masterKeyContext.ts";
 import {
   deleteAllLearnConversations,
   deleteLearnConversation,
   listLearnConversations,
   type LearnConversationSummary,
-} from "../../literacy/conversationStore.ts";
+} from "@/literacy/conversationStore.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

@@ -5,5 +5,5 @@ import { Route as rootRoute } from "./__root.tsx";
 export const Route = createRoute({
   getParentRoute: () => rootRoute,
   path: "/lab/push",
-  component: lazyRouteComponent(() => import("../push/lab/PushLabPage.tsx")),
+  component: lazyRouteComponent(() => import("@/push/lab/PushLabPage.tsx")),
 });

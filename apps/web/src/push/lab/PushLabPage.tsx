@@ -1,7 +1,7 @@
 // Unlinked test page (/lab/push) for Y4NN's phones: subscribe to Web Push and ask the server for one
 // empty push, to measure delivery with the app closed (ADR-0016 step 1). English only: a measuring tool.
 import { useEffect, useState } from "react";
-import { Button } from "../../components/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { base64UrlToBytes, endpointHost, fetchPushPublicKey, PUSH_TEST_DELAY_SECONDS, requestTestPush, type PushTestResult } from "./pushLabClient.ts";
 
 type Trial = { id: number; requestedAt: Date; delaySeconds: number; result: PushTestResult | null };

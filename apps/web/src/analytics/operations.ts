@@ -1,5 +1,5 @@
-import type { FinancialOperation, FinancialOperationKind } from "../domain/financialOperations.ts";
-import type { MoneyDTO } from "../domain/financialState.ts";
+import type { FinancialOperation, FinancialOperationKind } from "@/domain/financialOperations.ts";
+import type { MoneyDTO } from "@/domain/financialState.ts";
 
 export type OperationFilters = {
   query: string;

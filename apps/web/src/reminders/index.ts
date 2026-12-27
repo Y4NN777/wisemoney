@@ -535,7 +535,7 @@ export function dismissReminder(
   return updateReminder(reminderId, "dismissedAt", storage, now);
 }
 
-/** Replaces only financial reminders, preserving the independent WiseBot coach queue. */
+/** Replaces only financial reminders, preserving the independent WiseHelp coach queue. */
 export async function rebuildReminderQueue(
   snapshot: FinancialStateSnapshot,
   options: {

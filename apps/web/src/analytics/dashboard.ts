@@ -1,5 +1,5 @@
-import type { FinancialStateSnapshot, MoneyDTO } from "../domain/financialState.ts";
-import type { FinancialOperation } from "../domain/financialOperations.ts";
+import type { FinancialStateSnapshot, MoneyDTO } from "@/domain/financialState.ts";
+import type { FinancialOperation } from "@/domain/financialOperations.ts";
 import { operationAmountForAccount, operationEffect } from "./operations.ts";
 
 export type DateRange = {

@@ -1,4 +1,4 @@
-import { readQuickEntry } from "../../capture/quickEntry.ts";
+import { readQuickEntry } from "@/capture/quickEntry.ts";
 
 /**
  * The voice set-up test (docs/plans/2026-10-w3-voice.md, ADR-0014 amendment 2026-10-17): five

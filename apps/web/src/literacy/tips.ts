@@ -1,4 +1,4 @@
-import type { FinancialStateSnapshot } from "../domain/financialState.ts";
+import type { FinancialStateSnapshot } from "@/domain/financialState.ts";
 import type { LiteracyLocale } from "./corpus.js";
 
 /**

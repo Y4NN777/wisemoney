@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MasterKey } from "../crypto/envelope.ts";
+import type { MasterKey } from "@/crypto/envelope.ts";
 import { conversationTitle, openConversation, sealConversation, sortSummaries, trimMessages, type LearnConversation } from "./conversationStore.ts";
 
 async function testKey(): Promise<MasterKey> {

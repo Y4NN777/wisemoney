@@ -1,28 +1,28 @@
 import { useState, useCallback, useEffect, useRef, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { useFinancialState } from "../../hooks/useFinancialState.ts";
-import { useMasterKey } from "../../lib/masterKeyContext.ts";
-import { requestInsight, requestRecommendation, requestPrediction, detectPatterns } from "../../pillars/intelligence/index.ts";
-import { sendConversationMessage } from "../../pillars/literacy/index.ts";
-import { getConsentLevel, setConsentLevel, revokeConsent } from "../../consent/consentStore.ts";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../components/ui/card.tsx";
-import { Button } from "../../components/ui/button.tsx";
-import { Input } from "../../components/ui/input.tsx";
-import { Separator } from "../../components/ui/separator.tsx";
-import { Skeleton } from "../../components/ui/skeleton.tsx";
-import { Badge } from "../../components/ui/badge.tsx";
+import { useFinancialState } from "@/hooks/useFinancialState.ts";
+import { useMasterKey } from "@/vault/masterKeyContext.ts";
+import { requestInsight, requestRecommendation, requestPrediction, detectPatterns } from "@/pillars/intelligence/index.ts";
+import { sendConversationMessage } from "@/pillars/literacy/index.ts";
+import { getConsentLevel, setConsentLevel, revokeConsent } from "@/consent/consentStore.ts";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Input } from "@/components/ui/input.tsx";
+import { Separator } from "@/components/ui/separator.tsx";
+import { Skeleton } from "@/components/ui/skeleton.tsx";
+import { Badge } from "@/components/ui/badge.tsx";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
   DialogFooter,
-} from "../../components/ui/dialog.tsx";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs.tsx";
+} from "@/components/ui/dialog.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs.tsx";
 import {
   Lightbulb, Sparkles, TrendingUp, AlertCircle, BookOpen,
   Send, Shield, X, Settings2, 
 } from "lucide-react";
-import type { AIResult, IntelligenceFeatureId } from "../../pillars/intelligence/index.ts";
-import { MAX_AI_PROMPT_LENGTH, type ProviderUnavailableSignal } from "../../pillars/intelligence/index.ts";
-import { getAICapability, type AICapability } from "../../lib/capabilities.ts";
+import type { AIResult, IntelligenceFeatureId } from "@/pillars/intelligence/index.ts";
+import { MAX_AI_PROMPT_LENGTH, type ProviderUnavailableSignal } from "@/pillars/intelligence/index.ts";
+import { getAICapability, type AICapability } from "@/lib/capabilities.ts";
 import { useTranslation } from "react-i18next";
 
 type FeatureId = IntelligenceFeatureId | "literacy";

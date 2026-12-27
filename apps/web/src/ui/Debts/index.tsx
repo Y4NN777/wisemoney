@@ -2,20 +2,20 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { CalendarDays, CalendarPlus, ChevronDown, Plus } from "lucide-react";
-import { useCreateDebtCredit, useFinancialState, useUpdateDebtCreditDueDate, useUpdateDebtCreditStatus } from "../../hooks/useFinancialState.ts";
-import type { DebtCreditKind, DebtCreditState, DebtCreditStatus } from "../../domain/financialState.ts";
-import { Card, CardContent } from "../../components/ui/card.tsx";
-import { Button } from "../../components/ui/button.tsx";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../../components/ui/dialog.tsx";
-import { Input } from "../../components/ui/input.tsx";
-import { Label } from "../../components/ui/label.tsx";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select.tsx";
-import { Skeleton } from "../../components/ui/skeleton.tsx";
-import { currencyInputStep, formatMoney as formatMoneyValue, parseMajorUnits, currencyLabel } from "../../types/money.ts";
-import { formatLocalDateInput, parseLocalDateInput } from "../../lib/localDate.ts";
-import { actionFailureMessage } from "../../lib/actionFailure.ts";
-import { createReminderCalendar, downloadCalendarExport, type CalendarExport, type CalendarLocale } from "../../calendar/ics.ts";
-import { useReminders } from "../../reminders/ReminderProvider.tsx";
+import { useCreateDebtCredit, useFinancialState, useUpdateDebtCreditDueDate, useUpdateDebtCreditStatus } from "@/hooks/useFinancialState.ts";
+import type { DebtCreditKind, DebtCreditState, DebtCreditStatus } from "@/domain/financialState.ts";
+import { Card, CardContent } from "@/components/ui/card.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog.tsx";
+import { Input } from "@/components/ui/input.tsx";
+import { Label } from "@/components/ui/label.tsx";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
+import { Skeleton } from "@/components/ui/skeleton.tsx";
+import { currencyInputStep, formatMoney as formatMoneyValue, parseMajorUnits, currencyLabel } from "@/money/money.ts";
+import { formatLocalDateInput, parseLocalDateInput } from "@/lib/localDate.ts";
+import { actionFailureMessage } from "@/lib/actionFailure.ts";
+import { createReminderCalendar, downloadCalendarExport, type CalendarExport, type CalendarLocale } from "@/calendar/ics.ts";
+import { useReminders } from "@/reminders/ReminderProvider.tsx";
 
 const STATUS_CLASS: Record<DebtCreditStatus, string> = {
   pending: "border-attention/40 bg-attention-wash text-attention",

@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const store = vi.hoisted(() => new Map<string, unknown>());
-vi.mock("../db/schema.ts", () => ({ db: { appSettings: {
+vi.mock("@/db/schema.ts", () => ({ db: { appSettings: {
   get: vi.fn((id: string) => Promise.resolve(store.get(id))),
   put: vi.fn((record: { id: string }) => { store.set(record.id, record); return Promise.resolve(); }),
 } } }));
-import type { MasterKey } from "../crypto/envelope.ts";
+import type { MasterKey } from "@/crypto/envelope.ts";
 import { GUIDE_STEPS, isAccountsCustomised, isPlanStepDone, loadFirstSessionState, saveFirstSessionState, selectGuide, updateFirstSessionState, type FirstSessionState } from "./firstSession.ts";
 
 const empty = { accounts: [], budgets: [], goals: [], plannedExpenses: [], recurringItems: [], debtCredits: [] } as never;

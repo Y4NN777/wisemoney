@@ -19,5 +19,5 @@ export const Route = createRoute({
   getParentRoute: () => vaultLayoutRoute,
   path: "/settings",
   validateSearch: parseSettingsSearch,
-  component: vaultPage(() => import("../ui/Settings/index.tsx")),
+  component: vaultPage(() => import("@/ui/Settings/index.tsx")),
 });

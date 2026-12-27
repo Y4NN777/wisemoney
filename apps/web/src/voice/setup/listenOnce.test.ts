@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { RecognitionCtor, RecognitionLike } from "../dictation.ts";
+import type { RecognitionCtor, RecognitionLike } from "@/voice/dictation.ts";
 import { ListenFailure, listenOnce } from "./listenOnce.ts";
 
 function fakeRecognition() {

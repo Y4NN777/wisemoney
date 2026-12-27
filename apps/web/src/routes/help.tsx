@@ -4,5 +4,5 @@ import { Route as rootRoute } from "./__root.tsx";
 export const Route = createRoute({
   getParentRoute: () => rootRoute,
   path: "/help",
-  component: lazyRouteComponent(() => import("../help/HelpPage.tsx")),
+  component: lazyRouteComponent(() => import("@/ui/Help/HelpPage.tsx")),
 });

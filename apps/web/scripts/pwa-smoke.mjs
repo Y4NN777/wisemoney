@@ -166,28 +166,28 @@ try {
     await page.getByRole("heading", { name: "WiseMoney guide", exact: true }).waitFor();
     // Below the sm breakpoint the help page offers its own button; the floating one is for larger screens.
     await page.getByRole("button", { name: device.viewport.width < 640 ? "Ask WiseHelp" : "Open WiseHelp", exact: true }).click();
-    const wiseBotDialog = page.getByRole("dialog", { name: "WiseHelp", exact: true });
-    await wiseBotDialog.waitFor();
-    const wiseBotOverlay = page.locator(".wisebot-overlay");
-    await wiseBotOverlay.waitFor();
-    const wiseBotMotion = await wiseBotDialog.evaluate((element) => ({
+    const helpChatDialog = page.getByRole("dialog", { name: "WiseHelp", exact: true });
+    await helpChatDialog.waitFor();
+    const helpChatOverlay = page.locator(".help-chat-overlay");
+    await helpChatOverlay.waitFor();
+    const helpChatMotion = await helpChatDialog.evaluate((element) => ({
       animation: getComputedStyle(element).animationName,
-      overlayBlur: getComputedStyle(document.querySelector(".wisebot-overlay")).backdropFilter,
+      overlayBlur: getComputedStyle(document.querySelector(".help-chat-overlay")).backdropFilter,
     }));
-    assert.equal(wiseBotMotion.animation, "wisebot-panel-in", `${device.name}: WiseHelp panel has no entrance motion`);
-    assert.match(wiseBotMotion.overlayBlur, /blur\((?!0px\))/, `${device.name}: WiseHelp overlay has no background blur`);
-    await wiseBotDialog.evaluate(async (element) => {
+    assert.equal(helpChatMotion.animation, "help-chat-panel-in", `${device.name}: WiseHelp panel has no entrance motion`);
+    assert.match(helpChatMotion.overlayBlur, /blur\((?!0px\))/, `${device.name}: WiseHelp overlay has no background blur`);
+    await helpChatDialog.evaluate(async (element) => {
       await Promise.all(element.getAnimations().map((animation) => animation.finished));
     });
-    const wiseBotBox = await wiseBotDialog.boundingBox();
-    assert.ok(wiseBotBox != null, `${device.name}: WiseHelp dialog has no layout box`);
+    const helpChatBox = await helpChatDialog.boundingBox();
+    assert.ok(helpChatBox != null, `${device.name}: WiseHelp dialog has no layout box`);
     if (device.name === "mobile") {
-      assert.ok(Math.abs(wiseBotBox.width - device.viewport.width) <= 1, "mobile: WiseHelp is not full width");
-      assert.ok(Math.abs(wiseBotBox.height - device.viewport.height) <= 1, "mobile: WiseHelp is not full height");
+      assert.ok(Math.abs(helpChatBox.width - device.viewport.width) <= 1, "mobile: WiseHelp is not full width");
+      assert.ok(Math.abs(helpChatBox.height - device.viewport.height) <= 1, "mobile: WiseHelp is not full height");
     } else {
-      assert.ok(wiseBotBox.width <= 410, "desktop: WiseHelp exceeded its floating-panel width");
+      assert.ok(helpChatBox.width <= 410, "desktop: WiseHelp exceeded its floating-panel width");
     }
-    await page.screenshot({ path: `${outputDir}/${device.name}-wisebot.png`, fullPage: true });
+    await page.screenshot({ path: `${outputDir}/${device.name}-help-chat.png`, fullPage: true });
     await page.getByText("WiseHelp uses AI and can make mistakes. Your accounts and amounts stay on your device.", { exact: true }).waitFor();
     const suggestedQuestions = page.getByRole("list", { name: "Suggested questions", exact: true }).getByRole("button");
     assert.equal(await suggestedQuestions.count(), 3, `${device.name}: WiseHelp offers no suggested questions`);

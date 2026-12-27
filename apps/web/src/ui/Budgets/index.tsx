@@ -1,21 +1,21 @@
 import { useState, type FormEvent } from "react";
-import { useFinancialState, useCreateBudget, useArchiveBudget } from "../../hooks/useFinancialState.ts";
-import { Card, CardContent } from "../../components/ui/card.tsx";
-import { Button } from "../../components/ui/button.tsx";
-import { Input } from "../../components/ui/input.tsx";
-import { Label } from "../../components/ui/label.tsx";
-import { Select, SelectContent, SelectEmptyState, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select.tsx";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../../components/ui/dialog.tsx";
-import ProgressItem from "../../components/ProgressItem.tsx";
-import { Skeleton } from "../../components/ui/skeleton.tsx";
+import { useFinancialState, useCreateBudget, useArchiveBudget } from "@/hooks/useFinancialState.ts";
+import { Card, CardContent } from "@/components/ui/card.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Input } from "@/components/ui/input.tsx";
+import { Label } from "@/components/ui/label.tsx";
+import { Select, SelectContent, SelectEmptyState, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog.tsx";
+import ProgressItem from "@/components/ProgressItem.tsx";
+import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
-import { currencyInputStep, formatMoney as formatMoneyValue, parseMajorUnits, currencyLabel } from "../../types/money.ts";
+import { currencyInputStep, formatMoney as formatMoneyValue, parseMajorUnits, currencyLabel } from "@/money/money.ts";
 import { useTranslation } from "react-i18next";
-import { orderCategoriesForDirection } from "../../domain/captureOrdering.ts";
-import { categoryDisplayName } from "../../lib/categoryName.ts";
-import { categoryIcon } from "../../lib/categoryIcon.ts";
-import { actionFailureMessage } from "../../lib/actionFailure.ts";
+import { orderCategoriesForDirection } from "@/domain/captureOrdering.ts";
+import { categoryDisplayName } from "@/lib/categoryName.ts";
+import { categoryIcon } from "@/lib/categoryIcon.ts";
+import { actionFailureMessage } from "@/lib/actionFailure.ts";
 
 function formatMoney(minorUnits: number, currency: string): string {
   return formatMoneyValue({ minorUnits, currency });

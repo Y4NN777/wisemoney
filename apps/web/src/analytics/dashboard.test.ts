@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { FinancialStateSnapshot } from "../domain/financialState.ts";
+import type { FinancialStateSnapshot } from "@/domain/financialState.ts";
 import {
   selectAccountDistribution,
   selectAccountOperations,
@@ -10,7 +10,7 @@ import {
   selectExpensesByCategory,
   selectUpcomingCommitments,
 } from "./dashboard.ts";
-import type { FinancialOperation } from "../domain/financialOperations.ts";
+import type { FinancialOperation } from "@/domain/financialOperations.ts";
 
 function snapshot(overrides: Partial<FinancialStateSnapshot> = {}): FinancialStateSnapshot {
   return {

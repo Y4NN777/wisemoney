@@ -59,7 +59,7 @@ const {
 // Module mocks
 // ---------------------------------------------------------------------------
 
-vi.mock("@/api/edgeClient.ts", () => ({
+vi.mock("@/edge/edgeClient.ts", () => ({
   postAiProxy: mockPostAiProxy,
   EdgeAuthError: MockEdgeAuthError,
 }));

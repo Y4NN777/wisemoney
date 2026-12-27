@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Account = { id: string; name: string; type: string; currency: string; isActive: boolean; opening: number; moved?: number };
 const world = vi.hoisted(() => ({ accounts: [] as Account[], moved: false, failOn: null as string | null, stored: vi.fn() }));
-vi.mock("../domain/financialOperations.ts", () => ({ hasAnyMoneyMovement: vi.fn(() => Promise.resolve(world.moved)) }));
-vi.mock("../domain/financialState.ts", () => ({ getSnapshot: vi.fn(() => Promise.resolve({ baseCurrency: "XOF", accounts: world.accounts.map((account) => ({ ...account, initialBalance: { minorUnits: account.opening }, balance: { minorUnits: account.opening + (account.moved ?? 0) } })) })) }));
+vi.mock("@/domain/financialOperations.ts", () => ({ hasAnyMoneyMovement: vi.fn(() => Promise.resolve(world.moved)) }));
+vi.mock("@/domain/financialState.ts", () => ({ getSnapshot: vi.fn(() => Promise.resolve({ baseCurrency: "XOF", accounts: world.accounts.map((account) => ({ ...account, initialBalance: { minorUnits: account.opening }, balance: { minorUnits: account.opening + (account.moved ?? 0) } })) })) }));
 vi.mock("./firstSession.ts", () => ({ updateFirstSessionState: world.stored }));
-vi.mock("../pillars/state/index.ts", () => ({
+vi.mock("@/pillars/state/index.ts", () => ({
   createAccount: vi.fn(({ name, type, initialBalance }: { name: string; type: string; initialBalance: { minorUnits: number; currency: string } }) => {
     if (world.failOn === name) return Promise.reject(new Error("full"));
     world.accounts.push({ id: `new-${name}`, name, type, currency: initialBalance.currency, isActive: true, opening: initialBalance.minorUnits });
@@ -17,7 +17,7 @@ vi.mock("../pillars/state/index.ts", () => ({
   }),
   archiveAccount: vi.fn(({ accountId }: { accountId: string }) => { world.accounts.find(({ id }) => id === accountId)!.isActive = false; return Promise.resolve(); }),
 }));
-import type { MasterKey } from "../crypto/envelope.ts";
+import type { MasterKey } from "@/crypto/envelope.ts";
 import { saveStartingAccounts, type StartingAccount } from "./startingAccounts.ts";
 
 const cash = (minorUnits: number | null): StartingAccount => ({ type: "cash", name: "Espèces", minorUnits });

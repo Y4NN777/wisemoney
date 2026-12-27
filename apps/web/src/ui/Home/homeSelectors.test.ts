@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import type { FinancialOperation } from "@/domain/financialOperations.ts";
+import {
+  RECENT_MOVEMENT_LIMIT,
+  selectHomeLayout,
+  selectRecentMovements,
+  type HomeSectionId,
+} from "./homeSelectors.ts";
+
+function operation(overrides: Partial<FinancialOperation> & { id: string; timestamp: number }): FinancialOperation {
+  return {
+    kind: "expense",
+    direction: "expense",
+    amount: { minorUnits: 100, currency: "XOF" },
+    displayAmount: { minorUnits: 100, currency: "XOF" },
+    destinationAmount: null,
+    note: "",
+    merchant: null,
+    accountId: "cash",
+    toAccountId: null,
+    externalDestination: null,
+    categoryId: "food",
+    goalId: null,
+    recurringItemId: null,
+    cashFlowRole: "expense",
+    isLegacyExternal: false,
+    ...overrides,
+  };
+}
+
+const ALL_SECTIONS: HomeSectionId[] = ["summary", "quickActions", "attention", "recentMovements", "assistant", "learn", "charts", "planningCards", "aiInsight"];
+
+describe("selectRecentMovements", () => {
+  const ops = [
+    operation({ id: "a", timestamp: 100 }),
+    operation({ id: "b", timestamp: 300 }),
+    operation({ id: "c", timestamp: 200 }),
+    operation({ id: "d", timestamp: 300 }),
+    operation({ id: "future", timestamp: 900 }),
+    operation({ id: "transfer", timestamp: 250, kind: "transfer", direction: null, accountId: "cash", toAccountId: "savings", cashFlowRole: "neutral" }),
+  ];
+
+  it("returns the newest first, capped, and never past the period end", () => {
+    const result = selectRecentMovements(ops, { accountId: null, end: 500, limit: 3 });
+    expect(result.map((item) => item.id)).toEqual(["d", "b", "transfer"]);
+  });
+
+  it("breaks timestamp ties on id so the order is stable", () => {
+    const result = selectRecentMovements(ops, { accountId: null, end: 500, limit: 2 });
+    expect(result.map((item) => item.id)).toEqual(["d", "b"]);
+  });
+
+  it("keeps both sides of a transfer when an account is selected", () => {
+    const savings = selectRecentMovements(ops, { accountId: "savings", end: 500, limit: RECENT_MOVEMENT_LIMIT });
+    expect(savings.map((item) => item.id)).toEqual(["transfer"]);
+  });
+
+  it("is empty for no operations", () => {
+    expect(selectRecentMovements([], { accountId: null, end: 500, limit: 5 })).toEqual([]);
+  });
+});
+
+describe("selectHomeLayout", () => {
+  it("leads with the summary, ends the first viewport with the assistant and learn entries, folds the charts first", () => {
+    const layout = selectHomeLayout({ canMutate: true });
+    expect(layout.aboveFold[0]).toBe("summary");
+    expect(layout.aboveFold.slice(-2)).toEqual(["assistant", "learn"]);
+    expect(layout.belowFold[0]).toBe("charts");
+  });
+
+  it("drops quick actions when the period cannot be mutated and never loses a section", () => {
+    for (const canMutate of [true, false]) {
+      const layout = selectHomeLayout({ canMutate });
+      const all = [...layout.aboveFold, ...layout.belowFold];
+      expect(new Set(all)).toEqual(new Set(canMutate ? ALL_SECTIONS : ALL_SECTIONS.filter((id) => id !== "quickActions")));
+      expect(all.length).toBe(new Set(all).size);
+    }
+  });
+});

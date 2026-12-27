@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { FinancialOperation } from "../domain/financialOperations.ts";
+import type { FinancialOperation } from "@/domain/financialOperations.ts";
 import { filterFinancialOperations, groupOperationsByLocalDay, operationAmountForAccount, operationEffect, summarizeMonthlyActivity } from "./operations.ts";
 
 function operation(overrides: Partial<FinancialOperation> & Pick<FinancialOperation, "id" | "timestamp" | "kind">): FinancialOperation {

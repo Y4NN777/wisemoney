@@ -1,6 +1,6 @@
 import { Mic, Square } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "../components/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import type { Dictation } from "./useDictation.ts";
 
 /** Sits where the send button is while the box is empty, so the box keeps its width. */

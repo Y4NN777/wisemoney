@@ -23,7 +23,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { KeyMetaRecord, BYOProviderKeyRecord } from "../db/schema.ts";
+import type { KeyMetaRecord, BYOProviderKeyRecord } from "@/db/schema.ts";
 
 // ---------------------------------------------------------------------------
 // Minimal in-memory Dexie table fake
@@ -73,7 +73,7 @@ const { fakeKeyMeta, fakeByoProviderKeys } = vi.hoisted(() => {
 });
 
 // Mock the db singleton before importing keyManagement.
-vi.mock("../db/schema.ts", () => ({
+vi.mock("@/db/schema.ts", () => ({
   db: {
     keyMeta: fakeKeyMeta,
     byoProviderKeys: fakeByoProviderKeys,

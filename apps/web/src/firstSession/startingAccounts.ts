@@ -1,7 +1,7 @@
-import type { MasterKey } from "../crypto/envelope.ts";
-import { hasAnyMoneyMovement } from "../domain/financialOperations.ts";
-import { getSnapshot } from "../domain/financialState.ts";
-import { archiveAccount, createAccount, updateAccount } from "../pillars/state/index.ts";
+import type { MasterKey } from "@/crypto/envelope.ts";
+import { hasAnyMoneyMovement } from "@/domain/financialOperations.ts";
+import { getSnapshot } from "@/domain/financialState.ts";
+import { archiveAccount, createAccount, updateAccount } from "@/pillars/state/index.ts";
 import { updateFirstSessionState } from "./firstSession.ts";
 
 /** Where money usually sits, in the order it is offered. */

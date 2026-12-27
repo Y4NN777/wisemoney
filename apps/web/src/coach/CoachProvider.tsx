@@ -1,18 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { X } from "lucide-react";
-import Logo from "../components/Logo.tsx";
+import Logo from "@/components/Logo.tsx";
 import { useTranslation } from "react-i18next";
-import { db } from "../db/schema.ts";
-import { getProductTask } from "../help/corpus.ts";
-import { surfaceFromPathname } from "../help/context.ts";
-import { openHelp } from "../help/navigation.ts";
-import { useWiseBot } from "../help/WiseBotProvider.tsx";
-import { useFinancialState } from "../hooks/useFinancialState.ts";
-import { enqueueLocalReminder } from "../pwa/reminderQueue.ts";
-import { useReminders } from "../reminders/ReminderProvider.tsx";
-import { Button } from "../components/ui/button.tsx";
-import { DIAGNOSTICS_CHANGED_EVENT, repeatedLocalFault } from "../errors/diagnostics.ts";
+import { db } from "@/db/schema.ts";
+import { getProductTask } from "@/help/corpus.ts";
+import { surfaceFromPathname } from "@/help/context.ts";
+import { openHelp } from "@/help/navigation.ts";
+import { useHelpChat } from "@/help/HelpChatProvider.tsx";
+import { useFinancialState } from "@/hooks/useFinancialState.ts";
+import { enqueueLocalReminder } from "@/pwa/reminderQueue.ts";
+import { useReminders } from "@/reminders/ReminderProvider.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { DIAGNOSTICS_CHANGED_EVENT, repeatedLocalFault } from "@/errors/diagnostics.ts";
 import {
   canScheduleCoachNotification, COACH_FORM_FAULT_EVENT, decideCoachNudge, loadCoachHistory, loadCoachSettings,
   pauseAfterDismissals, recordCoachEvent, resetCoachHistory, saveCoachHistory, saveCoachSettings,
@@ -85,8 +85,8 @@ function CoachCard({ nudge, onLater, onDismiss, onHelp, onBot }: {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
   if (task == null) return null;
-  // A plain card beside the page, like the app's other cards: the task's title, WiseBot as one light
-  // pill with its logo (the tip is where people find out WiseBot exists), the steps, and "Later".
+  // A plain card beside the page, like the app's other cards: the task's title, WiseHelp as one light
+  // pill with its logo (the tip is where people find out WiseHelp exists), the steps, and "Later".
   // No backdrop, no robot, no second paragraph (Y4NN, 2026-10-06: "trop IA").
   return (
     <aside
@@ -120,7 +120,7 @@ export function CoachProvider({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { data: snapshot } = useFinancialState();
   const reminders = useReminders();
-  const wiseBot = useWiseBot();
+  const helpChat = useHelpChat();
   const sessionStartedAt = useRef(Date.now());
   const [settings, setSettings] = useState(loadCoachSettings);
   const [history, setHistory] = useState(loadCoachHistory);
@@ -202,7 +202,7 @@ export function CoachProvider({ children }: { children: ReactNode }) {
       sessionStartedAt: sessionStartedAt.current,
       sessionNudgeShown,
       interactionBusy: interactionBusy(),
-      wiseBotOpen: wiseBot.isOpen,
+      helpChatOpen: helpChat.isOpen,
       accountCount: snapshot.accounts.filter((account) => account.isActive).length,
       hasTransaction: milestones.hasTransaction,
       hasTransfer: milestones.hasTransfer,
@@ -220,7 +220,7 @@ export function CoachProvider({ children }: { children: ReactNode }) {
     setNudge(decision.nudge);
     setNudgePathname(pathname);
     if (decision.nudge.kind === "recovery") setRepeatedTaskId(null);
-  }, [history, i18n.language, i18n.resolvedLanguage, milestones, pageBusy, nudge, pathname, ready, reminders.settings.enabled, repeatedFaultCode, repeatedTaskId, sessionNudgeShown, settings, snapshot, wiseBot.isOpen]);
+  }, [history, i18n.language, i18n.resolvedLanguage, milestones, pageBusy, nudge, pathname, ready, reminders.settings.enabled, repeatedFaultCode, repeatedTaskId, sessionNudgeShown, settings, snapshot, helpChat.isOpen]);
 
   useEffect(() => {
     if (nudge == null || !canScheduleCoachNotification(settings, history) || notificationPermission !== "granted") return;
@@ -289,7 +289,7 @@ export function CoachProvider({ children }: { children: ReactNode }) {
         onHelp={() => { recordAndClose("help_opened"); openHelp(nudge.taskId); }}
         onBot={() => {
           recordAndClose("bot_opened");
-          wiseBot.openWiseBot({ entryPoint: "coach", surfaceId: surfaceFromPathname(pathname), taskId: nudge.taskId });
+          helpChat.openHelpChat({ entryPoint: "coach", surfaceId: surfaceFromPathname(pathname), taskId: nudge.taskId });
         }}
       />}
     </CoachContext.Provider>

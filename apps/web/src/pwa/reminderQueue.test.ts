@@ -68,7 +68,7 @@ describe("local reminder queue processing", () => {
     expect(french.options).not.toHaveProperty("amount");
   });
 
-  it("keeps WiseBot notifications generic and silent", () => {
+  it("keeps WiseHelp notifications generic and silent", () => {
     const coach = notificationFor({
       ...dueReminder,
       kind: "coach",

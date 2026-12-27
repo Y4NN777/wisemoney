@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { findRelevantHelpSections, getHelpSections } from "./corpus.ts";
 
-describe("WiseBot product retrieval evaluation", () => {
+describe("WiseHelp product retrieval evaluation", () => {
   it("retrieves at least 95% of a 150+ bilingual task question set in the top three", () => {
     const cases = (["fr", "en"] as const).flatMap((locale) => getHelpSections(locale).flatMap((task) => [
       task.title,

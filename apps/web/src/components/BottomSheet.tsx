@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from "react";
-import { useKeyboardInset } from "../lib/keyboardInset.ts";
+import { useKeyboardInset } from "@/lib/keyboardInset.ts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog.tsx";
 
 type BottomSheetProps = {

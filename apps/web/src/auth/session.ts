@@ -27,10 +27,10 @@
  */
 
 import { create } from "zustand";
-import { seal, open } from "../crypto/envelope.ts";
-import type { MasterKey } from "../crypto/envelope.ts";
-import { loginUser, registerUser, refreshSession, EdgeAuthError } from "../api/edgeClient.ts";
-import { db } from "../db/schema.ts";
+import { seal, open } from "@/crypto/envelope.ts";
+import type { MasterKey } from "@/crypto/envelope.ts";
+import { loginUser, registerUser, refreshSession, EdgeAuthError } from "@/edge/edgeClient.ts";
+import { db } from "@/db/schema.ts";
 
 // ---------------------------------------------------------------------------
 // Session state (zustand)

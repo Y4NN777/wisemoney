@@ -1,8 +1,8 @@
 import type { MasterKey } from "@/crypto/envelope.ts";
 import { open, seal } from "@/crypto/envelope.ts";
 import { db } from "@/db/schema.ts";
-import type { Money } from "@/types/money.ts";
-import { convertMoney } from "@/types/money.ts";
+import type { Money } from "@/money/money.ts";
+import { convertMoney } from "@/money/money.ts";
 
 const DEFAULT_CURRENCY_STORAGE_KEY = "wisemoney_default_currency";
 export const BASE_CURRENCY_SETTING_ID = "baseCurrency";

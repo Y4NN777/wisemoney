@@ -1,6 +1,6 @@
-import { db } from "../db/schema.ts";
-import { open, seal, type MasterKey } from "../crypto/envelope.ts";
-import type { FinancialStateSnapshot } from "../domain/financialState.ts";
+import { db } from "@/db/schema.ts";
+import { open, seal, type MasterKey } from "@/crypto/envelope.ts";
+import type { FinancialStateSnapshot } from "@/domain/financialState.ts";
 
 /**
  * « Pour commencer » on Home: three things to do, in the order that makes sense to someone who knows

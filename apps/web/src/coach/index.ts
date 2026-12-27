@@ -1,5 +1,5 @@
-import type { AppFaultCode } from "../help/context.ts";
-import type { HelpLocale, SurfaceId } from "../help/corpus.ts";
+import type { AppFaultCode } from "@/help/context.ts";
+import type { HelpLocale, SurfaceId } from "@/help/corpus.ts";
 
 const SETTINGS_KEY = "wisemoney.coach.settings.v1";
 const HISTORY_KEY = "wisemoney.coach.history.v1";
@@ -38,7 +38,7 @@ export type LocalCoachContext = {
   sessionStartedAt: number;
   sessionNudgeShown: boolean;
   interactionBusy: boolean;
-  wiseBotOpen: boolean;
+  helpChatOpen: boolean;
   accountCount: number;
   hasTransaction: boolean;
   hasTransfer: boolean;
@@ -174,7 +174,7 @@ export function decideCoachNudge(
   if (!settings.inAppEnabled) return { kind: "none", reason: "disabled" };
   if (settings.pausedUntil != null && settings.pausedUntil > now) return { kind: "none", reason: "paused" };
   if (now - context.sessionStartedAt < 20_000) return { kind: "none", reason: "too-early" };
-  if (context.interactionBusy || context.wiseBotOpen) return { kind: "none", reason: "busy" };
+  if (context.interactionBusy || context.helpChatOpen) return { kind: "none", reason: "busy" };
   if (context.sessionNudgeShown) return { kind: "none", reason: "session-limit" };
   if (history.events.filter((event) => event.type === "shown" && event.at >= now - WEEK_MS).length >= 2) {
     return { kind: "none", reason: "weekly-limit" };

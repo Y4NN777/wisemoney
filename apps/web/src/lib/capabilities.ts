@@ -1,6 +1,6 @@
-import { getSessionStatus } from "../auth/session.ts";
-import type { AIMode } from "../ai/orchestration.ts";
-import { db } from "../db/schema.ts";
+import { getSessionStatus } from "@/auth/session.ts";
+import type { AIMode } from "@/ai/orchestration.ts";
+import { db } from "@/db/schema.ts";
 
 export const AI_PROVIDER_IDS = ["gemini", "openai", "openrouter", "deepseek"] as const;
 

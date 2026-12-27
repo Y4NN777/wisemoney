@@ -20,7 +20,7 @@
 import type { EgressContext } from "@/consent/redaction.ts";
 import { toRedacted } from "@/consent/redaction.ts";
 import { getAccessToken, refresh } from "@/auth/session.ts";
-import { postAiProxy, EdgeAuthError } from "@/api/edgeClient.ts";
+import { postAiProxy, EdgeAuthError } from "@/edge/edgeClient.ts";
 import type { MasterKey } from "@/crypto/envelope.ts";
 import { decryptBYOKey } from "@/crypto/keyManagement.ts";
 

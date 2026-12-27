@@ -1,22 +1,22 @@
 import { useMemo, useState, useEffect } from "react";
-import { useMasterKey } from "../../lib/masterKeyContext.ts";
+import { useMasterKey } from "@/vault/masterKeyContext.ts";
 import {
   deleteFxRate,
   loadCurrencyContext,
   saveFxRate,
   setStoredBaseCurrency,
   DEFAULT_BASE_CURRENCY,
-} from "../../domain/currencyStore.ts";
-import { Card, CardContent } from "../../components/ui/card.tsx";
-import { Button } from "../../components/ui/button.tsx";
-import { Input } from "../../components/ui/input.tsx";
-import { Label } from "../../components/ui/label.tsx";
+} from "@/domain/currencyStore.ts";
+import { Card, CardContent } from "@/components/ui/card.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Input } from "@/components/ui/input.tsx";
+import { Label } from "@/components/ui/label.tsx";
 import { toast } from "sonner";
 import { Plus, Trash2, RefreshCw, Check, ChevronsUpDown, Search } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { currencyName } from "@/types/currencyNames.ts";
-import { Disclosure } from "../../components/ui/disclosure.tsx";
+import { currencyName } from "@/money/currencyNames.ts";
+import { Disclosure } from "@/components/ui/disclosure.tsx";
 
 type CurrencyOption = {
   code: string;

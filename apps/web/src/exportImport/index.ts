@@ -29,7 +29,7 @@ import type { FinancialEventPayload, FinancialEventType } from "@/domain/eventSt
 import { persistSnapshot, replayFromInception, validateDecryptedEventSequence } from "@/domain/financialState.ts";
 import { loadCurrencyContext, DEFAULT_BASE_CURRENCY } from "@/domain/currencyStore.ts";
 import { validateFinancialEventPayload } from "@/domain/eventPayload.ts";
-import { convertMoney } from "@/types/money.ts";
+import { convertMoney } from "@/money/money.ts";
 import { FIRST_SESSION_SETTING_ID, loadFirstSessionState, readFirstSessionState, type FirstSessionState } from "@/firstSession/firstSession.ts";
 
 const EXPORT_ARGON2_PARAMS = { memory: 65536, iterations: 3, parallelism: 2 } as const;

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LoaderCircle, Mic, Square } from "lucide-react";
-import { Button } from "../../components/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { MicrophoneDenied, startRecording, type Recording } from "./recorder.ts";
 
 /**

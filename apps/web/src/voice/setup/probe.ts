@@ -1,6 +1,6 @@
-import { canRunLocally, findRecognition, isIosHomeScreenApp, type RecognitionCtor } from "../dictation.ts";
-import { PACK_OFFERED, packFiles, runtimePaths, type PackFile } from "../pack/packFiles.ts";
-import { packStatus, type PackStatus } from "../pack/packStore.ts";
+import { canRunLocally, findRecognition, isIosHomeScreenApp, type RecognitionCtor } from "@/voice/dictation.ts";
+import { PACK_OFFERED, packFiles, runtimePaths, type PackFile } from "@/voice/pack/packFiles.ts";
+import { packStatus, type PackStatus } from "@/voice/pack/packStore.ts";
 import { packPreflight, type PackPreflight, type VoiceProbe } from "./voiceSetup.ts";
 
 export type DeviceProbe = VoiceProbe & { ctor: RecognitionCtor | null; preflight: PackPreflight; files: PackFile[]; installed: PackStatus | null };

@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Dexie, { type ObservabilitySet } from "dexie";
-import { useMasterKey } from "../lib/masterKeyContext.ts";
-import { getSnapshot, replayUpTo, readTransactionsInRange } from "../domain/financialState.ts";
-import { readFinancialOperationsInRange, hasAnyMoneyMovement } from "../domain/financialOperations.ts";
-import { loadCurrencyContext, DEFAULT_BASE_CURRENCY } from "../domain/currencyStore.ts";
-import type { TransactionDisplay } from "../domain/financialState.ts";
+import { useMasterKey } from "@/vault/masterKeyContext.ts";
+import { getSnapshot, replayUpTo, readTransactionsInRange } from "@/domain/financialState.ts";
+import { readFinancialOperationsInRange, hasAnyMoneyMovement } from "@/domain/financialOperations.ts";
+import { loadCurrencyContext, DEFAULT_BASE_CURRENCY } from "@/domain/currencyStore.ts";
+import type { TransactionDisplay } from "@/domain/financialState.ts";
 import {
   recordTransaction, updateTransaction, deleteTransaction, createAccount, updateAccount,
   archiveAccount, createCategory, renameCategory, archiveCategory, createGoal,
@@ -13,7 +13,7 @@ import {
   archiveRecurringItem, realiseRecurringOccurrence, recordTransfer, createDebtCredit,
   updateDebtCreditStatus, updateDebtCreditDueDate, createPlannedExpense, updatePlannedExpense,
   cancelPlannedExpense, completePlannedExpense,
-} from "../pillars/state/index.ts";
+} from "@/pillars/state/index.ts";
 import type {
   RecordTransactionParams, UpdateTransactionParams, DeleteTransactionParams,
   CreateAccountParams, UpdateAccountParams, ArchiveAccountParams, CreateCategoryParams,
@@ -22,9 +22,9 @@ import type {
   ArchiveRecurringItemParams, RealiseRecurringOccurrenceParams, RecordTransferParams,
   CreateDebtCreditParams, UpdateDebtCreditStatusParams, UpdateDebtCreditDueDateParams, CreatePlannedExpenseParams,
   UpdatePlannedExpenseParams, CancelPlannedExpenseParams, CompletePlannedExpenseParams,
-} from "../pillars/state/index.ts";
-import type { FinancialStateSnapshot } from "../domain/financialState.ts";
-import type { MasterKey } from "../crypto/envelope.ts";
+} from "@/pillars/state/index.ts";
+import type { FinancialStateSnapshot } from "@/domain/financialState.ts";
+import type { MasterKey } from "@/crypto/envelope.ts";
 
 const SNAPSHOT_KEY = ["financialState"] as const;
 const TRANSACTIONS_KEY = ["transactions"] as const;

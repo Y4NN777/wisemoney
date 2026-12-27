@@ -1,4 +1,4 @@
-import { SILENT_START_TIMEOUT_MS, failureFor, finalTranscript, type DictationFailure, type RecognitionCtor } from "../dictation.ts";
+import { SILENT_START_TIMEOUT_MS, failureFor, finalTranscript, type DictationFailure, type RecognitionCtor } from "@/voice/dictation.ts";
 
 export type Heard = { text: string; ms: number | null };
 

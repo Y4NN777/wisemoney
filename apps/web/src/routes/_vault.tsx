@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect } from "react";
 import { createRoute } from "@tanstack/react-router";
 import { Route as rootRoute } from "./__root.tsx";
-import KeyUnlock from "../components/KeyUnlock/index.tsx";
-import { useVaultUnlockedSetter } from "../lib/vaultUnlocked.ts";
+import KeyUnlock from "@/ui/KeyUnlock/index.tsx";
+import { useVaultUnlockedSetter } from "@/vault/vaultUnlocked.ts";
 
-const loadVaultShell = () => import("./vaultShell.tsx");
+const loadVaultShell = () => import("@/ui/VaultShell/index.tsx");
 const VaultShell = lazy(loadVaultShell);
 
 /**

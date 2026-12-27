@@ -1,6 +1,6 @@
-import { db } from "../db/schema.ts";
-import { open, seal, type MasterKey } from "../crypto/envelope.ts";
-import type { TutorAnswer } from "../pillars/literacy/index.ts";
+import { db } from "@/db/schema.ts";
+import { open, seal, type MasterKey } from "@/crypto/envelope.ts";
+import type { TutorAnswer } from "@/pillars/literacy/index.ts";
 
 /**
  * WiseLearn history: each conversation is one record sealed under the master key, kept until the

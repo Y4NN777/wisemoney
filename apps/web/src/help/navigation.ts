@@ -1,4 +1,4 @@
-import { publicPageNavigation } from "../lib/publicPageNavigation.ts";
+import { publicPageNavigation } from "@/lib/publicPageNavigation.ts";
 
 const helpPage = publicPageNavigation("/help");
 

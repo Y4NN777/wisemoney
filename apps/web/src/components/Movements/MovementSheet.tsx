@@ -1,12 +1,12 @@
 import { useMemo, type ReactNode } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { FinancialOperation } from "../../domain/financialOperations.ts";
-import type { FinancialStateSnapshot } from "../../domain/financialState.ts";
-import { useTransactionsInRange } from "../../hooks/useFinancialState.ts";
-import { TransactionEditDialogs, useTransactionEditing } from "../TransactionEditing/index.tsx";
-import { Button } from "../ui/button.tsx";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "../ui/sheet.tsx";
+import type { FinancialOperation } from "@/domain/financialOperations.ts";
+import type { FinancialStateSnapshot } from "@/domain/financialState.ts";
+import { useTransactionsInRange } from "@/hooks/useFinancialState.ts";
+import { TransactionEditDialogs, useTransactionEditing } from "./TransactionEditing.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
 import { operationContext, operationTitle } from "./describe.ts";
 import { MovementAmount } from "./MovementRow.tsx";
 

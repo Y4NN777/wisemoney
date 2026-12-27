@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createSafeHelpContext, isSafeHelpContext } from "./context.ts";
 
-describe("safe WiseBot context", () => {
+describe("safe WiseHelp context", () => {
   it("contains only identifiers and generic environment fields", () => {
     const context = createSafeHelpContext({ locale: "fr", entryPoint: "error", surfaceId: "dashboard", taskId: "hors-ligne", faultCode: "dashboard_load" });
     expect(Object.keys(context).sort()).toEqual(["entryPoint", "faultCode", "knowledgeVersion", "locale", "schemaVersion", "surfaceId", "taskId"]);

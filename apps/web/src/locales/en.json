@@ -1293,7 +1293,7 @@
     },
     "retry": "Try again",
     "reopen": "Reopen WiseMoney",
-    "askWiseBot": "Understand with WiseHelp",
+    "askWiseHelp": "Understand with WiseHelp",
     "diagnostic": "Diagnostic {{id}} — tap to copy",
     "copied": "Identifier copied"
   },
@@ -1460,7 +1460,7 @@
       "open": "Open WiseHelp",
       "title": "WiseHelp",
       "scope": "Questions about using the app",
-      "askWiseBot": "Ask WiseHelp",
+      "askWiseHelp": "Ask WiseHelp",
       "newConversation": "New conversation",
       "stop": "Stop response",
       "welcome": "What would you like to do in WiseMoney?",

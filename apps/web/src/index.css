@@ -371,12 +371,12 @@
     animation: route-transition-in 240ms var(--ease-standard) backwards;
   }
 
-  .wisebot-overlay {
-    animation: wisebot-overlay-in 200ms var(--ease-standard) both;
+  .help-chat-overlay {
+    animation: help-chat-overlay-in 200ms var(--ease-standard) both;
   }
 
-  .wisebot-panel {
-    animation: wisebot-panel-in 280ms var(--ease-emphasized) both;
+  .help-chat-panel {
+    animation: help-chat-panel-in 280ms var(--ease-emphasized) both;
     transform-origin: bottom right;
   }
 
@@ -467,12 +467,12 @@
   }
 }
 
-@keyframes wisebot-overlay-in {
+@keyframes help-chat-overlay-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-@keyframes wisebot-panel-in {
+@keyframes help-chat-panel-in {
   from {
     opacity: 0;
     transform: translateY(18px) scale(0.985);

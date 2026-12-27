@@ -1,6 +1,6 @@
 import { HelpCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { openHelp } from "../help/navigation.ts";
+import { openHelp } from "@/help/navigation.ts";
 import { Button } from "./ui/button.tsx";
 
 /** Help, one tap away from the pages outside the app. */

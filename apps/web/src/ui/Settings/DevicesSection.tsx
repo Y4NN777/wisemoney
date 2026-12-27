@@ -1,15 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import IconTile from "../../components/IconTile.tsx";
-import { Badge } from "../../components/ui/badge.tsx";
-import { Button } from "../../components/ui/button.tsx";
-import { Input } from "../../components/ui/input.tsx";
-import { Label } from "../../components/ui/label.tsx";
+import IconTile from "@/components/IconTile.tsx";
+import { Badge } from "@/components/ui/badge.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Input } from "@/components/ui/input.tsx";
+import { Label } from "@/components/ui/label.tsx";
 import { Fingerprint, KeyRound, LockKeyhole, LogOut } from "lucide-react";
-import { logout, useSessionStatus } from "../../auth/session.ts";
-import { isEdgeConfigured } from "../../lib/capabilities.ts";
+import { logout, useSessionStatus } from "@/auth/session.ts";
+import { isEdgeConfigured } from "@/lib/capabilities.ts";
 import { useTranslation } from "react-i18next";
-import { useVaultActions } from "../../lib/masterKeyContext.ts";
+import { useVaultActions } from "@/vault/masterKeyContext.ts";
 import { toast } from "sonner";
 import {
   disableWebAuthnUnlock,
@@ -20,11 +20,11 @@ import {
   hasWebAuthnUnlock,
   isWebAuthnAvailable,
   type PreparedRecoveryKey,
-} from "../../crypto/keyManagement.ts";
-import { matchingPhrase, phraseCandidates } from "@/lib/privatePhrase.ts";
-import PassphraseInput from "@/components/KeyUnlock/PassphraseInput.tsx";
-import RecoveryKeyCard from "@/components/KeyUnlock/RecoveryKeyCard.tsx";
-import { DEVICE_UNLOCK_QUERY_KEY } from "../../components/DeviceUnlockOffer/index.tsx";
+} from "@/crypto/keyManagement.ts";
+import { matchingPhrase, phraseCandidates } from "@/vault/privatePhrase.ts";
+import PassphraseInput from "@/ui/KeyUnlock/PassphraseInput.tsx";
+import RecoveryKeyCard from "@/ui/KeyUnlock/RecoveryKeyCard.tsx";
+import { DEVICE_UNLOCK_QUERY_KEY } from "@/ui/Home/DeviceUnlockOffer.tsx";
 
 const RECOVERY_KEY_QUERY_KEY = ["keyMeta", "recoveryKey"] as const;
 

@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import i18n from "../i18n.ts";
-import { createWeeklyReviewCalendar, downloadCalendarExport } from "../calendar/ics.ts";
-import { useFinancialState } from "../hooks/useFinancialState.ts";
+import i18n from "@/i18n.ts";
+import { createWeeklyReviewCalendar, downloadCalendarExport } from "@/calendar/ics.ts";
+import { useFinancialState } from "@/hooks/useFinancialState.ts";
 import {
   dismissReminder,
   loadReminderInbox,
@@ -14,7 +14,7 @@ import {
   type InAppReminder,
   type ReminderSettings,
 } from "./index.ts";
-import { hasNewDueReminder, playForegroundNotificationCue } from "../notifications/feedback.ts";
+import { hasNewDueReminder, playForegroundNotificationCue } from "./feedback.ts";
 
 type PermissionState = NotificationPermission | "unsupported";
 

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { KeyMetaRecord } from "../db/schema.ts";
+import type { KeyMetaRecord } from "@/db/schema.ts";
 
 const store = vi.hoisted((): { record: unknown; failUpdate: boolean } => ({ record: undefined, failUpdate: false }));
-vi.mock("../db/schema.ts", () => ({ db: { transaction: (_mode: string, _table: unknown, run: () => Promise<unknown>) => run(), keyMeta: {
+vi.mock("@/db/schema.ts", () => ({ db: { transaction: (_mode: string, _table: unknown, run: () => Promise<unknown>) => run(), keyMeta: {
   get: () => Promise.resolve(store.record),
   add: (record: unknown) => {
     if (store.record != null) return Promise.reject(new Error("already exists"));

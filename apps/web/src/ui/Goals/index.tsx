@@ -1,18 +1,18 @@
 import { useState, type FormEvent } from "react";
-import { useFinancialState, useCreateGoal, useArchiveGoal } from "../../hooks/useFinancialState.ts";
-import type { CreateGoalParams } from "../../pillars/state/index.ts";
-import { Card, CardContent } from "../../components/ui/card.tsx";
-import { Button } from "../../components/ui/button.tsx";
-import { Input } from "../../components/ui/input.tsx";
-import { Label } from "../../components/ui/label.tsx";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../../components/ui/dialog.tsx";
-import ProgressItem from "../../components/ProgressItem.tsx";
-import { Skeleton } from "../../components/ui/skeleton.tsx";
+import { useFinancialState, useCreateGoal, useArchiveGoal } from "@/hooks/useFinancialState.ts";
+import type { CreateGoalParams } from "@/pillars/state/index.ts";
+import { Card, CardContent } from "@/components/ui/card.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Input } from "@/components/ui/input.tsx";
+import { Label } from "@/components/ui/label.tsx";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog.tsx";
+import ProgressItem from "@/components/ProgressItem.tsx";
+import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { Plus, Target } from "lucide-react";
 import { toast } from "sonner";
-import { currencyInputStep, formatMoney as formatMoneyValue, parseMajorUnits, currencyLabel } from "../../types/money.ts";
-import { parseLocalDateInput } from "../../lib/localDate.ts";
-import { actionFailureMessage } from "../../lib/actionFailure.ts";
+import { currencyInputStep, formatMoney as formatMoneyValue, parseMajorUnits, currencyLabel } from "@/money/money.ts";
+import { parseLocalDateInput } from "@/lib/localDate.ts";
+import { actionFailureMessage } from "@/lib/actionFailure.ts";
 import { useTranslation } from "react-i18next";
 
 function formatMoney(minorUnits: number, currency: string): string {

@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { currencyDisplay } from "@/types/currencyNames.ts";
+import { currencyDisplay } from "@/money/currencyNames.ts";
 import { CalendarPlus, CheckCircle2, ListTodo, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -25,7 +25,7 @@ import { categoryDisplayName } from "@/lib/categoryName.ts";
 import { actionFailureMessage, hasValidationMessage } from "@/lib/actionFailure.ts";
 import { REFUSAL } from "@/pillars/state/index.ts";
 import { formatLocalDateInput, parseLocalDateInput } from "@/lib/localDate.ts";
-import { currencyFractionDigits, formatMoney, parseMajorUnits, amountPlaceholder } from "@/types/money.ts";
+import { currencyFractionDigits, formatMoney, parseMajorUnits, amountPlaceholder } from "@/money/money.ts";
 import { createReminderCalendar, downloadCalendarExport } from "@/calendar/ics.ts";
 import { useReminders } from "@/reminders/ReminderProvider.tsx";
 

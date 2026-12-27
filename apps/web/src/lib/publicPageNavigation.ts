@@ -1,8 +1,8 @@
 // The router is imported lazily: a static import would create an evaluation-time
 // cycle (router.ts → routes → __root.tsx → the caller) and break route creation.
-let routerPromise: Promise<typeof import("../router.ts")> | null = null;
+let routerPromise: Promise<typeof import("@/router.ts")> | null = null;
 function loadRouter() {
-  routerPromise ??= import("../router.ts");
+  routerPromise ??= import("@/router.ts");
   return routerPromise;
 }
 

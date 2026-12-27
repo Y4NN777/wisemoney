@@ -27,8 +27,8 @@
 import { argon2id } from "hash-wasm";
 import { startAuthentication } from "@simplewebauthn/browser";
 import type { AuthenticationResponseJSON } from "@simplewebauthn/browser";
-import { db } from "../db/schema.ts";
-import type { KeyMetaRecord } from "../db/schema.ts";
+import { db } from "@/db/schema.ts";
+import type { KeyMetaRecord } from "@/db/schema.ts";
 import type { MasterKey } from "./envelope.ts";
 import { seal, open } from "./envelope.ts";
 import { generateRecoveryCode, readRecoveryCode, recoveryWrappingKey } from "./recoveryCode.ts";

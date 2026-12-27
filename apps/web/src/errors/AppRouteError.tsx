@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import AppFaultPanel from "./AppFaultPanel.tsx";
 import { classifyAppError } from "./diagnostics.ts";
-import { surfaceFromPathname } from "../help/context.ts";
+import { surfaceFromPathname } from "@/help/context.ts";
 
 export default function AppRouteError({ error, reset }: { error: unknown; reset: () => void }) {
   const code = useMemo(() => classifyAppError(error), [error]);
