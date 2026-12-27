@@ -12,22 +12,23 @@ import { importJSON } from "../../exportImport/index.ts";
 import { useQueryClient } from "@tanstack/react-query";
 import { MasterKeyContext, VaultActionsContext } from "../../lib/masterKeyContext.ts";
 import { clearCachedMasterKey, getCachedMasterKey, setCachedMasterKey } from "../../lib/vaultUnlocked.ts";
+import { phraseCandidates } from "../../lib/privatePhrase.ts";
 import { recordPassphraseUnlock } from "../../lib/deviceUnlockOffer.ts";
 import { isStandaloneDisplayMode } from "../../lib/displayMode.ts";
 import { writeVaultHint } from "../../lib/vaultHint.ts";
 import { saveFirstSessionState } from "../../firstSession/firstSession.ts";
 import { createAccount, seedDefaultCategories } from "../../pillars/state/index.ts";
-import { guessBaseCurrency, setStoredBaseCurrency } from "../../domain/currencyStore.ts";
+import { setStoredBaseCurrency } from "../../domain/currencyStore.ts";
 import { ArrowLeft, ArrowRight, LockOpen, Upload } from "lucide-react";
 import { Button } from "../../components/ui/button.tsx";
 import { Input } from "../../components/ui/input.tsx";
 import { Label } from "../../components/ui/label.tsx";
-import { Card, CardContent, CardHeader } from "../../components/ui/card.tsx";
 import Logo from "../../components/Logo.tsx";
-import LanguageSwitcher from "../../components/LanguageSwitcher.tsx";
+import LanguageToggle from "../../components/LanguageToggle.tsx";
 import LandingOnboarding from "./Landing.tsx";
 import type { LandingRequest } from "./index.tsx";
 import PassphraseInput from "./PassphraseInput.tsx";
+import SetupFlow from "./SetupFlow.tsx";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -75,6 +76,23 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
     setMasterKey(mk);
     setCachedMasterKey(mk);
     setFlow("app");
+  };
+
+  const createSpace = async (passphrase: string, currency: string) => {
+    const mk = await setupMasterKey(passphrase);
+    // A fresh space starts with one account in the setup language, so Home never reads
+    // "0 accounts" and the first movement has somewhere to go (onboarding rethink, 2026-09-25).
+    await setStoredBaseCurrency(currency, mk);
+    await createAccount({
+      name: t("captureSheet.cashName"),
+      type: "cash",
+      initialBalance: { minorUnits: 0, currency },
+      masterKey: mk,
+    });
+    // A new space starts its guided first session; spaces without this record (created
+    // before it existed, or restored from an older backup) are never forced through it.
+    await saveFirstSessionState({ completed: false, planLater: false }, mk);
+    await openVault(mk);
   };
 
   const lockVault = () => {
@@ -162,12 +180,7 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
     );
   } else if (flow === "setup") {
     content = (
-      <LocalSetup
-        onBack={() => setFlow("landing")}
-        onReady={openVault}
-        error={error}
-        setError={setError}
-      />
+      <SetupFlow onBack={() => setFlow("landing")} onCreate={createSpace} />
     );
   } else if (flow === "unlock-passphrase") {
     content = (
@@ -353,7 +366,7 @@ function AuthTopBar({ onBack }: { onBack: () => void }) {
     <header className="mx-auto flex w-full max-w-5xl items-center justify-between border-b border-border py-3">
       <Logo variant="icon" className="h-9 w-9" />
       <div className="flex items-center gap-2">
-        <LanguageSwitcher compact />
+        <LanguageToggle />
         <Button
           type="button"
           variant="ghost"
@@ -414,109 +427,6 @@ function AppShell({ masterKey, onLock, children }: AppShellProps) {
   );
 }
 
-type LocalSetupProps = {
-  onBack: () => void;
-  onReady: (masterKey: MasterKey) => Promise<void>;
-  error: string | null;
-  setError: (e: string | null) => void;
-};
-
-function LocalSetup({ onBack, onReady, error, setError }: LocalSetupProps) {
-  const { t } = useTranslation();
-  const [passphrase, setPassphrase] = useState("");
-  const [confirmPassphrase, setConfirmPassphrase] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    if (passphrase.length === 0) {
-      setError(t("keyUnlock.unlock.errors.passphraseRequired"));
-      return;
-    }
-    if (passphrase !== confirmPassphrase) {
-      setError(t("keyUnlock.login.errors.passwordsMismatch"));
-      return;
-    }
-    setSubmitting(true);
-    void (async () => {
-      try {
-        const mk = await setupMasterKey(passphrase);
-        // A fresh space starts with one account in the setup language, so Home never reads
-        // "0 accounts" and the first movement has somewhere to go (onboarding rethink, 2026-09-25).
-        const startingCurrency = guessBaseCurrency(typeof navigator === "undefined" ? [] : navigator.languages);
-        await setStoredBaseCurrency(startingCurrency, mk);
-        await createAccount({
-          name: t("captureSheet.cashName"),
-          type: "cash",
-          initialBalance: { minorUnits: 0, currency: startingCurrency },
-          masterKey: mk,
-        });
-        // A new space starts its guided first session; spaces without this record (created
-        // before it existed, or restored from an older backup) are never forced through it.
-        await saveFirstSessionState({ completed: false, planLater: false }, mk);
-        await onReady(mk);
-      } catch {
-        setError(t("keyUnlock.setup.errors.failed"));
-      } finally {
-        setSubmitting(false);
-      }
-    })();
-  };
-
-  return (
-    <main aria-label={t("keyUnlock.setup.aria")} className="flex min-h-dvh flex-col bg-background p-4">
-      <AuthTopBar onBack={onBack} />
-      <div className="flex flex-1 flex-col items-center justify-center gap-5">
-      <Logo className="w-48 h-auto" />
-      <Card className="metric-surface w-full max-w-sm">
-        <CardHeader>
-          <h1 className="font-semibold leading-none tracking-normal">{t("keyUnlock.setup.title")}</h1>
-        </CardHeader>
-        <CardContent>
-          {error != null && (
-            <p id="setup-error" role="alert" className="text-destructive text-sm mb-4">{error}</p>
-          )}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="setup-passphrase">{t("keyUnlock.login.passphraseTitle")}</Label>
-              <PassphraseInput
-                id="setup-passphrase"
-                value={passphrase}
-                onChange={(e) => setPassphrase(e.target.value)}
-                required
-                autoComplete="new-password"
-                autoFocus
-                aria-describedby="setup-passphrase-hint"
-              />
-              <p id="setup-passphrase-hint" className="text-xs leading-relaxed text-muted-foreground">
-                {t("keyUnlock.login.passphraseDescription")}
-              </p>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirm-passphrase">{t("keyUnlock.setup.confirmPassphrase")}</Label>
-              <PassphraseInput
-                id="confirm-passphrase"
-                value={confirmPassphrase}
-                onChange={(e) => setConfirmPassphrase(e.target.value)}
-                required
-                autoComplete="new-password"
-                aria-invalid={error != null}
-                aria-describedby={error != null ? "setup-error" : undefined}
-              />
-            </div>
-            <Button type="submit" disabled={submitting || passphrase.length === 0} className="w-full">
-              {submitting ? t("keyUnlock.setup.submitting") : t("keyUnlock.setup.createVault")}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-      </div>
-    </main>
-  );
-}
-
-
 type PassphraseUnlockProps = {
   onBack: () => void;
   onUnlock: (masterKey: MasterKey) => Promise<void>;
@@ -539,8 +449,11 @@ function PassphraseUnlock({ onBack, onUnlock, error, setError }: PassphraseUnloc
     setSubmitting(true);
     void (async () => {
       try {
-        const valid = await verifyPassphrase(passphrase);
-        if (!valid) {
+        let opening: string | null = null;
+        for (const candidate of phraseCandidates(passphrase)) {
+          if (await verifyPassphrase(candidate)) { opening = candidate; break; }
+        }
+        if (opening == null) {
           setError(t("keyUnlock.unlock.errors.incorrectPassphrase"));
           setSubmitting(false);
           return;
@@ -548,7 +461,7 @@ function PassphraseUnlock({ onBack, onUnlock, error, setError }: PassphraseUnloc
         const meta = await db.keyMeta.get("primary");
         if (meta == null) throw new Error("keyMeta not found");
         const { masterKey } = await deriveMasterKey(
-          passphrase,
+          opening,
           meta.argon2idParams,
           meta.argon2idSalt,
         );

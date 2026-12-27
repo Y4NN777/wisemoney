@@ -11,12 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The hare** — WiseMoney has a face: a savanna hare in a woven tunic and a
   straw hat, drawn in code, that greets on the arrival page and will speak for
-  the app on the next screens. Still under reduced motion.
+  the app on the next screens. On the arrival page it uses WiseMoney without a
+  word: it says an expense, fills its budgets, fixes the one that runs over, then
+  learns. A tap drops it a coin, a tap on the phone moves on, and a button pauses
+  it. One still picture under reduced motion.
+- **Language in one tap** — FR and EN sit side by side on the pages outside the
+  app, instead of a list to open.
 
 ### Changed
 
 - **Arrival page** — one sentence, one button and the hare; the typed demo, the
   promises list and the install button are gone (Settings keeps the install).
+- **Creating a space** — one thing per screen: the currency, then a private
+  passphrase of four suggested words to write down, then one word to tap back.
+  Writing your own stays possible. Opening forgives stray spaces and capitals.
 
 ## [1.3.1] - 2026-10-30
 

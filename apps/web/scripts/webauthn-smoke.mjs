@@ -41,9 +41,22 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Start", exact: true }).last().click();
   const passphrase = "WiseMoney-WebAuthn-Smoke-2026";
-  await page.getByLabel("Private passphrase", { exact: true }).fill(passphrase);
-  await page.getByLabel("Confirm private passphrase", { exact: true }).fill(passphrase);
-  await page.locator("form").getByRole("button", { name: "Create private space", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Write my own", exact: true }).click();
+  // A phrase of one's own: too short is refused, a different second entry is refused.
+  const ownPhrase = page.getByRole("textbox", { name: "Private passphrase", exact: true });
+  await ownPhrase.fill("one two");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "Too easy to guess" }).waitFor();
+  await ownPhrase.fill(passphrase);
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("heading", { name: "Write it once more", exact: true }).waitFor();
+  assert.equal(await ownPhrase.inputValue(), "", "the second entry starts filled");
+  await ownPhrase.fill("something else entirely here");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "not the same phrase" }).waitFor();
+  await ownPhrase.fill(passphrase);
+  await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 90_000 });
 
   // Device unlock is enabled after setup, from Settings > Security, by confirming the passphrase once.
@@ -84,14 +97,12 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   // A device that holds a space opens straight on unlock, without the overview.
   await page.getByRole("heading", { name: "Open WiseMoney", exact: true }).waitFor();
-  await page.getByRole("combobox", { name: /^Choose language/ }).click();
-  await page.getByRole("option", { name: "Français", exact: true }).click();
+  await page.getByRole("button", { name: /^FR, / }).click();
   await page.getByRole("heading", { name: "Ouvrir WiseMoney", exact: true }).waitFor();
   await page.getByText("Utilisez le déverrouillage de cet appareil.", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Utiliser ma phrase privée", exact: true }).waitFor();
   await page.screenshot({ path: `${outputDir}/device-unlock-mobile-fr.png`, fullPage: true });
-  await page.getByRole("combobox", { name: /^Choisir la langue/ }).click();
-  await page.getByRole("option", { name: "English", exact: true }).click();
+  await page.getByRole("button", { name: /^EN, / }).click();
   await page.getByText("Use this device’s screen lock.", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Use my private passphrase", exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,

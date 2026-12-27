@@ -77,12 +77,15 @@ try {
 
   const reducedMotionContext = await browser.newContext({ reducedMotion: "reduce" });
   const reducedMotionPage = await reducedMotionContext.newPage();
-  // The setup card plays an entrance animation; with reduced motion it must not.
+  // The hare's demonstration plays on its own; with reduced motion it is one still picture.
   await reducedMotionPage.goto(baseURL, { waitUntil: "networkidle" });
-  await reducedMotionPage.getByRole("button", { name: "Start", exact: true }).last().click();
-  const entranceAnimation = await reducedMotionPage.locator("main .metric-surface").first().evaluate((element) =>
-    getComputedStyle(element).animationName);
-  assert.equal(entranceAnimation, "none", "reduced motion did not stop the entrance animation");
+  await reducedMotionPage.locator(".hare svg").first().waitFor();
+  const stillPicture = async () => await reducedMotionPage.locator(".hare").evaluate((element) => ({ html: element.innerHTML, running: element.getAnimations({ subtree: true }).length }));
+  const picture = await stillPicture();
+  await reducedMotionPage.waitForTimeout(1500);
+  assert.equal(picture.running, 0, "reduced motion did not stop the demonstration");
+  assert.deepEqual(await stillPicture(), picture, "the hare moves under reduced motion");
+  assert.equal(await reducedMotionPage.getByRole("button", { name: "Pause the animation", exact: true }).count(), 0, "a still picture offers a pause button");
   await reducedMotionContext.close();
 
   for (const device of [
@@ -122,7 +125,7 @@ try {
     await page.reload({ waitUntil: "networkidle" });
     await page.getByRole("heading", { name: "Financial intelligence, made simple." }).waitFor();
     // The hare arrives after the first paint and stands on the dark theme's stage.
-    await page.locator(".hare svg").waitFor();
+    await page.locator(".hare svg").first().waitFor();
     const darkStage = await page.locator(".woven-foot").evaluate((element) => getComputedStyle(element).backgroundColor);
     assert.equal(darkStage, "rgb(10, 74, 110)", `${device.name}: the hare's stage ignores the dark theme`);
     const start = await page.getByRole("button", { name: "Start", exact: true }).boundingBox();
@@ -133,10 +136,17 @@ try {
     });
     assert.deepEqual(darkPrimaryAction, { background: "rgb(0, 119, 182)", foreground: "rgb(255, 255, 255)" },
       `${device.name}: dark theme primary action drifted from WiseMoney blue`);
-    const darkLanguageIcon = await page.getByRole("combobox", { name: /^Choose language/ })
-      .locator("svg").first().evaluate((element) => getComputedStyle(element).color);
-    assert.equal(darkLanguageIcon, "rgb(0, 119, 182)",
-      `${device.name}: language switcher drifted from WiseMoney blue`);
+    const chosenLanguage = await page.getByRole("button", { name: /^EN, /, pressed: true }).evaluate((element) => getComputedStyle(element).backgroundColor);
+    assert.equal(chosenLanguage, "rgb(23, 63, 102)", `${device.name}: the chosen language is not marked in indigo`);
+    // The demonstration moves on its own, so it can be stopped (WCAG 2.2.2), and stopping stops everything.
+    await page.getByRole("button", { name: "Pause the animation", exact: true }).click();
+    const heldDrawing = async () => await page.locator(".hare").evaluate((element) => [...element.querySelectorAll("[transform], [style]")].map((part) => `${part.getAttribute("transform")}${getComputedStyle(part).transform}`).join());
+    const held = await heldDrawing();
+    await page.waitForTimeout(700);
+    assert.equal(await heldDrawing(), held, `${device.name}: the hare still moves while paused`);
+    await page.getByRole("button", { name: "Resume the animation", exact: true }).click();
+    await page.waitForTimeout(700);
+    assert.notEqual(await heldDrawing(), held, `${device.name}: the hare did not move again after the pause`);
     await page.screenshot({ path: `${outputDir}/${device.name}-landing-dark.png`, fullPage: true });
     await page.evaluate(() => localStorage.setItem("wisemoney.theme.preference.v1", "light"));
     await page.reload({ waitUntil: "networkidle" });
@@ -189,25 +199,21 @@ try {
     await page.getByRole("button", { name: "See what’s new", exact: true }).click();
     await page.getByRole("heading", { name: "What’s new", exact: true }).waitFor();
     await page.getByText("1.3.1", { exact: true }).first().waitFor();
-    await page.getByRole("combobox", { name: /^Choose language/ }).click();
-    await page.getByRole("option", { name: "Français", exact: true }).click();
+    await page.getByRole("button", { name: /^FR, / }).click();
     await page.getByRole("heading", { name: "Nouveautés", exact: true }).waitFor();
     await page.screenshot({ path: `${outputDir}/${device.name}-updates-fr.png`, fullPage: true });
-    await page.getByRole("combobox", { name: /^Choisir la langue/ }).click();
-    await page.getByRole("option", { name: "English", exact: true }).click();
+    await page.getByRole("button", { name: /^EN, / }).click();
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await page.getByRole("heading", { name: "WiseMoney guide", exact: true }).waitFor();
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await page.getByRole("heading", { name: "Financial intelligence, made simple." }).waitFor();
     await page.screenshot({ path: `${outputDir}/${device.name}.png`, fullPage: true });
-    await page.getByRole("combobox", { name: /^Choose language/ }).click();
-    await page.getByRole("option", { name: "Français", exact: true }).click();
+    await page.getByRole("button", { name: /^FR, / }).click();
     await page.getByRole("heading", { name: "L’intelligence financière, en simple.", exact: true }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
       `${device.name}: French landing has horizontal overflow`);
     await page.screenshot({ path: `${outputDir}/${device.name}-landing-fr.png`, fullPage: true });
-    await page.getByRole("combobox", { name: /^Choisir la langue/ }).click();
-    await page.getByRole("option", { name: "English", exact: true }).click();
+    await page.getByRole("button", { name: /^EN, / }).click();
 
     const registration = await page.evaluate(async () => {
       const ready = await navigator.serviceWorker.ready;
@@ -255,20 +261,40 @@ try {
   await appPage.getByRole("button", { name: "Back to overview", exact: true }).click();
   await appPage.getByRole("button", { name: "Start", exact: true }).last().waitFor();
   await appPage.getByRole("button", { name: "Start", exact: true }).last().click();
-  // Start leads straight to the passphrase form: no intro screens.
-  const passphrase = "WiseMoney-Smoke-Test-Only-2026";
-  await appPage.getByLabel("Private passphrase", { exact: true }).fill(passphrase);
-  await appPage.getByLabel("Confirm private passphrase").fill(passphrase);
-  await appPage.locator("form").getByRole("button", { name: "Create private space", exact: true }).click();
+  // Setup, screen 1: the currency guessed from the browser locale (en-US -> USD) is preselected.
+  await appPage.getByRole("button", { name: /^USD/, pressed: true }).waitFor();
+  await appPage.getByRole("button", { name: /^XOF/ }).click();
+  await appPage.getByRole("button", { name: "Continue", exact: true }).click();
+  // Screen 2: four suggested words, drawn again on demand, then one of them to tap back.
+  await appPage.getByRole("heading", { name: "Your private passphrase", exact: true }).waitFor();
+  const suggestedWords = async () => (await appPage.getByRole("list", { name: "Your private passphrase" }).getByRole("listitem").allInnerTexts()).map((text) => text.replace(/^\d\s*/, "").trim());
+  const firstWords = await suggestedWords();
+  await appPage.getByRole("button", { name: "Other words", exact: true }).click();
+  const words = await suggestedWords();
+  assert.equal(new Set(words).size, 4, "the suggested phrase does not have four different words");
+  assert.notDeepEqual(words, firstWords, "Other words kept the same phrase");
+  const passphrase = words.join(" ");
+  await appPage.screenshot({ path: `${outputDir}/setup-phrase.png`, fullPage: true });
+  await appPage.getByRole("button", { name: "I wrote it down", exact: true }).click();
+  const question = await appPage.getByRole("heading", { name: /^What is the/ }).innerText();
+  const askedWord = words[["first", "second", "third", "fourth"].findIndex((ordinal) => question.includes(ordinal))];
+  const choices = await appPage.getByRole("group", { name: question }).getByRole("button").allInnerTexts();
+  await appPage.getByRole("button", { name: choices.find((choice) => choice !== askedWord), exact: true }).click();
+  await appPage.getByRole("alert").filter({ hasText: "That is not the right word." }).waitFor();
+  await appPage.getByRole("button", { name: askedWord, exact: true }).click();
   try {
     await appPage.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 90_000 });
   } catch (error) {
     await appPage.screenshot({ path: `${outputDir}/setup-failure.png`, fullPage: true });
     throw new Error(`Vault setup did not reach Dashboard. Body:\n${await appPage.locator("body").innerText()}`, { cause: error });
   }
-  // First session, step 1: the currency is guessed from the browser locale (en-US -> USD); switch it
-  // to XOF, which swaps the empty default account, then add a second account and continue.
+  // First session, step 1: the currency can still change while no account has movements, which swaps
+  // the empty default account; then add a second account and continue.
   const currencyPicker = appPage.getByRole("button", { name: "Main currency", exact: true });
+  await currencyPicker.filter({ hasText: "XOF - CFA francs" }).waitFor();
+  await currencyPicker.click();
+  await appPage.getByPlaceholder(/Search currency/).fill("USD");
+  await appPage.getByRole("option", { name: /^USD/ }).click();
   await currencyPicker.filter({ hasText: "USD - US Dollar" }).waitFor();
   await currencyPicker.click();
   await appPage.getByPlaceholder(/Search currency/).fill("XOF");
@@ -360,7 +386,7 @@ try {
   await appPage.getByRole("link", { name: "Dashboard", exact: true }).click();
   await appPage.getByRole("region", { name: "Your money at a glance", exact: true }).waitFor();
   // The header's help button opens the WiseHelp panel.
-  assert.equal(await appPage.getByRole("banner").getByRole("combobox").count(), 0, "the app header still carries a language picker");
+  assert.equal(await appPage.getByRole("banner").getByRole("button", { name: /^(FR|EN), / }).count(), 0, "the app header still carries a language picker");
   assert.equal(await appPage.getByRole("banner").getByRole("button", { name: /Install/ }).count(), 0, "the app header still carries an install button");
   await appPage.getByRole("banner").getByRole("button", { name: "Open WiseHelp", exact: true }).click();
   await appPage.getByRole("dialog", { name: "WiseHelp", exact: true }).waitFor();
@@ -375,8 +401,7 @@ try {
   // A device that holds a space opens straight on unlock, without the overview.
   await syncPage.goto(baseURL, { waitUntil: "networkidle" });
   await syncPage.getByLabel("Private passphrase", { exact: true }).waitFor();
-  await syncPage.getByRole("combobox", { name: /^Choose language/ }).click();
-  await syncPage.getByRole("option", { name: "Français", exact: true }).click();
+  await syncPage.getByRole("button", { name: /^FR, / }).click();
   try {
     await syncPage.getByLabel("Phrase privée", { exact: true }).waitFor({ timeout: 5_000 });
   } catch (error) {
@@ -388,15 +413,14 @@ try {
     1,
     "language switch left the passphrase unlock screen",
   );
-  await syncPage.getByRole("combobox", { name: /^Choisir la langue/ }).click();
-  await syncPage.getByRole("option", { name: "English", exact: true }).click();
+  await syncPage.getByRole("button", { name: /^EN, / }).click();
   await syncPage.getByLabel("Private passphrase", { exact: true }).waitFor();
   await syncPage.getByLabel("Private passphrase", { exact: true }).fill(passphrase);
   await syncPage.getByRole("button", { name: "Open", exact: true }).click();
   await syncPage.getByRole("region", { name: "Your money at a glance", exact: true }).waitFor({ timeout: 90_000 });
   await syncPage.setViewportSize({ width: 390, height: 844 });
   // Inside the app the language is changed from Settings; the header no longer carries a picker.
-  assert.equal(await syncPage.getByRole("combobox", { name: /^Choose language/ }).count(), 0, "the app header still carries a language picker");
+  assert.equal(await syncPage.getByRole("button", { name: /^(FR|EN), / }).count(), 0, "the app header still carries a language picker");
   await syncPage.getByRole("banner").getByRole("link", { name: "Settings", exact: true }).click();
   await syncPage.getByRole("button", { name: "Français", exact: true }).click();
   await syncPage.getByRole("heading", { name: "Paramètres", exact: true }).waitFor();
@@ -710,15 +734,16 @@ try {
   // Returning users open on unlock, so the way to the overview is named on a phone too.
   assert.ok(unlockBackBox != null && unlockBackBox.height >= 44, "mobile unlock overview link is under 44 px");
   assert.equal(await unlockBackButton.locator("span").innerText(), "Overview", "mobile unlock overview link has no visible name");
-  const unlockLanguageBox = await appPage.getByRole("combobox", { name: /^Choose language/ }).boundingBox();
-  assert.ok(unlockLanguageBox != null && unlockLanguageBox.width <= 80,
+  const unlockLanguageBox = await appPage.getByRole("group", { name: "Choose language", exact: true }).boundingBox();
+  assert.ok(unlockLanguageBox != null && unlockLanguageBox.width <= 96,
     "mobile unlock language switcher is not compact");
   assert.equal(await appPage.locator('main svg[aria-label^="WiseMoney"]').count(), 1,
     "unlock screen repeats the WiseMoney logo");
   assert.equal(await appPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
     "mobile unlock header has horizontal overflow");
   await appPage.screenshot({ path: `${outputDir}/unlock-mobile-dark.png`, fullPage: true });
-  await appPage.getByLabel("Private passphrase", { exact: true }).fill(passphrase);
+  // As a phone keyboard would type it: a capital first, a space after.
+  await appPage.getByLabel("Private passphrase", { exact: true }).fill(`${passphrase[0].toUpperCase()}${passphrase.slice(1)} `);
   await appPage.getByRole("button", { name: "Open", exact: true }).click();
   // At phone width the bottom bar names the link by its visible label, "Home".
   await appPage.getByRole("link", { name: "Home", exact: true }).waitFor({ timeout: 90_000 });
