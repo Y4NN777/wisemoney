@@ -131,10 +131,10 @@ try {
     const response = await page.goto(baseURL, { waitUntil: "networkidle" });
     assert.equal(response?.status(), 200, `${device.name}: home did not return 200`);
     await page.waitForFunction(() => !document.body.innerText.includes("Loading"), undefined, { timeout: 10_000 });
-    await page.getByRole("heading", { name: "Financial intelligence, made simple." }).waitFor();
+    await page.getByRole("heading", { name: "Financial literacy, made simple." }).waitFor();
     await page.evaluate(() => localStorage.setItem("wisemoney.theme.preference.v1", "dark"));
     await page.reload({ waitUntil: "networkidle" });
-    await page.getByRole("heading", { name: "Financial intelligence, made simple." }).waitFor();
+    await page.getByRole("heading", { name: "Financial literacy, made simple." }).waitFor();
     // The hare arrives after the first paint and stands on the dark theme's stage.
     await page.locator(".hare svg").first().waitFor();
     const darkStage = await page.locator(".woven-foot").evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -161,7 +161,7 @@ try {
     await page.screenshot({ path: `${outputDir}/${device.name}-landing-dark.png`, fullPage: true });
     await page.evaluate(() => localStorage.setItem("wisemoney.theme.preference.v1", "light"));
     await page.reload({ waitUntil: "networkidle" });
-    await page.getByRole("heading", { name: "Financial intelligence, made simple." }).waitFor();
+    await page.getByRole("heading", { name: "Financial literacy, made simple." }).waitFor();
     await page.getByRole("button", { name: "Open help", exact: true }).click();
     await page.getByRole("heading", { name: "WiseMoney guide", exact: true }).waitFor();
     // Below the sm breakpoint the help page offers its own button; the floating one is for larger screens.
@@ -217,7 +217,7 @@ try {
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await page.getByRole("heading", { name: "WiseMoney guide", exact: true }).waitFor();
     await page.getByRole("button", { name: "Back", exact: true }).click();
-    await page.getByRole("heading", { name: "Financial intelligence, made simple." }).waitFor();
+    await page.getByRole("heading", { name: "Financial literacy, made simple." }).waitFor();
     await page.screenshot({ path: `${outputDir}/${device.name}.png`, fullPage: true });
     await page.getByRole("button", { name: /^FR, / }).click();
     await page.getByRole("heading", { name: "L’intelligence financière, en simple.", exact: true }).waitFor();
