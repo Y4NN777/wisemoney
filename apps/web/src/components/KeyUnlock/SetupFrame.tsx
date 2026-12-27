@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { HareMood } from "../../mascot/hareRig.ts";
+import type { SceneName, SceneState } from "../../mascot/hareScenes.ts";
 import { Button } from "../ui/button.tsx";
 import { StageLayout } from "./AuthFrame.tsx";
 
@@ -12,15 +12,17 @@ type SetupFrameProps = {
   step?: number | undefined;
   title: string;
   why?: string | undefined;
-  /** Leaves the hare out on a phone when absent: the phrase is the only thing to look at. */
-  mood?: HareMood;
+  scene: SceneName;
+  state?: SceneState;
+  /** Plays the scene again each time it changes. */
+  beat?: string | number | undefined;
   busy?: boolean;
   /** Absent once there is nothing to go back to. */
   onBack?: (() => void) | undefined;
   children: ReactNode;
 };
 
-export default function SetupFrame({ step, title, why, mood, busy = false, onBack, children }: SetupFrameProps) {
+export default function SetupFrame({ step, title, why, scene, state = "calm", beat, busy = false, onBack, children }: SetupFrameProps) {
   const { t } = useTranslation();
   const heading = useRef<HTMLHeadingElement>(null);
   // Each screen announces itself, unless a field on it already took the focus.
@@ -32,8 +34,9 @@ export default function SetupFrame({ step, title, why, mood, busy = false, onBac
     <StageLayout
       label={t("keyUnlock.setup.aria")}
       busy={busy}
-      mood={mood ?? "tell"}
-      hareOnPhone={mood != null}
+      scene={scene}
+      state={state}
+      beat={beat}
       header={(
         <div className="-ml-3 flex max-w-[31rem] items-center gap-3">
           {onBack == null ? <span className="h-11 w-3" /> : (

@@ -40,6 +40,13 @@ try {
   });
   await page.reload({ waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Start", exact: true }).last().click();
+  // The hare acts the step out once, for less than five seconds, then only breathes (WCAG 2.2.2); a choice replays it.
+  const acting = async () => await page.locator(".hare").evaluate((element) => element.getAnimations({ subtree: true }).length);
+  await page.locator(".hare svg").first().waitFor();
+  await page.waitForTimeout(5_000);
+  assert.equal(await acting(), 0, "a setup scene is still playing after five seconds");
+  await page.getByRole("button", { name: /^EUR/ }).click();
+  assert.ok(await acting() > 0, "choosing a currency does not play the scene again");
   const passphrase = "WiseMoney-WebAuthn-Smoke-2026";
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Write my own", exact: true }).click();

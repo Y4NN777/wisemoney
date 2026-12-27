@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { askOneWord, isPhraseStrongEnough, suggestPhrase, tidyPhrase, type PhraseCheck } from "../../lib/privatePhrase.ts";
-import type { HareMood } from "../../mascot/hareRig.ts";
+import type { SceneState } from "../../mascot/hareScenes.ts";
 import CopyButton from "../CopyButton.tsx";
 import { Button } from "../ui/button.tsx";
 import { ChoiceButton } from "../ui/choice-button.tsx";
@@ -64,12 +64,12 @@ export default function PhraseSteps({ step, onBack, onChosen, failedMessage }: P
     else setError(t("keyUnlock.setup.own.weak"));
   };
 
-  const mood = (calm: HareMood): HareMood => (working ? "bravo" : error != null ? "wrong" : calm);
+  const state: SceneState = working ? "bravo" : error != null ? "wrong" : "calm";
   const errorLine = error != null && <p id="setup-error" role="alert" className="mb-3 font-semibold text-destructive">{error}</p>;
 
   if (stage.name === "suggested") {
     return (
-      <SetupFrame key="suggested" step={step} onBack={onBack} title={t("keyUnlock.setup.phrase.title")} why={t("keyUnlock.setup.phrase.why")}>
+      <SetupFrame key="suggested" step={step} onBack={onBack} title={t("keyUnlock.setup.phrase.title")} why={t("keyUnlock.setup.phrase.why")} scene="write" beat={words.join()}>
         <div className="woven-foot mb-2 overflow-hidden rounded-[18px] bg-(--indigo) px-5 pb-4 pt-6 text-white">
         <ol aria-label={t("keyUnlock.setup.phrase.title")} aria-live="polite" className="mb-2 grid grid-cols-2 gap-x-3 gap-y-4 text-xl font-bold tracking-tight">
           {words.map((word, index) => (
@@ -93,7 +93,7 @@ export default function PhraseSteps({ step, onBack, onChosen, failedMessage }: P
     const { question } = stage;
     const title = t(`keyUnlock.setup.check.${ORDINALS[question.index] ?? "first"}`);
     return (
-      <SetupFrame key="check" step={step} busy={working} onBack={() => go({ name: "suggested" })} title={title} mood={mood("think")}>
+      <SetupFrame key="check" step={step} busy={working} onBack={() => go({ name: "suggested" })} title={title} scene="remember" state={state}>
         <div role="group" aria-label={title} className="mb-4 grid gap-2">
           {question.choices.map((word) => (
             <ChoiceButton key={word} disabled={working} onClick={() => answer(word, question)}>{word}</ChoiceButton>
@@ -114,7 +114,8 @@ export default function PhraseSteps({ step, onBack, onChosen, failedMessage }: P
       onBack={() => go({ name: again ? "own" : "suggested" })}
       title={t(again ? "keyUnlock.setup.own.again" : "keyUnlock.setup.own.title")}
       why={again ? undefined : t("keyUnlock.setup.own.why")}
-      mood={mood("think")}
+      scene={again ? "remember" : "write"}
+      state={state}
     >
       <form onSubmit={submitOwn} noValidate>
         <div className="mb-4">

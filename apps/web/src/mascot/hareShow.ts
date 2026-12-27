@@ -1,4 +1,5 @@
-import { HareRig, type HarePose } from "./hareRig.ts";
+import type { HarePose } from "./hareRig.ts";
+import { ALERT, at, BLUE, COIN, css, GREEN, HareStage, INDIGO, LINE, OCHRE, PAPER, part, POP, PROUD, SPARKS, TAP, WATCH } from "./hareStage.ts";
 
 /**
  * The arrival page's silent demonstration: the hare uses WiseMoney on a phone. It says an expense and
@@ -14,18 +15,7 @@ const ICONS = {
 } as const;
 type Icon = keyof typeof ICONS;
 
-const INDIGO = "#173f66";
-const OCHRE = "#e6a62f";
-const BLUE = "#0077b6";
-const GREEN = "#1f7a4d";
-const ALERT = "#c8641b";
-const PAPER = "#fffaf0";
-const LINE = "#ded6c3";
-
 const tile = (icon: Icon) => `<rect width="24" height="24" rx="7" fill="#fbf0d9"/><g transform="translate(4 4) scale(.667)" fill="none" stroke="${INDIGO}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[icon]}</g>`;
-const at = (x: number, y: number, content: string) => `<g transform="translate(${x} ${y})">${content}</g>`;
-const part = (name: string, content: string) => `<g data-s="${name}">${content}</g>`;
-
 const noted = (index: number, icon: Icon, width: number) => at(14, 66 + index * 33, part(`row${index}`,
   `${tile(icon)}<rect x="32" y="5" width="${width}" height="5" rx="2.5" fill="${INDIGO}"/><rect x="32" y="15" width="${width - 12}" height="4" rx="2" fill="${LINE}"/><rect x="78" y="8" width="18" height="6" rx="3" fill="${ALERT}"/>`));
 const budget = (index: number, icon: Icon) => at(14, 70 + index * 44, part(`budget${index}`,
@@ -33,11 +23,8 @@ const budget = (index: number, icon: Icon) => at(14, 70 + index * 44, part(`budg
 const choice = (index: number, width: number) => at(62, 126 + index * 30, part(`choice${index}`,
   `<rect x="-48" y="-11" width="96" height="24" rx="8" fill="${LINE}"/><rect data-s="key${index}" x="-48" y="-13" width="96" height="24" rx="8" fill="#fff" stroke="${LINE}" stroke-width="2"/><rect data-s="word${index}" x="-38" y="-3" width="${width}" height="5" rx="2.5" fill="${INDIGO}"/>`));
 
-const COIN = `<circle r="9" fill="${OCHRE}" stroke="#b97f17" stroke-width="1.5"/><path d="M0-5.5c3 2 3 9 0 11c-3-2-3-9 0-11zM0-3v6" fill="#fff3d0" stroke="#b97f17" stroke-width="1"/>`;
 const WAVES = [0, 1, 2].map((i) => `<path data-s="wave${i}" d="M0-14a17 17 0 0 0 0 28" fill="none" stroke="#fff3d0" stroke-width="4" stroke-linecap="round"/>`).join("");
 const VOICE = [-36, -29, -22, 22, 29, 36].map((x, i) => `<rect data-s="voice${i}" x="${x - 1.5}" y="-8" width="3" height="16" rx="1.5" fill="${BLUE}"/>`).join("");
-const SPARKS = Array.from({ length: 10 }, (_, i) => `<path data-s="spark${i}" d="M0-6 2-2 6 0 2 2 0 6-2 2-6 0-2-2z" fill="${i % 2 === 0 ? OCHRE : "#fff3d0"}"/>`).join("");
-
 const STAGE = `
 <ellipse cx="78" cy="288" rx="52" ry="7" fill="#082f49" opacity=".3"/>
 ${at(16, 50, `<g data-s="phone" cursor="pointer"><g transform="rotate(-4 62 115)">
@@ -54,67 +41,30 @@ ${at(176, 170, part("waves", WAVES))}
 ${at(286, 62, part("idea", `<circle r="21" fill="#fff3d0"/><circle cx="-19" cy="24" r="5" fill="#fff3d0"/><circle cx="-27" cy="35" r="3" fill="#fff3d0"/><g transform="translate(-13 -13) scale(1.08)" fill="${OCHRE}" stroke="${INDIGO}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5zM9 18h6M10 22h4"/></g>`))}
 ${part("coin", COIN)}${part("gift", COIN)}${at(212, 120, SPARKS)}`;
 
-/** Gestures, in the hare's own coordinates: its left hand is the one next to the phone. */
 const SPEAK: Partial<HarePose> = { lx: 50, ly: 168, lhx: 44, lhy: 136, hd: -7, px: -4, lean: -2, bl: -2, br: -2 };
-const TAP: Partial<HarePose> = { lx: 48, ly: 162, lhx: 20, lhy: 148, hd: -8, px: -4.5, py: 1.5, lean: -5, mw: 9, mc: 4 };
-const WATCH: Partial<HarePose> = { lx: 54, ly: 172, lhx: 40, lhy: 158, hd: -6, px: -4, lean: -2, mo: 0.2, mw: 12, mc: 5 };
 const CATCH: Partial<HarePose> = { lx: 40, ly: 158, lhx: 42, lhy: 104, rx: 160, ry: 158, rhx: 158, rhy: 104, py: -4, mo: 0.7, mw: 13, mc: 5, bl: -4, br: -4 };
-const PROUD: Partial<HarePose> = { ...WATCH, mo: 0.55, mc: 6, rx: 152, ry: 170, rhx: 160, rhy: 146 };
-
-type Look = { x?: number; y?: number; scale?: number; scaleX?: number; scaleY?: number; turn?: number; opacity?: number; fill?: string; stroke?: string };
 const HAND = { x: 146, y: 196 };
 const POT = { x: 302, y: 254 };
 const SCREENS = ["say", "budgets", "lesson"] as const;
-const EASE = "cubic-bezier(.2,.8,.2,1)";
-const POP = "cubic-bezier(.3,1.7,.5,1)";
-const SPARK_COUNT = 10;
 const ROW_COUNT = 4;
 const VOICE_BARS = 6;
 
-function css(look: Look): Record<string, string> {
-  const style: Record<string, string> = {};
-  const { x = 0, y = 0, scale = 1, scaleX = scale, scaleY = scale, turn = 0, opacity, fill, stroke } = look;
-  if (["x", "y", "scale", "scaleX", "scaleY", "turn"].some((key) => key in look)) style["transform"] = `translate(${x}px, ${y}px) rotate(${turn}deg) scale(${scaleX}, ${scaleY})`;
-  if (opacity != null) style["opacity"] = String(opacity);
-  if (fill != null) style["fill"] = fill;
-  if (stroke != null) style["stroke"] = stroke;
-  return style;
-}
-
-export class HareShow {
-  private readonly svg: SVGSVGElement;
-  private readonly rig: HareRig;
-  private readonly parts: Record<string, SVGElement> = {};
-  private readonly still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export class HareShow extends HareStage {
   private readonly scenes = [() => this.greet(), () => this.say(), () => this.budget(), () => this.rebalance(), () => this.learn()];
   private screen: (typeof SCREENS)[number] | null = null;
-  private gone = false;
   private catching = false;
   private plantSize = 0.45;
 
   constructor(host: HTMLElement) {
-    this.svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    this.svg.setAttribute("viewBox", "0 0 336 306");
-    this.svg.innerHTML = STAGE;
-    this.svg.querySelectorAll<SVGElement>("[data-s]").forEach((element) => { this.parts[element.dataset["s"]!] = element; });
-    host.append(this.svg);
-    this.rig = new HareRig(this.parts["hare"]!);
+    super(host, STAGE);
     for (const name of ["waves", "idea", "coin", "gift", "flower", "tick"]) this.put(name, { opacity: 0 });
     for (let i = 0; i < VOICE_BARS; i += 1) this.put(`voice${i}`, { scaleY: 0.25 });
     this.put("plant", { scale: this.plantSize });
-    this.sparksAway();
     if (this.still) this.poster();
     else {
       this.svg.addEventListener("pointerdown", this.onTap);
       void this.play();
     }
-  }
-
-  dispose() {
-    this.gone = true;
-    this.stopAll();
-    this.rig.dispose();
-    this.svg.remove();
   }
 
   pause(paused: boolean) {
@@ -143,26 +93,6 @@ export class HareShow {
     }
   }
 
-  private put(name: string, look: Look) { Object.assign(this.parts[name]!.style, css(look)); }
-
-  /** Moves a part from where it is to a new look, which it keeps. */
-  private to(name: string, look: Look, duration: number, { delay = 0, easing = EASE }: { delay?: number; easing?: string } = {}) {
-    const element = this.parts[name]!;
-    const now = getComputedStyle(element);
-    const style = css(look);
-    const from = Object.fromEntries(Object.keys(style).map((key) => [key, now.getPropertyValue(key)]));
-    Object.assign(element.style, style);
-    element.animate([from, style], { duration, delay, easing, fill: "backwards" });
-  }
-
-  /** Waits by animating nothing, so that pausing holds it and leaving the scene ends it. */
-  private async wait(duration: number) {
-    if (this.gone) throw new Error("gone");
-    await this.svg.animate([], { duration }).finished;
-  }
-
-  private stopAll() { this.svg.getAnimations({ subtree: true }).forEach((animation) => animation.cancel()); }
-
   private show(screen: (typeof SCREENS)[number]) {
     for (const name of SCREENS) {
       const shown = name === screen;
@@ -174,40 +104,15 @@ export class HareShow {
     for (const name of ["waves", "idea", "coin", "tick"]) this.put(name, { opacity: 0 });
   }
 
+  /** The phone listens: the bars beside its microphone move with the voice. */
   private press() {
     this.to("phone", { scale: 0.985 }, 90);
     this.to("phone", { scale: 1 }, 260, { delay: 90, easing: POP });
   }
 
-  private async throwCoin(from: { x: number; y: number }, to: { x: number; y: number }, duration = 480, name = "coin") {
-    this.put(name, { opacity: 0 });
-    const look = (point: { x: number; y: number }, turn: number, scale = 1) => css({ ...point, turn, scale }).transform!;
-    const middle = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - 46 };
-    await this.parts[name]!.animate([
-      { transform: look(from, 0), opacity: 1, easing: "cubic-bezier(.3,.6,.6,1)" },
-      { transform: look(middle, 180), opacity: 1, easing: "cubic-bezier(.4,0,.8,.5)" },
-      { transform: look(to, 360, 0.8), opacity: 1 },
-    ], { duration }).finished;
-  }
-
-  /** The phone listens: the bars beside its microphone move with the voice. */
   private voice() {
     for (let i = 0; i < VOICE_BARS; i += 1) {
       this.parts[`voice${i}`]!.animate([0.25, 1, 0.4, 0.8, 0.3, 0.9, 0.25].map((level, step) => ({ transform: css({ scaleY: (step + i) % 2 === 0 ? level : 1.1 - level }).transform! })), { duration: 760 });
-    }
-  }
-
-  private sparksAway() { for (let i = 0; i < SPARK_COUNT; i += 1) this.put(`spark${i}`, { opacity: 0 }); }
-
-  private sparks() {
-    for (let i = 0; i < SPARK_COUNT; i += 1) {
-      const angle = (i / SPARK_COUNT) * Math.PI * 2;
-      const far = 78 + (i % 3) * 16;
-      this.parts[`spark${i}`]!.animate([
-        { transform: css({ scale: 0.2 }).transform!, opacity: 1 },
-        { transform: css({ x: Math.cos(angle) * far, y: Math.sin(angle) * far * 0.8, turn: 160, scale: 1.3 }).transform!, opacity: 1, offset: 0.7 },
-        { transform: css({ x: Math.cos(angle) * far * 1.1, y: Math.sin(angle) * far + 18, turn: 220, scale: 0.4 }).transform!, opacity: 0 },
-      ], { duration: 950 + (i % 4) * 120, easing: "cubic-bezier(.1,.7,.4,1)" });
     }
   }
 

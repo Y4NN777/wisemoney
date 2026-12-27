@@ -109,7 +109,7 @@ export default function ForgotPhrase({ onBack, onRetry, onUnlock, onChangedOnly,
 
   if (stage.name === "recoveryKey") {
     return (
-      <AuthFrame key="recoveryKey" label={t("recoveryKey.title")} title={t("recoveryKey.title")} why={t("keyUnlock.forgot.keyWhy")} mood={failed ? "wrong" : "ask"} onBack={onBack}>
+      <AuthFrame key="recoveryKey" label={t("recoveryKey.title")} title={t("recoveryKey.title")} why={t("keyUnlock.forgot.keyWhy")} scene="findKey" state={failed ? "wrong" : "calm"} onBack={onBack}>
         <form onSubmit={(event) => void checkCode(event)} noValidate>
           <Label htmlFor="recovery-key">{t("keyUnlock.forgot.keyLabel")}</Label>
           <Input
@@ -136,7 +136,7 @@ export default function ForgotPhrase({ onBack, onRetry, onUnlock, onChangedOnly,
 
   if (stage.name === "erase") {
     return (
-      <AuthFrame key="erase" label={t("keyUnlock.forgot.confirmTitle")} title={t("keyUnlock.forgot.confirmTitle")} why={t("keyUnlock.forgot.confirmWhy")} mood="warn" onBack={onBack}>
+      <AuthFrame key="erase" label={t("keyUnlock.forgot.confirmTitle")} title={t("keyUnlock.forgot.confirmTitle")} why={t("keyUnlock.forgot.confirmWhy")} scene="careful" onBack={onBack}>
         {failed && <p role="alert" className="mb-3 font-semibold text-destructive">{t("keyUnlock.forgot.failed")}</p>}
         <Button type="button" variant="destructive" size="lg" className="w-full rounded-xl font-semibold" disabled={busy} aria-busy={busy} onClick={() => void erase()}>{t("keyUnlock.forgot.erase")}</Button>
         <TextButton className="mt-3" disabled={busy} onClick={onRetry}>{t("keyUnlock.forgot.keep")}</TextButton>
@@ -147,7 +147,7 @@ export default function ForgotPhrase({ onBack, onRetry, onUnlock, onChangedOnly,
   // Never say there is no recovery key, nor offer to erase, when the storage could not be read.
   if (ways === "unreadable") {
     return (
-      <AuthFrame key="unreadable" label={t("keyUnlock.forgot.title")} title={t("keyUnlock.forgot.title")} why={t("keyUnlock.errors.localStorage")} mood="wrong" onBack={onBack}>
+      <AuthFrame key="unreadable" label={t("keyUnlock.forgot.title")} title={t("keyUnlock.forgot.title")} why={t("keyUnlock.errors.localStorage")} scene="search" state="wrong" onBack={onBack}>
         <Button type="button" variant="relief" size="lg" className="w-full" onClick={() => window.location.reload()}>{t("common.retry")}</Button>
       </AuthFrame>
     );
@@ -155,7 +155,7 @@ export default function ForgotPhrase({ onBack, onRetry, onUnlock, onChangedOnly,
 
   const rescued = ways != null && (ways.device || ways.recoveryKey);
   return (
-    <AuthFrame key="ways" label={t("keyUnlock.forgot.title")} title={t("keyUnlock.forgot.title")} why={ways == null ? undefined : t(rescued ? "keyUnlock.forgot.why" : "keyUnlock.forgot.whyNoWay")} mood="kind" onBack={onBack}>
+    <AuthFrame key="ways" label={t("keyUnlock.forgot.title")} title={t("keyUnlock.forgot.title")} why={ways == null ? undefined : t(rescued ? "keyUnlock.forgot.why" : "keyUnlock.forgot.whyNoWay")} scene="search" onBack={onBack}>
       {ways != null && (
         <>
           <div className="grid gap-2">

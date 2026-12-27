@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   word: it says an expense, fills its budgets, fixes the one that runs over, then
   learns. A tap drops it a coin, a tap on the phone moves on, and a button pauses
   it. One still picture under reduced motion.
+- **A scene per step** — the hare acts out each screen of the setup, the opening
+  and the ways back in: it juggles currencies, writes the four words, puts the
+  key away in a clay pot. Each scene plays once and replays on a tap or a choice.
 - **Forgotten passphrase** — two ways to choose a new one without losing anything:
   the device's screen lock, or a recovery key given when the space is created
   (copy it, download it or write it down; Settings can make or replace it). With

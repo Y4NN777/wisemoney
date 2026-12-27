@@ -82,7 +82,7 @@ export default function SetupFlow({ onBack, onCreate, onReady }: SetupFlowProps)
   if (stage.name === "currency") {
     const listed = [...new Set([guessed, ...LISTED_CURRENCIES])];
     return (
-      <SetupFrame step={1} onBack={onBack} title={t("keyUnlock.setup.currency.title")} mood="ask">
+      <SetupFrame step={1} onBack={onBack} title={t("keyUnlock.setup.currency.title")} scene="currency" beat={currency}>
         <div role="group" aria-label={t("keyUnlock.setup.currency.title")} className="mb-5 grid gap-2">
           {listed.map((code) => (
             <ChoiceButton key={code} aria-pressed={!otherCurrency && currency === code} onClick={() => { setOtherCurrency(false); setCurrency(code); }}>
@@ -124,7 +124,7 @@ export default function SetupFlow({ onBack, onCreate, onReady }: SetupFlowProps)
 
   if (stage.name === "recoveryKey") {
     return (
-      <SetupFrame key="recoveryKey" step={3} busy={working} title={t("recoveryKey.title")} why={t("recoveryKey.why")}>
+      <SetupFrame key="recoveryKey" step={3} busy={working} title={t("recoveryKey.title")} why={t("recoveryKey.why")} scene="hideKey">
         {errorLine}
         <RecoveryKeyCard prepared={stage.prepared} onDone={() => void afterRecoveryKey(space)} onLater={() => void afterRecoveryKey(space)} />
       </SetupFrame>
@@ -132,7 +132,7 @@ export default function SetupFlow({ onBack, onCreate, onReady }: SetupFlowProps)
   }
 
   return (
-    <SetupFrame key="device" step={3} busy={working} title={t("keyUnlock.setup.device.title")} why={t("keyUnlock.setup.device.why")} mood={error != null ? "wrong" : "ask"}>
+    <SetupFrame key="device" step={3} busy={working} title={t("keyUnlock.setup.device.title")} why={t("keyUnlock.setup.device.why")} scene="device" state={error != null ? "wrong" : "calm"}>
       {errorLine}
       <Button type="button" variant="relief" size="lg" className="w-full" disabled={working} onClick={() => void useDevice(space)}>
         <Fingerprint className="h-5 w-5" aria-hidden="true" />{t("keyUnlock.setup.device.use")}
