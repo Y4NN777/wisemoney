@@ -97,7 +97,7 @@ vi.mock("@/db/schema.ts", () => ({
     financialEvents: fakeFinancialEvents,
     financialStateSnapshot: { clear: fakeSnapshotClear },
     fxRates: { clear: fakeFxClear, bulkAdd: fakeFxBulkAdd },
-    appSettings: { clear: fakeSettingsClear, add: fakeSettingsAdd },
+    appSettings: { clear: fakeSettingsClear, bulkAdd: fakeSettingsAdd },
     transaction: (_mode: string, _tables: unknown, callback: () => Promise<void>) => callback(),
   },
 }));
@@ -354,18 +354,18 @@ describe("replaceAllEvents", () => {
   });
 
   it("replaces the encrypted base-currency setting in the same transaction", async () => {
-    await replaceAllEvents([], [], {
+    await replaceAllEvents([], [], [{
       id: "baseCurrency",
       value: "EUR",
       masterKey: mkKey,
-    });
+    }]);
 
     expect(fakeSettingsClear).toHaveBeenCalledOnce();
-    expect(fakeSettingsAdd).toHaveBeenCalledWith(expect.objectContaining({
+    expect(fakeSettingsAdd).toHaveBeenCalledWith([expect.objectContaining({
       id: "baseCurrency",
       ciphertext: new Uint8Array([1, 2, 3]),
       iv: new Uint8Array([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),
-    }));
+    })]);
   });
 });
 

@@ -5,7 +5,7 @@ const {
   mockToArray, mockOpen, mockIsFinancialEventType, mockReplaceAllEvents,
   mockValidateSequence, mockValidatePayload, mockLoadCurrencyContext,
   mockReplay, mockPersist,
-  mockSeal, mockDeriveMasterKey,
+  mockSeal, mockDeriveMasterKey, mockSettingGet,
 } = vi.hoisted(() => ({
   mockToArray: vi.fn(),
   mockOpen: vi.fn(),
@@ -18,6 +18,7 @@ const {
   mockPersist: vi.fn(),
   mockSeal: vi.fn(),
   mockDeriveMasterKey: vi.fn(),
+  mockSettingGet: vi.fn(),
 }));
 
 vi.mock("@/domain/financialState.ts", () => ({
@@ -27,7 +28,7 @@ vi.mock("@/domain/financialState.ts", () => ({
 }));
 
 vi.mock("@/db/schema.ts", () => ({
-  db: { financialEvents: { orderBy: () => ({ toArray: mockToArray }) } },
+  db: { financialEvents: { orderBy: () => ({ toArray: mockToArray }) }, appSettings: { get: mockSettingGet } },
 }));
 
 vi.mock("@/crypto/envelope.ts", () => ({ open: mockOpen, seal: mockSeal }));
@@ -58,6 +59,7 @@ beforeEach(() => {
   mockPersist.mockReset();
   mockSeal.mockReset();
   mockDeriveMasterKey.mockReset();
+  mockSettingGet.mockReset();
   mockToArray.mockResolvedValue([{
     id: "=FORMULA()",
     timestamp: 1_700_000_000_000,
@@ -197,8 +199,20 @@ describe("lossless import", () => {
         id: "EUR/XOF", baseCurrency: "EUR", quoteCurrency: "XOF",
         rate: "655.957", lastUpdated: 1_700_000_000_000, masterKey,
       }],
-      { id: "baseCurrency", value: "EUR", masterKey },
+      [{ id: "baseCurrency", value: "EUR", masterKey }],
     );
+  });
+
+  it("takes the first steps up where the backup left them, keeping only what it knows", async () => {
+    await importJSON(exportBlob({
+      version: 2, baseCurrency: "XOF", fxRates: [],
+      firstSession: { completed: false, planLater: false, accountsDone: true, other: "x" },
+    }), masterKey);
+
+    expect(mockReplaceAllEvents).toHaveBeenCalledWith([{ ...event, masterKey }], [], [
+      { id: "baseCurrency", value: "XOF", masterKey },
+      { id: "firstSession", value: JSON.stringify({ completed: false, planLater: false, accountsDone: true }), masterKey },
+    ]);
   });
 });
 
@@ -275,6 +289,15 @@ describe("human-readable exports", () => {
       baseCurrency: "EUR",
       fxRates: [{ id: "EUR/XOF", rate: "655.957" }],
     });
+  });
+
+  it("includes where the first steps were left", async () => {
+    const state = { completed: false, planLater: false, accountsDone: true };
+    mockSettingGet.mockResolvedValue({ id: "firstSession", ciphertext: new Uint8Array([9]), iv: new Uint8Array(12) });
+    mockOpen.mockResolvedValueOnce(new TextEncoder().encode("{}")).mockResolvedValueOnce(new TextEncoder().encode(JSON.stringify(state)));
+
+    const document = JSON.parse(await (await exportJSON(masterKey, false)).text()) as Record<string, unknown>;
+    expect(document.firstSession).toEqual(state);
   });
 
   it("uses compact base64 for encrypted export envelopes", async () => {

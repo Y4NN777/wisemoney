@@ -213,7 +213,7 @@ type ReplacementAppSetting = {
 export async function replaceAllEvents(
   params: readonly AppendEventParams[],
   fxRates?: readonly ReplacementFxRate[],
-  appSetting?: ReplacementAppSetting,
+  appSettings?: readonly ReplacementAppSetting[],
 ): Promise<void> {
   for (const event of params) validateFinancialEventPayload(event.type, event.payload);
   const records = await Promise.all(params.map(async (event) => {
@@ -248,31 +248,30 @@ export async function replaceAllEvents(
       plaintext.fill(0);
     }
   }));
-  let settingRecord: { id: string; ciphertext: Uint8Array; iv: Uint8Array } | null = null;
-  if (appSetting != null) {
-    const plaintext = new TextEncoder().encode(appSetting.value);
+  const settingRecords = appSettings == null ? null : await Promise.all(appSettings.map(async (setting) => {
+    const plaintext = new TextEncoder().encode(setting.value);
     try {
-      const { ciphertext, iv } = await seal(plaintext, appSetting.masterKey);
-      settingRecord = { id: appSetting.id, ciphertext, iv };
+      const { ciphertext, iv } = await seal(plaintext, setting.masterKey);
+      return { id: setting.id, ciphertext, iv };
     } finally {
       plaintext.fill(0);
     }
-  }
+  }));
   const dataTables = [
     db.financialEvents,
     db.financialStateSnapshot,
     ...(rateRecords == null ? [] : [db.fxRates]),
-    ...(settingRecord == null ? [] : [db.appSettings]),
+    ...(settingRecords == null ? [] : [db.appSettings]),
   ];
 
   await db.transaction("rw", dataTables, async () => {
     await db.financialEvents.clear();
     await db.financialStateSnapshot.clear();
     if (rateRecords != null) await db.fxRates.clear();
-    if (settingRecord != null) await db.appSettings.clear();
+    if (settingRecords != null) await db.appSettings.clear();
     if (records.length > 0) await db.financialEvents.bulkAdd(records);
     if (rateRecords != null && rateRecords.length > 0) await db.fxRates.bulkAdd(rateRecords);
-    if (settingRecord != null) await db.appSettings.add(settingRecord);
+    if (settingRecords != null && settingRecords.length > 0) await db.appSettings.bulkAdd(settingRecords);
   });
 }
 

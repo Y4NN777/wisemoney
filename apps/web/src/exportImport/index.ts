@@ -30,6 +30,7 @@ import { persistSnapshot, replayFromInception, validateDecryptedEventSequence } 
 import { loadCurrencyContext, DEFAULT_BASE_CURRENCY } from "@/domain/currencyStore.ts";
 import { validateFinancialEventPayload } from "@/domain/eventPayload.ts";
 import { convertMoney } from "@/types/money.ts";
+import { FIRST_SESSION_SETTING_ID, loadFirstSessionState, readFirstSessionState, type FirstSessionState } from "@/firstSession/firstSession.ts";
 
 const EXPORT_ARGON2_PARAMS = { memory: 65536, iterations: 3, parallelism: 2 } as const;
 const MAX_IMPORT_BYTES = 100 * 1024 * 1024;
@@ -88,6 +89,8 @@ type WiseMoneyExport = {
     rate: string;
     lastUpdated: number;
   }>;
+  /** Where the first steps were left. Absent from older backups, and from spaces that never had it. */
+  firstSession?: FirstSessionState;
 };
 
 async function readAllDecryptedEvents(masterKey: MasterKey): Promise<WiseMoneyExport["financialEvents"]> {
@@ -138,6 +141,7 @@ export async function exportJSON(
 ): Promise<Blob> {
   const financialEvents = await readAllDecryptedEvents(masterKey);
   const currencyContext = await loadCurrencyContext(masterKey, DEFAULT_BASE_CURRENCY);
+  const firstSession = await loadFirstSessionState(masterKey);
   const doc: WiseMoneyExport = {
     version: 2,
     exportedAt: Date.now(),
@@ -150,6 +154,7 @@ export async function exportJSON(
       rate: rate.rate,
       lastUpdated: rate.lastUpdated,
     })),
+    ...(firstSession == null ? {} : { firstSession }),
   };
 
   const json = JSON.stringify(doc, null, 2);
@@ -254,13 +259,17 @@ export async function importJSON(
       payload: event.payload,
       masterKey,
   }));
-  const replacementSetting = doc.version === 2
-    ? { id: "baseCurrency", value: doc.baseCurrency!, masterKey }
+  const firstSession = readFirstSessionState(doc.firstSession);
+  const replacementSettings = doc.version === 2
+    ? [
+      { id: "baseCurrency", value: doc.baseCurrency!, masterKey },
+      ...(firstSession == null ? [] : [{ id: FIRST_SESSION_SETTING_ID, value: JSON.stringify(firstSession), masterKey }]),
+    ]
     : undefined;
   if (replacementRates == null) {
     await replaceAllEvents(replacementEvents);
   } else {
-    await replaceAllEvents(replacementEvents, replacementRates, replacementSetting);
+    await replaceAllEvents(replacementEvents, replacementRates, replacementSettings);
   }
 
   const allEvents = await db.financialEvents.orderBy("timestamp").toArray();

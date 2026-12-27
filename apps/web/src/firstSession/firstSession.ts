@@ -5,8 +5,8 @@ import type { FinancialStateSnapshot } from "../domain/financialState.ts";
 /**
  * « Pour commencer » on Home: three things to do, in the order that makes sense to someone who knows
  * nothing yet (their accounts, a first movement, a first budget). What was done is read from the data;
- * only what the data cannot say is stored, encrypted with the rest of the settings. A backup does not
- * carry it: a restored space with movements has no guide, an empty one starts it again.
+ * only what the data cannot say is stored, encrypted with the rest of the settings. A backup
+ * carries it, so a restored space takes the guide up where it was.
  */
 export type FirstSessionState = {
   /** The guide is over: everything done, or put off with "Later". */
@@ -26,17 +26,23 @@ export type Guide = {
 export const FIRST_SESSION_SETTING_ID = "firstSession";
 const NOT_STARTED: FirstSessionState = { completed: false, planLater: false };
 
+/** Keeps only what is known from a stored or imported value; null when it is not such a state. */
+export function readFirstSessionState(value: unknown): FirstSessionState | null {
+  if (value == null || typeof value !== "object" || Array.isArray(value)) return null;
+  const { completed, planLater, accountsDone } = value as Record<string, unknown>;
+  return {
+    completed: completed === true,
+    planLater: planLater === true,
+    ...(typeof accountsDone === "boolean" ? { accountsDone } : {}),
+  };
+}
+
 export async function loadFirstSessionState(masterKey: MasterKey): Promise<FirstSessionState | null> {
   const record = await db.appSettings.get(FIRST_SESSION_SETTING_ID);
   if (record == null) return null;
   const plaintext = await open({ ciphertext: record.ciphertext, iv: record.iv }, masterKey);
   try {
-    const parsed = JSON.parse(new TextDecoder().decode(plaintext)) as Partial<FirstSessionState>;
-    return {
-      completed: parsed.completed === true,
-      planLater: parsed.planLater === true,
-      ...(typeof parsed.accountsDone === "boolean" ? { accountsDone: parsed.accountsDone } : {}),
-    };
+    return readFirstSessionState(JSON.parse(new TextDecoder().decode(plaintext)));
   } finally {
     plaintext.fill(0);
   }

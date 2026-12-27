@@ -46,6 +46,8 @@ async function invalidateFinancialData(queryClient: ReturnType<typeof useQueryCl
     queryClient.invalidateQueries({ queryKey: TRANSACTIONS_KEY }),
     queryClient.invalidateQueries({ queryKey: OPERATIONS_KEY }),
     queryClient.invalidateQueries({ queryKey: CURRENCY_CONTEXT_KEY }),
+    // Restoring a backup also restores where the first steps were left.
+    queryClient.invalidateQueries({ queryKey: ["firstSession"] }),
   ]);
 }
 
