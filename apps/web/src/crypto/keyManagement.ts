@@ -18,7 +18,7 @@
  *
  * INV-KEY-03: no raw master key material is ever stored unwrapped in persistent storage.
  *
- * Key-usage minimization (F1 — Joab review):
+ * Key-usage minimization:
  *   All CryptoKey imports grant ONLY ["encrypt","decrypt"]. No wrapKey/unwrapKey
  *   usage is needed because wrapping is performed via seal() treating raw bytes as
  *   opaque plaintext — the underlying WebCrypto key is never passed to wrapKey.
@@ -34,9 +34,7 @@ import { seal, open } from "./envelope.ts";
 import { generateRecoveryCode, readRecoveryCode, recoveryWrappingKey } from "./recoveryCode.ts";
 
 
-// ---------------------------------------------------------------------------
 // Types
-// ---------------------------------------------------------------------------
 
 /** Argon2id KDF parameters stored in keyMeta alongside the salt. */
 type Argon2idParams = {
@@ -48,15 +46,13 @@ type Argon2idParams = {
   parallelism: number;
 };
 
-// ---------------------------------------------------------------------------
 // Constants
-// ---------------------------------------------------------------------------
 
 /**
  * Production-grade Argon2id parameters (ARCHITECTURE §7, NFR-SEC-05).
  * memory=65536 KiB (64 MiB), iterations=3, parallelism=1.
  * These are the minimum acceptable values; they may be hardened in a future
- * key-rotation pass (DQ-02) without breaking backward compatibility because
+ * key-rotation pass without breaking backward compatibility because
  * the params are stored plaintext in keyMeta.
  */
 export const DEFAULT_ARGON2ID_PARAMS: Argon2idParams = {
@@ -133,9 +129,7 @@ export async function createWebAuthnCredential(): Promise<Uint8Array> {
   return new Uint8Array(credential.rawId.slice(0));
 }
 
-// ---------------------------------------------------------------------------
 // Internal helpers
-// ---------------------------------------------------------------------------
 
 /**
  * Wrap raw key bytes as a typed MasterKey.
@@ -189,8 +183,8 @@ function credentialIdToBase64Url(id: Uint8Array): string {
  * Normalize a WebAuthn PRF result to a 32-byte Uint8Array.
  *
  * The PRF extension returns either an ArrayBuffer or a Uint8Array depending on
- * browser / @simplewebauthn version. This helper handles both (F2 — Joab review:
- * byteOffset must be respected when wrapping an existing ArrayBuffer view).
+ * browser / @simplewebauthn version. This helper handles both:
+ * byteOffset must be respected when wrapping an existing ArrayBuffer view.
  *
  * @throws if the result is not exactly 32 bytes.
  */
@@ -275,9 +269,7 @@ async function assertPrfBytes(credentialId: Uint8Array): Promise<Uint8Array> {
   return normalizePrfOutput(prfFirst);
 }
 
-// ---------------------------------------------------------------------------
 // deriveMasterKey (public API — unchanged from v1)
-// ---------------------------------------------------------------------------
 
 /**
  * Derive the master key from a passphrase using Argon2id (hash-wasm).
@@ -311,9 +303,7 @@ export async function deriveMasterKey(
   return { masterKey, salt: effectiveSalt, params: effectiveParams };
 }
 
-// ---------------------------------------------------------------------------
 // deriveMasterKeyWithRaw (internal — caller must zero rawBytes)
-// ---------------------------------------------------------------------------
 
 /**
  * Internal variant of deriveMasterKey that returns the raw Argon2id output
@@ -324,9 +314,9 @@ export async function deriveMasterKey(
  * allow setupMasterKey to hand raw bytes to the WebAuthn wrap path without
  * requiring an extractable CryptoKey (which would violate INV-KEY-03).
  *
- * Joab ruling (Gap-2 Option A): raw bytes flow: deriveMasterKeyWithRaw →
+ * Raw bytes flow: deriveMasterKeyWithRaw →
  * setupMasterKey → wrapMasterKeyWithWebAuthn → zeroed inside wrap → then
- * setupMasterKey zeroes the copy too as a belt-and-suspenders measure.
+ * setupMasterKey zeroes its own copy too.
  */
 async function deriveMasterKeyWithRaw(
   passphrase: string,
@@ -370,9 +360,7 @@ async function deriveMasterKeyWithRaw(
   };
 }
 
-// ---------------------------------------------------------------------------
 // setupMasterKey
-// ---------------------------------------------------------------------------
 
 /**
  * First-time setup: derive the master key from a passphrase, seal a
@@ -454,9 +442,7 @@ export async function setupMasterKey(
   }
 }
 
-// ---------------------------------------------------------------------------
 // Device unlock after setup (Settings > Security)
-// ---------------------------------------------------------------------------
 
 /** True when the browser exposes WebAuthn at all; PRF support is only known at registration. */
 export function isWebAuthnAvailable(): boolean {
@@ -494,9 +480,7 @@ export async function disableWebAuthnUnlock(): Promise<void> {
   await db.keyMeta.update("primary", { webAuthnHandle: null, wrappedKey: null, wrappedIv: null });
 }
 
-// ---------------------------------------------------------------------------
 // wrapMasterKeyWithWebAuthn / unwrapMasterKeyWithWebAuthn
-// ---------------------------------------------------------------------------
 
 /**
  * Wrap the raw master key bytes for WebAuthn-backed daily unlock.
@@ -589,9 +573,7 @@ async function rawFromDevice(webAuthnHandle: Uint8Array, wrappedKey: Uint8Array,
   return await open({ ciphertext: wrappedKey, iv: wrappedIv }, wrappingMasterKey);
 }
 
-// ---------------------------------------------------------------------------
 // storeBYOKey / decryptBYOKey
-// ---------------------------------------------------------------------------
 
 /**
  * Encrypt a BYO provider API key for at-rest storage (INV-KEY-02/03).
@@ -668,9 +650,7 @@ export async function decryptBYOKey(
   }
 }
 
-// ---------------------------------------------------------------------------
 // verifyPassphrase
-// ---------------------------------------------------------------------------
 
 /**
  * Verify that a passphrase is correct without exposing the master key.
@@ -702,9 +682,7 @@ export async function openWithPassphrase(passphrase: string): Promise<MasterKey 
   }
 }
 
-// ---------------------------------------------------------------------------
 // Forgotten passphrase (ADR-0019)
-// ---------------------------------------------------------------------------
 
 /** What proves that a person may put a new passphrase in place. */
 export type KeySource =

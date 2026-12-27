@@ -3,11 +3,11 @@ import { ArrowUp, ArrowDown, ArrowRightLeft, CalendarDays } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useOpenCaptureSheet } from "@/ui/CaptureSheet/index.tsx";
 
-// ── Spending breakdown bar ─────────────────────────────────────────────
+// Spending breakdown bar
 
-// ── Analysis card (AI insight) ─────────────────────────────────────────
+// Analysis card (AI insight)
 
-// ── Main dashboard content ──────────────────────────────────────────────
+// Main dashboard content
 
 /**
  * Four shortcuts into the capture sheet and the planned expenses, as separate tiles: an icon in its

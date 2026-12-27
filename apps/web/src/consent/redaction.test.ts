@@ -15,9 +15,7 @@ import { describe, it, expect, vi } from "vitest";
 import type { FullEgressContext, RedactedEgressContext } from "./redaction.ts";
 import { shapeEgress, toRedacted } from "./redaction.ts";
 
-// ---------------------------------------------------------------------------
 // Fixtures
-// ---------------------------------------------------------------------------
 
 const REDACTED_BASE: RedactedEgressContext = {
   periodTotalsPerCategory: {
@@ -51,9 +49,7 @@ const FULL_CTX: FullEgressContext = {
   ],
 };
 
-// ---------------------------------------------------------------------------
 // R-01: toRedacted strips full-only field from FullEgressContext
-// ---------------------------------------------------------------------------
 
 describe("toRedacted — FullEgressContext input", () => {
   it("R-01: strips `transactions` and retains all RedactedEgressContext fields", () => {
@@ -79,9 +75,7 @@ describe("toRedacted — FullEgressContext input", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // R-02: toRedacted with a RedactedEgressContext input (already redacted)
-// ---------------------------------------------------------------------------
 
 describe("toRedacted — RedactedEgressContext input", () => {
   it("R-02: identity-like — all fields retained unchanged, no extra keys", () => {
@@ -92,9 +86,7 @@ describe("toRedacted — RedactedEgressContext input", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // R-03: toRedacted does not mutate the input
-// ---------------------------------------------------------------------------
 
 describe("toRedacted — immutability", () => {
   it("R-03: does not mutate the FullEgressContext passed in", () => {
@@ -104,9 +96,7 @@ describe("toRedacted — immutability", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // R-04: result has exactly the RedactedEgressContext keys
-// ---------------------------------------------------------------------------
 
 describe("toRedacted — structural contract", () => {
   it("R-04: result has exactly the seven RedactedEgressContext keys", () => {

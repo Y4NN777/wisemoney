@@ -14,8 +14,8 @@ function Toaster({ ...props }: ToasterProps) {
   return (
     <Sonner
       theme={resolvedTheme}
-      // At the top: at the bottom they covered the + button, the bottom bar and the sheet's Ajouter
-      // for about four seconds after each save (audit 2026-10-16).
+      // At the top: at the bottom they would cover the + button, the bottom bar and the sheet's
+      // Add button for a few seconds after each save.
       position="top-center"
       className="toaster group"
       style={{ "--normal-bg": "var(--card)", "--normal-text": "var(--foreground)", "--normal-border": "var(--border)" } as CSSProperties}

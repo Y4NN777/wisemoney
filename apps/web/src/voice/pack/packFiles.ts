@@ -1,9 +1,9 @@
 import { runtimeVariant } from "./runtimeVariant.ts";
 
 /**
- * The WiseMoney voice pack (ADR-0014 amendment 2026-10-17): Whisper tiny, multilingual, q8, pinned to
+ * The WiseMoney voice pack (ADR-0014): Whisper tiny, multilingual, q8, pinned to
  * one commit of the Hugging Face repository so every phone runs the same files, plus the ONNX runtime
- * from our own origin. Sizes and SHA-256 from the Hub API for that commit (checked 2026-10-17).
+ * from our own origin. Sizes and SHA-256 from the Hub API for that commit.
  */
 export const PACK_MODEL_ID = "onnx-community/whisper-tiny";
 export const PACK_MODEL_REVISION = "ff4177021cc41f7db950912b73ea4fdf7d01d8e7";
@@ -12,8 +12,8 @@ export const PACK_CACHE = "transformers-cache";
 
 /**
  * Whether the set-up offers the pack. Off until a test with real voices reaches the qualifying score:
- * on five clear synthetic French recordings (2026-10-17) whisper-tiny passed 1 of 5 and whisper-base
- * 1 of 5, against 4 needed (Y4NN chose to keep it off, option A). The pack code stays tested.
+ * on five clear synthetic French recordings whisper-tiny passed 1 of 5 and whisper-base
+ * 1 of 5, against 4 needed. The pack code stays tested.
  */
 export const PACK_OFFERED = false;
 

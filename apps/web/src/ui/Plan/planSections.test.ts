@@ -70,7 +70,7 @@ describe("selectPlanSections", () => {
   });
 
   it("labels rows with keys that exist in both languages", () => {
-    // The rows once pointed at keys in neither locale file and printed the raw key (2026-10).
+    // A key missing from a locale file prints as the raw key.
     const resolve = (resource: unknown, key: string) => key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], resource);
     const keys = [
       ...(["weekly", "monthly", "yearly"] as const).map((frequency) => `recurring.${frequency}`),

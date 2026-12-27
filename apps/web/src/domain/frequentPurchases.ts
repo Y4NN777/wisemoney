@@ -1,8 +1,8 @@
 import { noteKey } from "./categorySuggestion.ts";
 
 /**
- * The purchases a person records most often, from movements already decrypted for the session (E1,
- * 2026-10-17): one tap fills the quick line with the note and its usual amount. Deterministic: most
+ * The purchases a person records most often, from movements already decrypted for the
+ * session: one tap fills the quick line with the note and its usual amount. Deterministic: most
  * frequent first, ties to the most recent; the amount is the one used most often for that note, ties
  * to the most recent.
  */

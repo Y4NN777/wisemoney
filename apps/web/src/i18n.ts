@@ -3,7 +3,7 @@ import { initReactI18next } from "react-i18next";
 
 type Locale = "en" | "fr";
 
-/** The key the language detector used until 2026-10, kept so a stored choice survives. */
+/** The key older versions used, kept so a stored choice survives. */
 const STORAGE_KEY = "i18nextLng";
 
 const LOCALE_LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }>> = {
@@ -37,7 +37,7 @@ function initialLocale(): Locale {
 
 /**
  * Each language is its own chunk and only the one in use is downloaded: a first visit on a slow
- * connection does not pay for both (UX audit 2026-10). There is no fallback language for the
+ * connection does not pay for both. There is no fallback language for the
  * same reason; the key-parity test in i18n.test.ts guarantees no key is missing from either.
  */
 const lazyLocales: BackendModule = {

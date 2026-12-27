@@ -1,13 +1,13 @@
 import type { LiteracyLocale, LiteracyUnit } from "../../src/literacy/corpus.js";
 
 /**
- * The embedding side of the tutor's retrieval (ADR-0013, amended 2026-10-06). Lessons are embedded
+ * The embedding side of the tutor's retrieval (ADR-0013). Lessons are embedded
  * once by tools/literacy/embed.mjs and shipped in _lessonVectors.ts; the question is embedded per
  * request with the same model, task family and size, because vectors from different models or
  * settings do not share a space.
  */
 export const EMBEDDING_MODEL = "gemini-embedding-001";
-/** 768 of 3072: MTEB 67.99 against 68.17 at 1536 (research note RAG-1, 2026-10-05). */
+/** 768 of 3072: MTEB 67.99 against 68.17 at 1536 (docs/research, note RAG-1). */
 export const EMBEDDING_DIMENSIONS = 768;
 
 export type EmbeddingTask = "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY";

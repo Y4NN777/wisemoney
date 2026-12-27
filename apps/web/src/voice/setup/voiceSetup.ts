@@ -1,7 +1,7 @@
 import { readQuickEntry } from "@/capture/quickEntry.ts";
 
 /**
- * The voice set-up test (docs/plans/2026-10-w3-voice.md, ADR-0014 amendment 2026-10-17): five
+ * The voice set-up test (ADR-0014): five
  * phrases said aloud, read by the same reader as the quick line, and a pure decision that picks
  * the phone's own recognition, the keyboard's dictation or the WiseMoney voice pack.
  */

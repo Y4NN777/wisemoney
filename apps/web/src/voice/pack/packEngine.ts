@@ -1,4 +1,4 @@
-// The voice pack's recogniser (ADR-0014 amendment 2026-10-17). Loaded only once the pack is on the
+// The voice pack's recogniser (ADR-0014). Loaded only once the pack is on the
 // phone: it reads every file from the pack store and never fetches. Audio stays in memory.
 import {
   AutoModelForSpeechSeq2Seq, AutoProcessor, AutoTokenizer, AutomaticSpeechRecognitionPipeline, env,

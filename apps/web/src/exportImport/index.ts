@@ -8,7 +8,7 @@
  * INV-PERS-04: CSV and XLSX are human-readable summaries. They are NOT restore
  * formats and MUST NOT be presented to the user as backups.
  *
- * DQ-03 (resolved 2026-06-02): the lossless JSON export carries DECRYPTED payloads,
+ * The lossless JSON export carries DECRYPTED payloads,
  * not ciphertext blobs. keyMeta (salt/KDF params/WebAuthn handle/wrappedKey) is
  * NOT included — it is regenerated on the target device at import time.
  * BYO provider key material is excluded from plaintext export.

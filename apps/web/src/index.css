@@ -61,7 +61,7 @@
   --ring: var(--ocean-primary);
   --modal-overlay: rgba(0, 48, 73, 0.34);
 
-  /* ---------- Woven art direction (mockup, tag design-v1) ----------
+  /* ---------- Woven art direction ----------
      Indigo, cream and ochre of the striped cloth; the band marks the edge of a page or a sheet. */
   --indigo: #173f66;
   --ochre: #e6a62f;
@@ -152,7 +152,7 @@
   --safe-area-right: env(safe-area-inset-right, 0px);
 
   /* App shell height above and below a page's content, without the safe area: the 61 px header plus
-     the content padding of vaultShell.tsx (top 1rem, bottom 5rem for the tab bar). WiseLearn's start
+     the content padding of ui/VaultShell (top 1rem, bottom 5rem for the tab bar). WiseLearn's start
      screen fills exactly the space left, so the page itself never scrolls past it. */
   --learn-chrome-h: calc(3.8125rem + 6rem);
 }
@@ -325,7 +325,7 @@
     @apply space-y-4 pb-4;
   }
 
-  /* A page title sits on the page itself; cards are for content (UX audit 2026-10). */
+  /* A page title sits on the page itself; cards are for content. */
   .page-head {
     @apply flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between;
   }
@@ -366,7 +366,7 @@
   }
 
   /* backwards, not both: a kept transform would make this box the containing block of any fixed
-     child (WiseLearn's composer sat 114 px too high, 2026-10-08). */
+     child, and WiseLearn's composer would sit too high. */
   .route-transition {
     animation: route-transition-in 240ms var(--ease-standard) backwards;
   }

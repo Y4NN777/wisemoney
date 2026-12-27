@@ -23,9 +23,7 @@ import { submit } from "./orchestration.ts";
 import type { NormalizedAIResponse, ProviderUnavailableSignal } from "./orchestration.ts";
 import type { MasterKey } from "@/crypto/envelope.ts";
 
-// ---------------------------------------------------------------------------
 // Hoisted mock factories — run before module imports
-// ---------------------------------------------------------------------------
 
 const {
   mockPostAiProxy,
@@ -55,9 +53,7 @@ const {
   };
 });
 
-// ---------------------------------------------------------------------------
 // Module mocks
-// ---------------------------------------------------------------------------
 
 vi.mock("@/edge/edgeClient.ts", () => ({
   postAiProxy: mockPostAiProxy,
@@ -74,9 +70,7 @@ vi.mock("@/crypto/keyManagement.ts", () => ({
 }));
 
 
-// ---------------------------------------------------------------------------
 // Test fixtures
-// ---------------------------------------------------------------------------
 
 /** A fake MasterKey — orchestration passes it through; the mock ignores it. */
 const FAKE_MASTER_KEY = {} as MasterKey;
@@ -106,9 +100,7 @@ const FULL_CTX: FullEgressContext = {
 
 const PROXY_OK = { content: "Here is your advice.", provider: "openai/gpt-4o" };
 
-// ---------------------------------------------------------------------------
 // Helpers
-// ---------------------------------------------------------------------------
 
 /**
  * The args type for postAiProxy calls recorded by the mock.
@@ -137,9 +129,7 @@ function capturedArgsAt(index: number): ProxyArgs {
   return call[0] as ProxyArgs;
 }
 
-// ---------------------------------------------------------------------------
 // Setup
-// ---------------------------------------------------------------------------
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -149,9 +139,7 @@ beforeEach(() => {
   mockDecryptBYOKey.mockRejectedValue(new Error("key not configured"));
 });
 
-// ---------------------------------------------------------------------------
 // M-01 / M-02: managed requests use the redacted proxy contract
-// ---------------------------------------------------------------------------
 
 describe("managed mode — redacted egress", () => {
   it("M-01: forwards feature and task attribution", async () => {
@@ -181,9 +169,7 @@ describe("managed mode — redacted egress", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // M-03: managed mode always strips full-only fields
-// ---------------------------------------------------------------------------
 
 describe("managed mode — full-shaped context", () => {
   it("M-03: sends redacted aggregates without an assertion or transactions", async () => {
@@ -206,9 +192,7 @@ describe("managed mode — full-shaped context", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // M-06 / M-07: 401 retry logic
-// ---------------------------------------------------------------------------
 
 describe("managed mode — 401 retry", () => {
   it("M-06: 401 on first call → refresh + retry once → returns NormalizedAIResponse", async () => {
@@ -256,9 +240,7 @@ describe("managed mode — 401 retry", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // M-08: 503 → ProviderUnavailableSignal
-// ---------------------------------------------------------------------------
 
 describe("managed mode — 503 unavailable", () => {
   it("M-08: 503 from edge → returns ProviderUnavailableSignal (INV-PROXY-04)", async () => {
@@ -275,9 +257,7 @@ describe("managed mode — 503 unavailable", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // M-09: 200 → NormalizedAIResponse shape
-// ---------------------------------------------------------------------------
 
 describe("managed mode — successful 200 response", () => {
   it("M-09: 200 response → NormalizedAIResponse with text, featureId, taskType, provider", async () => {
@@ -308,9 +288,7 @@ describe("managed mode — successful 200 response", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // M-10: BYO mode → not yet implemented
-// ---------------------------------------------------------------------------
 
 describe("BYO mode", () => {
   it("M-10: mode=byo → returns unavailable when IndexedDB unavailable", async () => {

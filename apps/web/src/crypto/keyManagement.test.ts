@@ -25,11 +25,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { KeyMetaRecord, BYOProviderKeyRecord } from "@/db/schema.ts";
 
-// ---------------------------------------------------------------------------
 // Minimal in-memory Dexie table fake
 // vi.hoisted() ensures these are available when the vi.mock factory runs,
 // even after vitest hoists the vi.mock() call above the import statements.
-// ---------------------------------------------------------------------------
 
 const { fakeKeyMeta, fakeByoProviderKeys } = vi.hoisted(() => {
   type AnyRecord = { id: string };
@@ -96,9 +94,7 @@ import {
   hasWebAuthnUnlock,
 } from "./keyManagement.ts";
 
-// ---------------------------------------------------------------------------
 // Reduced Argon2id params for test speed
-// ---------------------------------------------------------------------------
 
 /**
  * Use minimal Argon2id parameters in tests. Production defaults (64 MiB,
@@ -111,18 +107,14 @@ const TEST_PARAMS = {
   parallelism: 1,
 };
 
-// ---------------------------------------------------------------------------
 // Reset fake stores between tests
-// ---------------------------------------------------------------------------
 
 beforeEach(() => {
   fakeKeyMeta.clear();
   fakeByoProviderKeys.clear();
 });
 
-// ---------------------------------------------------------------------------
 // deriveMasterKey
-// ---------------------------------------------------------------------------
 
 describe("deriveMasterKey", () => {
   it("generates a fresh 16-byte salt when salt is null", async () => {
@@ -186,9 +178,7 @@ describe("deriveMasterKey", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // DEFAULT_ARGON2ID_PARAMS
-// ---------------------------------------------------------------------------
 
 describe("DEFAULT_ARGON2ID_PARAMS", () => {
   it("meets minimum memory requirement (≥ 65536 KiB)", () => {
@@ -204,9 +194,7 @@ describe("DEFAULT_ARGON2ID_PARAMS", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // setupMasterKey + verifyPassphrase
-// ---------------------------------------------------------------------------
 
 describe("setupMasterKey / verifyPassphrase", () => {
   it("setupMasterKey persists keyMeta and verifyPassphrase returns true for the correct passphrase", async () => {
@@ -242,9 +230,7 @@ describe("setupMasterKey / verifyPassphrase", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // storeBYOKey / decryptBYOKey
-// ---------------------------------------------------------------------------
 
 describe("storeBYOKey / decryptBYOKey", () => {
   async function makeKey() {
@@ -299,9 +285,7 @@ describe("storeBYOKey / decryptBYOKey", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// storeBYOKey opacity — INV-KEY-02 (F7 — Joab review)
-// ---------------------------------------------------------------------------
+// storeBYOKey opacity — INV-KEY-02
 
 describe("storeBYOKey opacity (INV-KEY-02 — F7)", () => {
   it("ciphertext stored for a BYO credential does not equal the plaintext encoding", async () => {
@@ -358,9 +342,7 @@ describe("createWebAuthnCredential", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Production Argon2id params — slow round-trip (F8 — Joab review)
-// ---------------------------------------------------------------------------
+// Production Argon2id params — slow round-trip
 
 describe("DEFAULT_ARGON2ID_PARAMS round-trip (slow)", () => {
   it(
@@ -389,9 +371,7 @@ describe("DEFAULT_ARGON2ID_PARAMS round-trip (slow)", () => {
   );
 });
 
-// ---------------------------------------------------------------------------
 // WebAuthn PRF — Node failure behavior; browser round trip is in the smoke script
-// ---------------------------------------------------------------------------
 
 describe("enableWebAuthnUnlock / disableWebAuthnUnlock", () => {
   const passphrase = "device-unlock-passphrase";
@@ -451,7 +431,7 @@ describe("enableWebAuthnUnlock / disableWebAuthnUnlock", () => {
 
 describe("wrapMasterKeyWithWebAuthn / unwrapMasterKeyWithWebAuthn", () => {
   it("wrapMasterKeyWithWebAuthn throws clearly in a non-browser environment", async () => {
-    // Gap-2 Option A: first parameter is rawMasterKeyBytes (Uint8Array), not MasterKey.
+    // The first parameter is rawMasterKeyBytes (Uint8Array), not MasterKey.
     const rawBytes = crypto.getRandomValues(new Uint8Array(32));
     const credentialId = crypto.getRandomValues(new Uint8Array(32));
 

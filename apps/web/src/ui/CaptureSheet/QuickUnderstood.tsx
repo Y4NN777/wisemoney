@@ -8,7 +8,7 @@ type QuickUnderstoodProps = {
   items: readonly QuickItem[];
   /** The direction that will be recorded: said in the line, or chosen with the buttons. */
   direction: Direction;
-  /** The account the movement goes to, named when there is a choice (audit: it was chosen silently). */
+  /** The account the movement goes to, named when there is a choice. */
   accountName: string | null;
   savedFromLine: number;
   formatAmount: (major: string) => string;
@@ -18,7 +18,7 @@ type QuickUnderstoodProps = {
 /**
  * What the quick line understood, before anything is saved: "2 000 F CFA · Dépense · « taxi »".
  * A doubtful reading says so; a unit price can be counted instead of the total; further purchases
- * of the same line are listed and come next (W1 plan, step 2).
+ * of the same line are listed and come next.
  */
 export function QuickUnderstood({ id, listening, items, direction, accountName, savedFromLine, formatAmount, onUseUnitPrice }: QuickUnderstoodProps) {
   const { t } = useTranslation();

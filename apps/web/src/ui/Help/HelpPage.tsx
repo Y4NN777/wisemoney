@@ -61,8 +61,7 @@ export default function HelpPage() {
         </div>
       </header>
 
-      {/* One list: a title, a search field, and each topic as a row that opens its steps. The
-          page used to open on a hero, a counter and a decoration, and close on two notices. */}
+      {/* One list: a title, a search field, and each topic as a row that opens its steps. */}
       <main className="mx-auto max-w-2xl space-y-4 px-4 py-6 sm:px-6 sm:py-10">
         <h1 className="page-title">{t("helpPage.eyebrow")}</h1>
 

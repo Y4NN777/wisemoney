@@ -56,7 +56,7 @@ export function TransactionForm({ direction, onDone }: TransactionFormProps) {
   const [quick, setQuick] = useState("");
   // The amount the quick line last filled, so erasing its number clears it but not one typed by hand.
   const quickAmount = useRef<string | null>(null);
-  // Purchases of the same line already saved ("taxi 500 et pain 250": one after the other, W1 D2a).
+  // Purchases of the same line already saved ("taxi 500 et pain 250": one after the other).
   const [savedFromLine, setSavedFromLine] = useState(0);
   // Movements saved from the quick line this month, on this device only (shown from the third).
   const [quickMonthCount, setQuickMonthCount] = useState(() => quickLineCountThisMonth());
@@ -108,7 +108,7 @@ export function TransactionForm({ direction, onDone }: TransactionFormProps) {
   const quickRef = useRef<HTMLInputElement | null>(null);
   // Without dictation on the phone, the mic button opens the keyboard and points to its own mic.
   const [keyboardMicTip, setKeyboardMicTip] = useState(false);
-  // Until the voice set-up has run on this phone, the tip offers it (W3).
+  // Until the voice set-up has run on this phone, the tip offers it.
   const [voiceProfile] = useState(readVoiceProfile);
   useEffect(() => {
     if (!keyboardMicTip) return;
@@ -183,7 +183,7 @@ export function TransactionForm({ direction, onDone }: TransactionFormProps) {
       quickAmount.current = null;
       const next = quickItems[1];
       if (next != null) {
-        // The next purchase of the same line is ready; the sheet stays open (W1 D2a).
+        // The next purchase of the same line is ready; the sheet stays open.
         setSavedFromLine((count) => count + 1);
         setCategoryChosen(false);
         setCategoryId("");

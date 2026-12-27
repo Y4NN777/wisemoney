@@ -7,16 +7,11 @@
  * Encryption boundary (data-model.md §A.1):
  *   PLAINTEXT:  structural index keys only (id, timestamp, type, entityId, …)
  *   ENCRYPTED:  all financial payload (amounts, notes, names, rates, key material)
- *
- * DQ-02 (open): key-rotation (passphrase change / Argon2id param hardening) must
- * be interruptible-safe before the crypto module is implemented.
  */
 
 import Dexie, { type Table } from "dexie";
 
-// ---------------------------------------------------------------------------
 // Record types — plaintext structural fields + encrypted envelope
-// ---------------------------------------------------------------------------
 
 /** Shared encrypted envelope; identical across all stores. */
 type EncryptedRecord = {
@@ -129,9 +124,7 @@ export type AppSettingRecord = EncryptedRecord & {
   id: string;
 };
 
-// ---------------------------------------------------------------------------
 // Dexie database class
-// ---------------------------------------------------------------------------
 
 /**
  * WiseMoneyDB — current schema version: 6.
@@ -387,7 +380,7 @@ class WiseMoneyDB extends Dexie {
         "id",
     });
 
-    // WiseLearn history (Y4NN, 2026-10-08). Its own store, so restoring a backup (which replaces
+    // WiseLearn history. Its own store, so restoring a backup (which replaces
     // appSettings) leaves conversations alone. No plaintext date: the list is sorted after decryption.
     this.version(7).stores({
       financialEvents:

@@ -10,9 +10,9 @@ declare const process: { env: Record<string, string | undefined> };
  * Literacy tutor gateway (ADR-0013, contract: docs/api/learn.openapi.yaml).
  * INV-EGR-04: the request schema is closed. Only the typed question, the locale, recent turns and
  * corpus unit ids are accepted; anything else is rejected before a provider call is made.
- * Retrieval runs here (amended 2026-10-06): the question is embedded with the same model as the
- * lessons and the closest lessons ground the answer. `unitIds` from clients built before that are
- * still accepted and ignored.
+ * Retrieval runs here: the question is embedded with the same model as the
+ * lessons and the closest lessons ground the answer. Older clients still send `unitIds`: accepted,
+ * ignored.
  */
 const GEMINI_API_ORIGIN = "https://generativelanguage.googleapis.com";
 const PINNED_MODEL = "gemma-4-26b-a4b-it";
@@ -189,8 +189,8 @@ function delay(milliseconds: number, signal: AbortSignal): Promise<void> {
 }
 
 /**
- * Gemma accepts the google_search tool on the Gemini API (verified with live calls on 2026-10-03,
- * research log §D), although Google's pricing page lists grounding as not available for Gemma.
+ * Gemma accepts the google_search tool on the Gemini API (verified with live calls,
+ * docs/research), although Google's pricing page lists grounding as not available for Gemma.
  * Because that page may be the one that becomes true, a 400 with the tool attached drops to a
  * lessons-only request instead of failing the learner.
  */

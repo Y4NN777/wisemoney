@@ -46,8 +46,8 @@ describe("tutor retrieval", () => {
   });
 
   it("finds a right lesson for every labelled question, well above the phone's keyword matching", () => {
-    // Measured 2026-10-06 on 55 questions: embeddings 55/55 (MRR 0.947); keywords 41/55; the
-    // previous on-device matching 43/55 (MRR 0.645). The floors leave room for re-embedding noise.
+    // Measured on 55 questions: embeddings 55/55 (MRR 0.947); keywords 41/55; on-device matching
+    // 43/55 (MRR 0.645). The floors leave room for re-embedding noise.
     const embeddings = score((item) => retrieveLessons(indexes[item.locale], item.question, questionVectors.get(item.id)!).map(({ id }) => id));
     const previous = score((item) => findRelevantUnits(corpora[item.locale], item.question, 3).map(({ id }) => id));
     expect(embeddings.found).toBeGreaterThanOrEqual(53);

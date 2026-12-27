@@ -9,9 +9,7 @@ import { describe, it, expect } from "vitest";
 import { seal, open } from "./envelope.ts";
 import type { MasterKey } from "./envelope.ts";
 
-// ---------------------------------------------------------------------------
 // Helpers
-// ---------------------------------------------------------------------------
 
 /** Generate a fresh non-extractable AES-GCM-256 CryptoKey for test use. */
 async function makeTestKey(): Promise<MasterKey> {
@@ -26,9 +24,7 @@ async function makeTestKey(): Promise<MasterKey> {
   return mk;
 }
 
-// ---------------------------------------------------------------------------
 // Tests
-// ---------------------------------------------------------------------------
 
 describe("seal / open round-trip", () => {
   it("round-trips arbitrary plaintext", async () => {

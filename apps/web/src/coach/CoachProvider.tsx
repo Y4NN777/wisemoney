@@ -87,7 +87,7 @@ function CoachCard({ nudge, onLater, onDismiss, onHelp, onBot }: {
   if (task == null) return null;
   // A plain card beside the page, like the app's other cards: the task's title, WiseHelp as one light
   // pill with its logo (the tip is where people find out WiseHelp exists), the steps, and "Later".
-  // No backdrop, no robot, no second paragraph (Y4NN, 2026-10-06: "trop IA").
+  // No backdrop, no robot, no second paragraph: it must not look like an advert for an AI.
   return (
     <aside
       role="status"

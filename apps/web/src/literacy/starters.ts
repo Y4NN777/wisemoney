@@ -1,10 +1,8 @@
 import type { LiteracyLocale } from "./corpus.js";
 
 /**
- * Starter questions on the Learn page. Y4NN rejected invented ones ("I don't think that will be the
- * question I will be asking if I know nothing about financial literacy"), so these are what readers
- * in Burkina Faso actually wrote under LeFaso.net articles (research notes R3-4, collected
- * 2026-10-03). `question.fr` keeps the reader's wording with spelling tidied; `question.en` is a
+ * Starter questions on the Learn page. Never invented: they are what readers in Burkina Faso actually
+ * wrote under LeFaso.net articles (docs/research, notes R3-4). `question.fr` keeps the reader's wording with spelling tidied; `question.en` is a
  * translation; `origin` records the author's pen name, date and page for traceability.
  */
 export type LiteracyStarter = {

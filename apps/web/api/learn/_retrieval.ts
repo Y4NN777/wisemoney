@@ -2,7 +2,7 @@ import type { LiteracyUnit } from "../../src/literacy/corpus.js";
 import { decodeVector, lessonText, type StoredVector } from "./_embedding.js";
 
 /**
- * Retrieval over the literacy lessons (ADR-0013, amended 2026-10-06). Measured on the 55 labelled
+ * Retrieval over the literacy lessons (ADR-0013). Measured on the 55 labelled
  * questions of _retrievalEval.ts with gemini-embedding-001 at 768 dimensions: embeddings alone found a
  * right lesson in the top 4 for 55 of 55 (MRR 0.947); keyword search (BM25) 41 of 55; the two merged
  * by reciprocal rank fusion 47 of 55, because keyword noise pushed good lessons down. The research

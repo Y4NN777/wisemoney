@@ -4,7 +4,7 @@ import type { TutorAnswer } from "@/pillars/literacy/index.ts";
 
 /**
  * WiseLearn history: each conversation is one record sealed under the master key, kept until the
- * learner deletes it (Y4NN, 2026-10-08: WiseLearn only, no expiry). Nothing leaves the device.
+ * learner deletes it. Nothing leaves the device.
  */
 export type StoredTutorMessage = { role: "user" | "assistant"; text: string; answer?: TutorAnswer };
 export type LearnConversation = { id: string; title: string; createdAt: number; updatedAt: number; messages: StoredTutorMessage[] };

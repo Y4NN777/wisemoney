@@ -5,7 +5,7 @@ import { readQuickEntry } from "./quickEntry.ts";
 type Expected = { amount: string | null; direction: "expense" | "income" | null; note: string };
 type Phrase = { text: string; expected: Expected[]; source: string };
 
-/** Floors from the W1 plan; raise them when the reader improves, never lower them silently. */
+/** Measured floors; raise them when the reader improves, never lower them silently. */
 const FLOOR = { items: 0.98, amount: 0.98, direction: 0.95, note: 0.9 };
 
 function score(phrases: readonly Phrase[]) {

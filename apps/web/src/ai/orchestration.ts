@@ -51,13 +51,9 @@ export type AIResult = NormalizedAIResponse | ProviderUnavailableSignal;
 export const MAX_AI_PROMPT_LENGTH = 4000;
 const DIRECT_PROVIDER_TIMEOUT_MS = 30_000;
 
-// ---------------------------------------------------------------------------
 // Internal helpers
-// ---------------------------------------------------------------------------
 
-// ---------------------------------------------------------------------------
 // Public API
-// ---------------------------------------------------------------------------
 
 /**
  * Submit a shaped egress context to the appropriate AI transport.
@@ -67,7 +63,7 @@ const DIRECT_PROVIDER_TIMEOUT_MS = 30_000;
  * MANAGED MODE:
  * 1. Reduce the context to redacted aggregates. Managed full egress is disabled.
  * 2. Obtain a valid access token via getAccessToken(masterKey) (refreshes near-expiry).
- * 3. POST to /v1/ai/proxy with the correct headers (ARCHITECTURE §10a, T-S0-05).
+ * 3. POST to /v1/ai/proxy with the correct headers (ARCHITECTURE §10a).
  * 4. On 401: refresh once, retry with the fresh token. If 401 again → surface as
  *    unavailable (no infinite loop; INV-AUTH-07 respected throughout).
  * 5. On 503: return ProviderUnavailableSignal (INV-PROXY-04).
@@ -85,9 +81,7 @@ const DIRECT_PROVIDER_TIMEOUT_MS = 30_000;
  * @param featureId     - consent + response attribution
  * @param masterKey     - in-memory master key (INV-AUTH-07: passed in, never retained)
  */
-// ---------------------------------------------------------------------------
 // BYO-key routing configuration — mirrors edge router.go (FR-AIORCH-03)
-// ---------------------------------------------------------------------------
 
 type ProviderRoute = {
   provider: string;
@@ -255,7 +249,7 @@ export async function submit(
     };
   }
 
-  // ── Managed path ──────────────────────────────────────────────────────────
+  // Managed path
 
   // Obtain (or refresh near-expiry) access token. INV-AUTH-07: masterKey passed
   // in, never retained in this module.

@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 
-// The ONNX runtime files transformers.js loads for the voice pack (ADR-0014 amendment 2026-10-17),
+// The ONNX runtime files transformers.js loads for the voice pack (ADR-0014),
 // served from our own origin under /ort/<version>/ instead of the library's default CDN. The version
 // in the path keeps a pack downloaded on one runtime from being run by another. Never precached.
 const ORT_FILES = [

@@ -19,7 +19,7 @@ const REGION_CURRENCIES: Readonly<Record<string, string>> = {
 };
 
 /**
- * First-session default (onboarding rethink, 2026-09-26): the phone's locale region picks the
+ * First-session default: the phone's locale region picks the
  * starting currency; a language without a region, or an unknown region, falls back to XOF,
  * the product's home market. The user can change it on the first step.
  */

@@ -56,8 +56,7 @@ function SectionBody({ panel }: { panel: SettingsPanelId }) {
 
 /**
  * Settings is a short list: language and appearance inline (one control each), then one row per
- * section. A row opens that section alone, with a way back; nothing else is on the screen
- * (UX audit 2026-10: the former single page held 83 controls).
+ * section. A row opens that section alone, with a way back; nothing else is on the screen.
  */
 export default function Settings() {
   const { t } = useTranslation();

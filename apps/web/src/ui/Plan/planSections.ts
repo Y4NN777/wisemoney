@@ -19,14 +19,13 @@ export type PlanSection = {
   rows: PlanRow[];
 };
 
-/** Same order as the former hub tiles, so muscle memory and the smoke keep working. */
+/** The order of the sections on the Plan page. */
 export const PLAN_SECTION_ORDER: readonly PlanSectionId[] = ["budgets", "goals", "plannedExpenses", "recurring", "debts"];
 
 export const PLAN_ROW_LIMIT = 5;
 
 /**
- * One scrolling Plan page (ux-simplification decision 4): every section from snapshot
- * fields only, with the same "active" predicates the hub used for its counts.
+ * One scrolling Plan page: every section from snapshot fields only, counting what is active.
  */
 export function selectPlanSections(snapshot: FinancialStateSnapshot, limit = PLAN_ROW_LIMIT): PlanSection[] {
   const budgets = snapshot.budgets.filter((budget) => !budget.isArchived);

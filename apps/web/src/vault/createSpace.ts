@@ -24,7 +24,7 @@ export async function createSpace({ passphrase, currency, accountName }: NewSpac
   try {
     await setStoredBaseCurrency(currency, masterKey);
     // One account from the start, so Home never reads "0 accounts" and the first movement has
-    // somewhere to go (onboarding rethink, 2026-09-25).
+    // somewhere to go.
     accountEventId = await createAccount({ name: accountName, type: "cash", initialBalance: { minorUnits: 0, currency }, masterKey });
     // A new space starts its guided first session; spaces without this record (created before it
     // existed, or restored from an older backup) are never forced through it.

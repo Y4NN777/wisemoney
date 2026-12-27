@@ -83,8 +83,8 @@ export default function HelpChat({
   const dictation = useDictation({ locale: i18n.resolvedLanguage ?? i18n.language, onText: (spoken) => setInput((current) => appendDictated(current, spoken)), onFailure: (failure) => setError(t(failure === "denied" ? "voice.denied" : failure === "offline" ? "voice.offline" : failure === "silent" ? "voice.silent" : "voice.failed")) });
   const panelRef = useRef<HTMLElement | null>(null);
 
-  // While the panel is open the page behind it must not move: on iPhone a scroll that reached the
-  // end of the conversation, or the keyboard opening, scrolled Home underneath (Y4NN, 2026-10-16).
+  // While the panel is open the page behind it must not move: on iPhone a scroll that reaches the
+  // end of the conversation, or the keyboard opening, scrolls Home underneath.
   useEffect(() => {
     if (!open) return;
     const root = document.documentElement;

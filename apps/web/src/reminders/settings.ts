@@ -3,9 +3,8 @@ import type { ReminderSettings, ReminderStorage, ReminderType, ReminderTypeSetti
 export const REMINDERS_CHANGED_EVENT = "wisemoney:reminders-changed";
 
 /**
- * In-app reminders are on by default: they are computed on the device from the vault and send nothing
- * (R1, 2026-10-16; they were opt-in since 2026-08-15 with no recorded reason, so a bell that stayed
- * empty looked broken). System notifications still need the browser permission the user grants.
+ * In-app reminders are on by default: they are computed on the device from the vault and send nothing,
+ * and a bell that stays empty looks broken. System notifications still need the browser permission the user grants.
  */
 export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = {
   version: 1,

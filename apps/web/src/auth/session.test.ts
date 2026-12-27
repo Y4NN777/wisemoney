@@ -1,16 +1,15 @@
 /**
- * session.ts unit tests.
+ * The client auth session.
  *
  * Mocks:
- *   - ../db/schema.ts  — in-memory fake for the authSession Dexie table.
- *   - ../api/edgeClient.ts — vi.fn() stubs; no real HTTP.
+ *   - db/schema.ts — in-memory fake for the authSession Dexie table.
+ *   - edge/edgeClient.ts — vi.fn() stubs; no real HTTP.
  *
  * The real crypto/envelope.ts seal/open is used with a test MasterKey derived
  * via crypto.subtle.generateKey — this exercises the actual crypto path without
  * needing Argon2id (which is slow and requires hash-wasm WASM).
  *
- * INVARIANT ASSERTIONS
- * ─────────────────────
+ * Invariants asserted here:
  * INV-AUTH-06: The authSession record contains ONLY { id, refreshCiphertext,
  *   refreshIv }. Tests assert that no access_token field appears in the stored
  *   record, and that a plaintext refresh token does not appear in the record.
@@ -24,9 +23,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { AuthSessionRecord } from "@/db/schema.ts";
 import type { AuthTokenResponse } from "@/edge/edgeClient.ts";
 
-// ---------------------------------------------------------------------------
 // In-memory fake for authSession Dexie table
-// ---------------------------------------------------------------------------
 
 const { fakeAuthSession } = vi.hoisted(() => {
   type AnyRecord = { id: string };
@@ -67,9 +64,7 @@ vi.mock("@/db/schema.ts", () => ({
   },
 }));
 
-// ---------------------------------------------------------------------------
 // Mock edge client — hoisted so vi.mock factory can reference these vars
-// ---------------------------------------------------------------------------
 
 const { mockLoginUser, mockRegisterUser, mockRefreshSession, MockedEdgeAuthError } =
   vi.hoisted(() => {
@@ -98,9 +93,7 @@ vi.mock("@/edge/edgeClient.ts", () => ({
   EdgeAuthError: MockedEdgeAuthError,
 }));
 
-// ---------------------------------------------------------------------------
 // Import session API after mocks are in place
-// ---------------------------------------------------------------------------
 
 import {
   login,
@@ -115,9 +108,7 @@ import {
   __getSessionStateForTest,
 } from "./session.ts";
 
-// ---------------------------------------------------------------------------
 // Test MasterKey — generated via Web Crypto (no Argon2id / hash-wasm needed)
-// ---------------------------------------------------------------------------
 
 async function makeTestMasterKey() {
   const raw = await crypto.subtle.generateKey(
@@ -129,9 +120,7 @@ async function makeTestMasterKey() {
   return { _brand: "MasterKey" as const, key: raw };
 }
 
-// ---------------------------------------------------------------------------
 // Token response fixtures
-// ---------------------------------------------------------------------------
 
 function makeTokenResponse(
   accessToken = "access.jwt",
@@ -146,9 +135,7 @@ function makeTokenResponse(
   };
 }
 
-// ---------------------------------------------------------------------------
 // Reset state between tests
-// ---------------------------------------------------------------------------
 
 beforeEach(() => {
   fakeAuthSession.clear();
@@ -156,9 +143,7 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-// ---------------------------------------------------------------------------
 // register()
-// ---------------------------------------------------------------------------
 
 describe("register", () => {
   it("delegates to registerUser and resolves", async () => {
@@ -173,9 +158,7 @@ describe("register", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // login()
-// ---------------------------------------------------------------------------
 
 describe("login", () => {
   it("stores access token in-memory and sets status authenticated", async () => {
@@ -235,9 +218,7 @@ describe("login", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // refresh()
-// ---------------------------------------------------------------------------
 
 describe("refresh", () => {
   it("rotates: reseals new refresh token and updates in-memory access token", async () => {
@@ -314,9 +295,7 @@ describe("refresh", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // getAccessToken()
-// ---------------------------------------------------------------------------
 
 describe("getAccessToken", () => {
   it("returns the in-memory token when not near expiry", async () => {
@@ -376,9 +355,7 @@ describe("getAccessToken", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // lockSession()
-// ---------------------------------------------------------------------------
 
 describe("lockSession", () => {
   it("drops the access token but preserves the sealed refresh session", async () => {
@@ -417,9 +394,7 @@ describe("lockSession", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // restoreSession()
-// ---------------------------------------------------------------------------
 
 describe("restoreSession", () => {
   it("resolves with status unauthenticated when no authSession record exists", async () => {
@@ -451,9 +426,7 @@ describe("restoreSession", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // logout()
-// ---------------------------------------------------------------------------
 
 describe("logout", () => {
   it("clears in-memory token and deletes the authSession record", async () => {

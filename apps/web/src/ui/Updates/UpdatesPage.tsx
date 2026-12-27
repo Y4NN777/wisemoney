@@ -49,8 +49,7 @@ export default function UpdatesPage() {
         </div>
       </header>
 
-      {/* One short screen: the version, its date, and what it lets you do as a list of titles.
-          The page used to carry a hero, a summary and a paragraph per item; nobody read it. */}
+      {/* One short screen: the version, its date, and what it lets you do as a list of titles. */}
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
         <section id={releaseAnchor(CURRENT_RELEASE.version)} className="scroll-mt-20">
           <h1 className="page-title">{t("updatesPage.title")}</h1>

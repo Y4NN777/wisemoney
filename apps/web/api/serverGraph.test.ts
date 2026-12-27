@@ -7,8 +7,8 @@ import { describe, expect, it } from "vitest";
  * Vercel compiles each file reachable from a function and keeps import specifiers as written.
  * On the Node runtime a specifier ending in ".ts" (or a "@/" alias) then fails with
  * ERR_UNKNOWN_FILE_EXTENSION / ERR_MODULE_NOT_FOUND, and the function answers 500 on every
- * request. That happened to the help gateway from 2026-08-29 to 2026-10-03, hidden by the client
- * fallback. Every file a function can reach must import siblings with ".js" specifiers.
+ * request. The client fallback hides it, so it can go unseen
+ * for weeks. Every file a function can reach must import siblings with ".js" specifiers.
  */
 const apiDir = dirname(fileURLToPath(import.meta.url));
 const webDir = resolve(apiDir, "..");

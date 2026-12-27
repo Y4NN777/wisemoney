@@ -184,7 +184,7 @@ export default function Learn() {
 
   const empty = messages.length === 0;
 
-  // Laid out like current chat apps (Y4NN, 2026-10-08: "like ChatGPT"): a centred start screen, the
+  // Laid out like current chat apps: a centred start screen, the
   // learner's questions in grey bubbles, answers as plain text across the page, one rounded composer
   // pinned above the tab bar with the send button inside it.
   const aiNotice = (
@@ -229,8 +229,8 @@ export default function Learn() {
               </li>
             ))}
           </ul>
-          {/* In the page, not in the pinned composer block: pinned, they covered the topics on short
-              screens (iPhone 12 mini in Safari, Y4NN 2026-10-08). */}
+          {/* In the page, not in the pinned composer block: pinned, they cover the topics on short
+              screens (iPhone 12 mini in Safari). */}
           <div className="w-full space-y-1.5 text-left">
             <ul className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" aria-label={t("learn.tutor.suggestions")}>
               {LITERACY_STARTERS.map((starter) => (
@@ -265,8 +265,8 @@ export default function Learn() {
         </section>
       )}
 
-      {/* Fixed above the tab bar on every WiseLearn screen; only the content scrolls behind it
-          (Y4NN, 2026-10-08). Sticky left a gap under it at the end of the scroll. */}
+      {/* Fixed above the tab bar on every WiseLearn screen; only the content scrolls behind it.
+          Sticky leaves a gap under it at the end of the scroll. */}
       <div ref={dockRef} className="fixed inset-x-0 bottom-[calc(4rem+var(--safe-area-bottom))] z-30 bg-gradient-to-t from-background from-70% to-transparent px-4 pb-3 pt-3 lg:bottom-0 lg:pb-4">
         <div className="mx-auto max-w-2xl space-y-2">
         {error != null && <p className="rounded-xl bg-muted px-3 py-2 text-sm" role="alert">{error}</p>}

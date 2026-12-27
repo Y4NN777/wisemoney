@@ -1,8 +1,6 @@
 /**
- * session.ts — client auth-session module (INV-AUTH-06/07, ADR-0012).
+ * Client auth session (ADR-0012).
  *
- * INVARIANTS ENFORCED HERE
- * ────────────────────────
  * INV-AUTH-06 (access token in-memory only):
  *   The access JWT is held exclusively in module-scope zustand state. It is
  *   NEVER written to localStorage, sessionStorage, or any IndexedDB store.
@@ -18,12 +16,8 @@
  *   only on demand: when getAccessToken() detects near-expiry, or when
  *   restoreSession() is called explicitly after unlock.
  *
- * SCOPE BOUNDARY
- * ──────────────
- * This module is the session/token layer only. It does NOT:
- *   - build login UI (separate concern)
- *   - wire the AI-call managed path (separate follow-up, per T-S0-07 carry-forward)
- *   - manage passphrase / WebAuthn unlock (keyManagement.ts)
+ * Sessions and tokens only: unlocking the space is crypto/keyManagement.ts, and the managed AI call is
+ * ai/orchestration.ts.
  */
 
 import { create } from "zustand";
@@ -32,9 +26,7 @@ import type { MasterKey } from "@/crypto/envelope.ts";
 import { loginUser, registerUser, refreshSession, EdgeAuthError } from "@/edge/edgeClient.ts";
 import { db } from "@/db/schema.ts";
 
-// ---------------------------------------------------------------------------
 // Session state (zustand)
-// ---------------------------------------------------------------------------
 
 /**
  * SessionStatus discriminates the three observable states:
@@ -87,9 +79,7 @@ export function useSessionStatus(): SessionStatus {
   return _sessionStore((state) => state.status);
 }
 
-// ---------------------------------------------------------------------------
 // Internal helpers
-// ---------------------------------------------------------------------------
 
 const AUTH_SESSION_ID = "primary";
 /** Refresh proactively when the token expires within this many ms. */
@@ -160,9 +150,7 @@ function setInMemoryToken(accessToken: string, expiresIn: number): void {
   _sessionStore.getState()._setAuthenticated(accessToken, expiresAt);
 }
 
-// ---------------------------------------------------------------------------
 // Public session API
-// ---------------------------------------------------------------------------
 
 /**
  * Register a new account on the edge. No token handling — the caller must
@@ -356,12 +344,10 @@ export function getSessionStatus(): SessionStatus {
   return _sessionStore.getState().status;
 }
 
-// ---------------------------------------------------------------------------
 // Test-only helpers — NOT part of the public session API.
 // Prefixed with __ to signal test-infrastructure; production code must not
 // call these. They exist so session.test.ts can reset and inspect internal
 // state without the _sessionStore being a public export (CWE-668).
-// ---------------------------------------------------------------------------
 
 /**
  * Reset the session store to its initial (unauthenticated) state.

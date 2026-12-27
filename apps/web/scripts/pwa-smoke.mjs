@@ -102,7 +102,7 @@ try {
   for (const device of [
     { name: "desktop", viewport: { width: 1440, height: 1000 } },
     { name: "mobile", viewport: { width: 390, height: 844 }, isMobile: true },
-    // iPhone 12 mini: the narrowest current iPhone (Y4NN's device, 2026-09-24).
+    // iPhone 12 mini: the narrowest current iPhone.
     { name: "mini", viewport: { width: 375, height: 812 }, isMobile: true },
   ]) {
     const context = await browser.newContext({
@@ -428,7 +428,7 @@ try {
   await syncPage.getByRole("button", { name: "Open", exact: true }).click();
   await syncPage.getByRole("region", { name: "Your money at a glance", exact: true }).waitFor({ timeout: 90_000 });
   await syncPage.setViewportSize({ width: 390, height: 844 });
-  // Inside the app the language is changed from Settings; the header no longer carries a picker.
+  // Inside the app the language is changed from Settings only.
   assert.equal(await syncPage.getByRole("button", { name: /^(FR|EN), / }).count(), 0, "the app header still carries a language picker");
   await syncPage.getByRole("banner").getByRole("link", { name: "Settings", exact: true }).click();
   await syncPage.getByRole("button", { name: "Français", exact: true }).click();
@@ -716,7 +716,7 @@ try {
   await appPage.keyboard.press("Escape");
   await appPage.getByRole("dialog").waitFor({ state: "detached" });
   await appPage.getByRole("banner").getByRole("link", { name: "Settings", exact: true }).click();
-  // Voice set-up (W3): with no on-device recognition the keyboard's microphone is tested; the
+  // Voice set-up: with no on-device recognition the keyboard's microphone is tested; the
   // dictated text is simulated by filling the field. Removing the API makes the path deterministic.
   await appPage.evaluate(() => {
     delete window.SpeechRecognition;

@@ -1,11 +1,10 @@
 #!/usr/bin/env node
-// Builds src/capture/quickEntry.bank.json, the test bank of the quick-entry reader (W1 plan,
-// docs/plans/2026-10-w1-capture.md). Deterministic: same seed, same file.
+// Builds src/capture/quickEntry.bank.json, the test bank of the quick-entry reader (ADR-0014). Deterministic: same seed, same file.
 //
 //   node scripts/build-quick-entry-bank.mjs
 //
 // Two parts:
-// - curated: phrases written and checked by hand (dictation forms, measured misreads of 2026-10-16);
+// - curated: phrases written and checked by hand (dictation forms, measured misreads);
 // - generated: templates of how people type or dictate a movement, filled with Burkina Faso terms from
 //   the sourced lexicon (tools/categorize/context/west-africa-lexicon.json), realistic CFA amounts
 //   and every amount format. The expected reading follows from the template, not from the reader.

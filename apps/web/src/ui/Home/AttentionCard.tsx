@@ -66,8 +66,8 @@ function AlertRow({
 }) {
   const { t } = useTranslation();
   const informational = alert.severity === "info";
-  // Title, one line, and words for the two actions people use (Y4NN, 2026-10-06): four bare icons
-  // (read, snooze, hide, open) were not readable. Opening marks the alert read; ✕ hides it.
+  // Title, one line, and words for the two actions people use: four bare icons (read,
+  // snooze, hide, open) are not readable. Opening marks the alert read; ✕ hides it.
   return (
     <article className={`border-t border-border px-4 pb-2 pt-3 first:border-t-0 ${read ? "opacity-65" : ""}`}>
       <div className="flex items-start gap-3">

@@ -27,7 +27,7 @@ export class TutorUnavailableError extends Error {
 const ADMISSION_POLL_MS = 1_250;
 
 /**
- * FR-LRN-08/09 (amended 2026-10-06): every question goes to the managed tutor, which retrieves the
+ * FR-LRN-08/09: every question goes to the managed tutor, which retrieves the
  * lessons on the server. The phone carries no lessons, so offline or on a gateway failure nothing is
  * printed and the caller says why. The device-local help allowance is shared with WiseHelp. No vault
  * data is read here (INV-EGR-04).

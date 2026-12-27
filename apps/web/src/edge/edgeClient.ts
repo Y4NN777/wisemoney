@@ -16,9 +16,7 @@
  * in any logging surface (INV-AUTH-06).
  */
 
-// ---------------------------------------------------------------------------
 // Types
-// ---------------------------------------------------------------------------
 
 /** Shape returned by /v1/auth/login and /v1/auth/refresh. */
 export type AuthTokenResponse = {
@@ -55,9 +53,7 @@ export class EdgeAuthError extends Error {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Internal helpers
-// ---------------------------------------------------------------------------
 
 const REQUEST_TIMEOUT_MS = 30_000;
 
@@ -149,9 +145,7 @@ function parseAuthTokenResponse(value: unknown): AuthTokenResponse {
   return response as AuthTokenResponse;
 }
 
-// ---------------------------------------------------------------------------
 // Public API
-// ---------------------------------------------------------------------------
 
 /**
  * Register a new account on the edge.
@@ -198,9 +192,7 @@ export async function refreshSession(
   return parseAuthTokenResponse(await post<RefreshRequest, unknown>("/v1/auth/refresh", body, undefined, signal));
 }
 
-// ---------------------------------------------------------------------------
 // AI proxy
-// ---------------------------------------------------------------------------
 
 /** Response shape from POST /v1/ai/proxy (ARCHITECTURE §10a). */
 type AiProxyResponse = {
@@ -225,7 +217,7 @@ function parseAiProxyResponse(value: unknown): AiProxyResponse {
 /**
  * POST /v1/ai/proxy — forward a shaped egress context to the AI proxy.
  *
- * Headers per ARCHITECTURE §10a / T-S0-05:
+ * Headers per ARCHITECTURE §10a:
  *   Authorization: Bearer <accessToken>
  *   X-Egress-Level: redacted
  *   X-Feature: <featureId>

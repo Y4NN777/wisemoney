@@ -17,8 +17,8 @@ type LandingOnboardingProps = {
 
 /**
  * The public landing page, kept apart from the vault flows so that a first visit paints it
- * without downloading the storage, key-derivation and application code (UX audit 2026-10).
- * One sentence, one action, and the hare that will speak for the app (mockup, tag design-v1).
+ * without downloading the storage, key-derivation and application code.
+ * One sentence, one action, and the hare that will speak for the app.
  */
 export default function LandingOnboarding({ onStart, onRestore, hasVault, busy = false }: LandingOnboardingProps) {
   const { t } = useTranslation();

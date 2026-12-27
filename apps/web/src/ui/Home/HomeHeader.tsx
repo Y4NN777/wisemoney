@@ -42,7 +42,7 @@ export function HomeHeader({
   accounts: FinancialStateSnapshot["accounts"];
   selectedAccountId: string;
   onAccountChange: (accountId: string) => void;
-  /** The line under the greeting (G1), unless the hare says it; shown on the current month only. */
+  /** The line under the greeting, unless the hare says it; shown on the current month only. */
   nudge?: HomeNudge | null;
   onAddMovement: () => void;
 }) {
@@ -130,7 +130,7 @@ export function HomeHeader({
   );
 }
 
-/** The day so far, in one line (G1); the rule lives in homeNudge.ts. */
+/** The day so far, in one line; the rule lives in homeNudge.ts. */
 function NudgeLine({ nudge, onAddMovement }: { nudge: Exclude<HomeNudge, SpokenNudge>; onAddMovement: () => void }) {
   const { t } = useTranslation();
   const action = "inline-flex min-h-11 items-center font-semibold underline underline-offset-4";

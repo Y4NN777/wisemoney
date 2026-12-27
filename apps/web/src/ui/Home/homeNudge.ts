@@ -3,7 +3,7 @@ import type { FinancialOperation } from "@/domain/financialOperations.ts";
 import { nextRecurringDue } from "@/reminders/index.ts";
 
 /**
- * The one line under the Home greeting (G1, 2026-10-17): computed from the user's own data, with one
+ * The one line under the Home greeting: computed from the user's own data, with one
  * action. The first rule that applies wins, so the same data always gives the same line:
  *   1. something to pay today or overdue (planned expense, recurring item, debt);
  *   2. a receivable due within three days, or overdue;

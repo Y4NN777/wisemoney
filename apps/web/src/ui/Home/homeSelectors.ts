@@ -32,7 +32,7 @@ export type HomeSectionId =
 export type HomeLayout = { aboveFold: HomeSectionId[]; belowFold: HomeSectionId[] };
 
 /**
- * First viewport = where do I stand, what happened, what needs me (ux-simplification decision 2);
+ * First viewport = where do I stand, what happened, what needs me;
  * everything else stays reachable under one fold. Nothing is dropped.
  */
 export function selectHomeLayout(input: { canMutate: boolean }): HomeLayout {

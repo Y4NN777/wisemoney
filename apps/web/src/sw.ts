@@ -71,7 +71,7 @@ self.addEventListener("message", (event) => {
 });
 
 // A device on a build that never activates a waiting version would stay on it: take over at once,
-// without reloading any page, so no unlock is cut off (Y4NN chose this on 2026-10-08). The old page
+// without reloading any page, so no unlock is cut off. The old page
 // runs on until its next opening; every later version follows the rule in pwa/appUpdate.ts.
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {

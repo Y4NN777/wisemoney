@@ -1,6 +1,6 @@
 /**
  * One line ("taxi 2000", "salaire deux cent mille", "2 pains à 250") turned into the capture sheet's
- * fields, on the device (ADR-0014, accepted 2026-10-16; W1 plan, docs/plans/2026-10-w1-capture.md).
+ * fields, on the device (ADR-0014).
  * Typed or dictated with the keyboard's microphone; nothing leaves the phone and nothing is saved
  * until the user chooses Add.
  *
@@ -39,9 +39,7 @@ export type QuickEntryOptions = {
   currency?: string;
 };
 
-// ---------------------------------------------------------------------------------------------
 // Vocabulary. Matching is on lower-case words without accents; the note keeps the words as written.
-// ---------------------------------------------------------------------------------------------
 
 const UNITS: Record<string, number> = {
   zero: 0, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9,
@@ -87,9 +85,7 @@ const INCOME_VERBS = new Set([
 ]);
 const INCOME_NOUNS = new Set(["salaire", "vente", "ventes", "bourse", "dividende", "dividendes", "interets", "recette", "recettes", "salary", "income", "sale", "sales", "refund"]);
 
-// ---------------------------------------------------------------------------------------------
 // Tokens
-// ---------------------------------------------------------------------------------------------
 
 type Token = {
   /** As written, for the note. */
@@ -173,9 +169,7 @@ function isNumberWord(key: string): boolean {
   return key in UNITS || key in TENS || HUNDRED.has(key) || THOUSAND.has(key) || MILLION.has(key);
 }
 
-// ---------------------------------------------------------------------------------------------
 // Numbers
-// ---------------------------------------------------------------------------------------------
 
 type NumberSpan = { start: number; end: number; value: number; how: "digits" | "words" };
 
@@ -254,9 +248,7 @@ function findNumbers(tokens: readonly Token[]): NumberSpan[] {
   return spans;
 }
 
-// ---------------------------------------------------------------------------------------------
 // Items, amounts, direction, note
-// ---------------------------------------------------------------------------------------------
 
 type Item = { start: number; end: number; numbers: NumberSpan[] };
 

@@ -43,7 +43,7 @@ function outcomeKey(profile: VoiceProfile): "device" | "pack" | "keyboard" | "ke
 }
 
 /**
- * The voice set-up (W3, ADR-0014 amendment 2026-10-17): five phrases said through what the phone
+ * The voice set-up (ADR-0014): five phrases said through what the phone
  * already has, on-device recognition first, then the keyboard's microphone, and the WiseMoney voice
  * pack only when both fall short. The decision is `chooseVoiceEngine`; this screen only runs the
  * tests it asks for, downloads the pack when the user agrees, and saves the outcome.

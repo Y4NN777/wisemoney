@@ -4,8 +4,8 @@ import type { LiteracyLocale } from "../../src/literacy/corpus.js";
  * Labelled questions that measure the tutor's retrieval (api/learn/_retrieval.test.ts). A question
  * passes when one of its `expected` lessons is among the passages sent to Gemma.
  * The five "reader-" questions are what readers wrote under LeFaso.net articles (src/literacy/starters.ts).
- * The others were written on 2026-10-06 in a beginner's words, often without the lesson's own terms,
- * to test vague questions; they are test data, not content, and Y4NN reviews them.
+ * The others were written in a beginner's words, often without the lesson's own terms,
+ * to test vague questions; they are test data, not content.
  */
 export type RetrievalCase = { id: string; locale: LiteracyLocale; question: string; expected: string[] };
 

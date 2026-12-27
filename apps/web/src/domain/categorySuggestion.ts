@@ -1,5 +1,5 @@
 /**
- * The category a person already chose for the same note (W1 step 3, ADR-0015 point 3a): computed on
+ * The category a person already chose for the same note (ADR-0015): computed on
  * the device from movements already decrypted for the session; nothing is stored. Deterministic: the
  * most frequent category wins, ties go to the most recent use, then to the smaller id.
  */

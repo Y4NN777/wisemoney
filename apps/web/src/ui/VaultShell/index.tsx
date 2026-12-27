@@ -175,7 +175,7 @@ const TAB = "flex items-center rounded-xl transition-colors duration-150";
 const TAB_CURRENT = { className: "font-bold text-ocean-dark" };
 const TAB_OTHER = { className: "font-medium text-muted-foreground hover:text-foreground" };
 
-// Three destinations (ux-simplification decision 1); adding is a button, not a route. Settings lives in the header.
+// Three destinations; adding is a button, not a route. Settings lives in the header.
 const navItems = [
   { to: "/", labelKey: "nav.home", icon: House, exact: true },
   { to: "/operations", labelKey: "nav.activity", icon: List, exact: false },

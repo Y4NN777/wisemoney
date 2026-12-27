@@ -4,8 +4,8 @@ import { useLayoutEffect, type RefObject } from "react";
 const MAX_COMPOSER_HEIGHT_PX = 128;
 
 /**
- * Sizes a one-line textarea to its text, with no scrollbar until the cap (Y4NN, 2026-10-16: an
- * ugly scrollbar in the WiseHelp box). Empty, it keeps its one-line height: a long placeholder
+ * Sizes a one-line textarea to its text, with no scrollbar until the cap.
+ * Empty, it keeps its one-line height: a long placeholder
  * must fit on one line rather than grow the box.
  */
 export function useAutoGrow(ref: RefObject<HTMLTextAreaElement | null>, value: string): void {
