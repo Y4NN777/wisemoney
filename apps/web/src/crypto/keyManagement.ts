@@ -161,13 +161,17 @@ async function importRawAsAesGcm256(raw: Uint8Array): Promise<CryptoKey> {
   // stricter typed-array generics: Web Crypto importKey requires an
   // ArrayBuffer-backed BufferSource, not SharedArrayBuffer-backed.
   const normalised: Uint8Array<ArrayBuffer> = raw.slice();
-  return crypto.subtle.importKey(
-    "raw",
-    normalised,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["encrypt", "decrypt"]
-  );
+  try {
+    return await crypto.subtle.importKey(
+      "raw",
+      normalised,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  } finally {
+    normalised.fill(0);
+  }
 }
 
 /**
@@ -432,7 +436,8 @@ export async function setupMasterKey(
       }
     }
 
-    await db.keyMeta.put({
+    // add, not put: a space made meanwhile in another tab must never lose its key.
+    await db.keyMeta.add({
       id: "primary",
       argon2idSalt: salt,
       argon2idParams: params,
@@ -472,13 +477,13 @@ export async function hasWebAuthnUnlock(): Promise<boolean> {
  * after the wrap succeeds, so a failed registration leaves passphrase unlock intact.
  */
 export async function enableWebAuthnUnlock(passphrase: string): Promise<void> {
-  const rawBytes = await rawFromPassphrase(passphrase, await requireKeyMeta());
+  const meta = await requireKeyMeta();
+  const rawBytes = await rawFromPassphrase(passphrase, meta);
   if (rawBytes == null) throw new Error("enableWebAuthnUnlock: incorrect passphrase");
   try {
     const credentialId = await createWebAuthnCredential();
     const wrapped = await wrapMasterKeyWithWebAuthn(rawBytes, credentialId);
-    // Only its own fields: the record may have changed while the device was asking.
-    await db.keyMeta.update("primary", wrapped);
+    await updateSameSpace(meta, wrapped);
   } finally {
     rawBytes.fill(0);
   }
@@ -712,6 +717,19 @@ async function requireKeyMeta(): Promise<KeyMetaRecord> {
   return meta;
 }
 
+/**
+ * Writes only the given fields, and only into the space they were made for: another tab may have
+ * changed other fields, or erased the space and made a new one, since `meta` was read.
+ */
+async function updateSameSpace(meta: KeyMetaRecord, changes: Partial<KeyMetaRecord>): Promise<void> {
+  await db.transaction("rw", db.keyMeta, async () => {
+    const current = await requireKeyMeta();
+    // Sealed once at setup under a random nonce and never rewritten: it names the space.
+    if (current.verificationIv.some((byte, index) => byte !== meta.verificationIv[index])) throw new Error("this space was replaced");
+    await db.keyMeta.update("primary", changes);
+  });
+}
+
 /** True when these bytes are the space's master key: they open the known constant sealed at setup. */
 async function isMasterKey(rawBytes: Uint8Array, meta: KeyMetaRecord): Promise<boolean> {
   try {
@@ -777,13 +795,14 @@ export async function recoveryKeyOpens(code: string): Promise<boolean> {
  * Device unlock and the recovery key stay valid, since the master key is the same.
  */
 export async function changePassphrase(source: KeySource, passphrase: string, params: Argon2idParams = DEFAULT_ARGON2ID_PARAMS): Promise<MasterKey | null> {
-  const rawBytes = await rawFrom(source, await requireKeyMeta());
+  const meta = await requireKeyMeta();
+  const rawBytes = await rawFrom(source, meta);
   if (rawBytes == null) return null;
   try {
     const { masterKey: wrappingKey, salt } = await deriveMasterKey(passphrase, params, null);
     const { ciphertext: phraseWrappedKey, iv: phraseWrappedIv } = await seal(rawBytes, wrappingKey);
     const masterKey = asMasterKey(await importRawAsAesGcm256(rawBytes));
-    await db.keyMeta.update("primary", { argon2idSalt: salt, argon2idParams: params, phraseWrappedKey, phraseWrappedIv });
+    await updateSameSpace(meta, { argon2idSalt: salt, argon2idParams: params, phraseWrappedKey, phraseWrappedIv });
     return masterKey;
   } finally {
     rawBytes.fill(0);
@@ -799,12 +818,13 @@ export type PreparedRecoveryKey = { code: string; save: () => Promise<void> };
 
 /** Null when the passphrase is not the right one. */
 export async function prepareRecoveryKey(passphrase: string): Promise<PreparedRecoveryKey | null> {
-  const rawBytes = await rawFromPassphrase(passphrase, await requireKeyMeta());
+  const meta = await requireKeyMeta();
+  const rawBytes = await rawFromPassphrase(passphrase, meta);
   if (rawBytes == null) return null;
   try {
     const code = await generateRecoveryCode();
     const { ciphertext: recoveryWrappedKey, iv: recoveryWrappedIv } = await seal(rawBytes, await recoveryWrappingKey((await readRecoveryCode(code))!));
-    return { code, save: async () => { await db.keyMeta.update("primary", { recoveryWrappedKey, recoveryWrappedIv }); } };
+    return { code, save: () => updateSameSpace(meta, { recoveryWrappedKey, recoveryWrappedIv }) };
   } finally {
     rawBytes.fill(0);
   }

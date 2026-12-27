@@ -24,15 +24,17 @@ type ForgotPhraseProps = {
   onRetry: () => void;
   /** Opens the space once a new phrase is in place. */
   onUnlock: (masterKey: MasterKey) => Promise<void>;
+  /** The new phrase is in place but the space did not open: only opening is left to do. */
+  onChangedOnly: () => void;
   /** Erases the space on this device; rejects when it could not. */
   onErase: () => Promise<void>;
 };
 
 /** The ways back in that exist on this device, then a new phrase; erasing stays the last resort. */
-export default function ForgotPhrase({ onBack, onRetry, onUnlock, onErase }: ForgotPhraseProps) {
+export default function ForgotPhrase({ onBack, onRetry, onUnlock, onChangedOnly, onErase }: ForgotPhraseProps) {
   const { t } = useTranslation();
   const [stage, setStage] = useState<Stage>({ name: "ways" });
-  const [ways, setWays] = useState<{ device: boolean; recoveryKey: boolean } | null>(null);
+  const [ways, setWays] = useState<{ device: boolean; recoveryKey: boolean } | "unreadable" | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -42,7 +44,7 @@ export default function ForgotPhrase({ onBack, onRetry, onUnlock, onErase }: For
     let active = true;
     void Promise.all([hasWebAuthnUnlock(), hasRecoveryKey()])
       .then(([device, recoveryKey]) => { if (active) setWays({ device, recoveryKey }); })
-      .catch(() => { if (active) setWays({ device: false, recoveryKey: false }); });
+      .catch(() => { if (active) setWays("unreadable"); });
     return () => { active = false; };
   }, []);
 
@@ -74,7 +76,12 @@ export default function ForgotPhrase({ onBack, onRetry, onUnlock, onErase }: For
   const putInPlace = async (source: KeySource, passphrase: string) => {
     const masterKey = await changePassphrase(source, passphrase);
     if (masterKey == null) throw new Error("the way back in no longer opens this space");
-    await onUnlock(masterKey);
+    // From here the phrase has changed, so a failure must not say otherwise.
+    try {
+      await onUnlock(masterKey);
+    } catch {
+      onChangedOnly();
+    }
   };
 
   const erase = async () => {
@@ -133,6 +140,15 @@ export default function ForgotPhrase({ onBack, onRetry, onUnlock, onErase }: For
         {failed && <p role="alert" className="mb-3 font-semibold text-destructive">{t("keyUnlock.forgot.failed")}</p>}
         <Button type="button" variant="destructive" size="lg" className="w-full rounded-xl font-semibold" disabled={busy} aria-busy={busy} onClick={() => void erase()}>{t("keyUnlock.forgot.erase")}</Button>
         <TextButton className="mt-3" disabled={busy} onClick={onRetry}>{t("keyUnlock.forgot.keep")}</TextButton>
+      </AuthFrame>
+    );
+  }
+
+  // Never say there is no recovery key, nor offer to erase, when the storage could not be read.
+  if (ways === "unreadable") {
+    return (
+      <AuthFrame key="unreadable" label={t("keyUnlock.forgot.title")} title={t("keyUnlock.forgot.title")} why={t("keyUnlock.errors.localStorage")} mood="wrong" onBack={onBack}>
+        <Button type="button" variant="relief" size="lg" className="w-full" onClick={() => window.location.reload()}>{t("common.retry")}</Button>
       </AuthFrame>
     );
   }

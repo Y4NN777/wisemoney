@@ -58,7 +58,8 @@ export default function RecoveryKeyCard({ prepared, onDone, onLater }: RecoveryK
       ) : (
         <>
           <Button type="button" variant="relief" size="lg" className="w-full" onClick={() => void download()}><Download className="h-4 w-4" aria-hidden="true" />{t("recoveryKey.download")}</Button>
-          <div className="mt-3 flex flex-wrap justify-between gap-x-4">
+          <p className="mt-3 text-sm text-muted-foreground">{t("recoveryKey.active")}</p>
+          <div className="mt-1 flex flex-wrap justify-between gap-x-4">
             <TextButton onClick={() => void keep().then((done) => { if (done) onDone(); })}>{t("recoveryKey.noted")}</TextButton>
             <TextButton onClick={onLater}>{t("recoveryKey.later")}</TextButton>
           </div>

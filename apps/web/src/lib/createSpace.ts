@@ -18,9 +18,10 @@ type NewSpace = {
  * Opening comes after, outside of this: once a recovery key has been given out, nothing undoes the space.
  */
 export async function createSpace({ passphrase, currency, accountName }: NewSpace): Promise<MasterKey> {
+  // Outside the attempt: it refuses when a space exists, and that space is not this one's to undo.
+  const masterKey = await setupMasterKey(passphrase);
   let accountEventId: string | null = null;
   try {
-    const masterKey = await setupMasterKey(passphrase);
     await setStoredBaseCurrency(currency, masterKey);
     // One account from the start, so Home never reads "0 accounts" and the first movement has
     // somewhere to go (onboarding rethink, 2026-09-25).

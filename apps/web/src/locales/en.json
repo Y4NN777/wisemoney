@@ -161,7 +161,8 @@
       "webauthnErrors": {
         "notConfigured": "Device unlock is not set up on this device",
         "failed": "Device unlock failed"
-      }
+      },
+      "alreadyHere": "This device already has a space. Open it with its passphrase."
     },
     "back": "Back",
     "backToOverview": "Back to overview",
@@ -260,7 +261,8 @@
       "keyFile": "Or open its file",
       "keyWrong": "This is not the key of this space.",
       "deviceFailed": "The device did not confirm. Your passphrase has not changed.",
-      "changeFailed": "The passphrase could not be changed. Try again."
+      "changeFailed": "The passphrase could not be changed. Try again.",
+      "changed": "New passphrase saved. Open with it."
     }
   },
   "nav": {
@@ -1661,6 +1663,7 @@
       "exists": "You have one. Making another cancels the old one.",
       "create": "Create a recovery key",
       "replace": "Replace the key"
-    }
+    },
+    "active": "It works once copied, downloaded or written down. With this device, it opens your space."
   }
 }

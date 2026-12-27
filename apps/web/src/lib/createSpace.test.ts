@@ -39,6 +39,13 @@ describe("createSpace", () => {
     expect(calls.deleteKey).toHaveBeenCalledWith("primary");
   });
 
+  it("undoes nothing when a space already exists", async () => {
+    calls.setupMasterKey.mockRejectedValueOnce(new Error("already exists"));
+    await expect(createSpace(space)).rejects.toThrow("already exists");
+    expect(calls.deleteKey).not.toHaveBeenCalled();
+    expect(calls.deleteSettings).not.toHaveBeenCalled();
+  });
+
   it("does not look for an event when the account was never written", async () => {
     calls.createAccount.mockRejectedValueOnce(new Error("storage full"));
     await expect(createSpace(space)).rejects.toThrow("storage full");

@@ -48,13 +48,17 @@ export async function seal(
   // reason as iv: Web Crypto encrypt requires ArrayBuffer-backed BufferSource.
   const plaintextNorm: Uint8Array<ArrayBuffer> = plaintext.slice();
 
-  const buf = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv },
-    masterKey.key,
-    plaintextNorm
-  );
-
-  return { ciphertext: new Uint8Array(buf), iv };
+  try {
+    const buf = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv },
+      masterKey.key,
+      plaintextNorm
+    );
+    return { ciphertext: new Uint8Array(buf), iv };
+  } finally {
+    // The copy may hold key bytes; the caller zeroes its own.
+    plaintextNorm.fill(0);
+  }
 }
 
 /**

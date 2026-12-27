@@ -49,6 +49,11 @@ const { fakeKeyMeta, fakeByoProviderKeys } = vi.hoisted(() => {
       return Promise.resolve(record.id);
     }
 
+    add(record: T): Promise<string> {
+      if (this.store.has(record.id)) return Promise.reject(new Error("already exists"));
+      return this.put(record);
+    }
+
     update(id: string, changes: Partial<T>): Promise<number> {
       const record = this.store.get(id);
       if (record == null) return Promise.resolve(0);
@@ -72,6 +77,7 @@ vi.mock("../db/schema.ts", () => ({
   db: {
     keyMeta: fakeKeyMeta,
     byoProviderKeys: fakeByoProviderKeys,
+    transaction: (_mode: string, _table: unknown, run: () => Promise<unknown>) => run(),
   },
 }));
 

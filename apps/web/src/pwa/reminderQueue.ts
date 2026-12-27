@@ -259,6 +259,15 @@ export class IndexedDbReminderQueue implements ReminderQueueStorage {
     await transactionDone(transaction);
   }
 
+  /** Everything, delivery receipts included: the space is being erased. */
+  async clear(): Promise<void> {
+    const database = await this.openDatabase();
+    const transaction = database.transaction([REMINDER_STORE, DELIVERY_STORE], "readwrite");
+    transaction.objectStore(REMINDER_STORE).clear();
+    transaction.objectStore(DELIVERY_STORE).clear();
+    await transactionDone(transaction);
+  }
+
   async prune(now: number): Promise<void> {
     const database = await this.openDatabase();
     const transaction = database.transaction([REMINDER_STORE, DELIVERY_STORE], "readwrite");
@@ -272,6 +281,10 @@ export class IndexedDbReminderQueue implements ReminderQueueStorage {
     for (const receipt of receipts) if (receipt.expiresAt <= now) deliveries.delete(receipt.id);
     await transactionDone(transaction);
   }
+}
+
+export async function clearReminderQueue(): Promise<void> {
+  await new IndexedDbReminderQueue().clear();
 }
 
 let defaultStorage: ReminderQueueStorage | null = null;

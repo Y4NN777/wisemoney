@@ -1,4 +1,5 @@
 import { db } from "@/db/schema.ts";
+import { clearReminderQueue } from "@/pwa/reminderQueue.ts";
 import { VAULT_HINT_KEY } from "./vaultHint.ts";
 
 const APP_KEY = /^wisemoney/;
@@ -7,10 +8,12 @@ const KEPT_KEY = /^wisemoney(\.theme\.|:last-build|\.help\.admission\.)/;
 
 /**
  * Erases the space on this device for someone who can no longer open it. The database is emptied in
- * one transaction, so it is either all gone or untouched; reminders and preferences follow. The flag
- * that says a space exists goes last: other tabs watch it and close.
+ * one transaction, so it is either all gone or untouched. The reminder queue, which holds names in
+ * clear, goes first: it can be rebuilt from the space if the rest fails. Preferences follow; the flag that
+ * says a space exists goes last: other tabs watch it and close.
  */
 export async function eraseSpace(): Promise<void> {
+  await clearReminderQueue();
   await db.transaction("rw", db.tables, () => Promise.all(db.tables.map((table) => table.clear())));
   try {
     Object.keys(localStorage)

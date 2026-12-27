@@ -2,9 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { KeyMetaRecord } from "../db/schema.ts";
 
 const store = vi.hoisted((): { record: unknown; failUpdate: boolean } => ({ record: undefined, failUpdate: false }));
-vi.mock("../db/schema.ts", () => ({ db: { keyMeta: {
+vi.mock("../db/schema.ts", () => ({ db: { transaction: (_mode: string, _table: unknown, run: () => Promise<unknown>) => run(), keyMeta: {
   get: () => Promise.resolve(store.record),
-  put: (record: unknown) => { store.record = record; return Promise.resolve("primary"); },
+  add: (record: unknown) => {
+    if (store.record != null) return Promise.reject(new Error("already exists"));
+    store.record = record;
+    return Promise.resolve("primary");
+  },
   update: (_id: string, changes: object) => {
     if (store.failUpdate) return Promise.reject(new Error("storage full"));
     store.record = { ...(store.record as object), ...changes };
@@ -110,6 +114,20 @@ describe("forgotten passphrase", () => {
     store.failUpdate = true;
     await expect(changePassphrase({ kind: "recoveryKey", code }, NEW, TEST_PARAMS)).rejects.toThrow("storage full");
     expect(await verifyPassphrase(OLD)).toBe(true);
+  });
+
+  it("never touches a space made in another tab", async () => {
+    await spaceWithARecord();
+    const prepared = (await prepareRecoveryKey(OLD))!;
+    const mine = meta();
+    await expect(setupMasterKey(NEW, TEST_PARAMS)).rejects.toThrow("already exists");
+    expect(meta()).toBe(mine);
+
+    store.record = undefined;
+    await setupMasterKey(NEW, TEST_PARAMS);
+    const theirs = meta();
+    await expect(prepared.save()).rejects.toThrow("replaced");
+    expect(meta()).toBe(theirs);
   });
 
   it("puts a prepared key in force only once saved, and then refuses the one before", async () => {

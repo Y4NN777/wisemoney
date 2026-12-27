@@ -176,6 +176,7 @@ try {
 
   // Second way back: the recovery key, refused when wrong, read from its file.
   const thirdPhrase = "third window market candle";
+  const passingPhrase = "passing garden silver bridge";
   await toForgot();
   await page.getByRole("button", { name: "I have my recovery key", exact: true }).click();
   await page.getByLabel("Paste or type the key", { exact: true }).fill(recoveryKey.replace(/^./, (first) => (first === "2" ? "3" : "2")));
@@ -184,8 +185,30 @@ try {
   await page.screenshot({ path: `${outputDir}/forgot-key-mobile.png` });
   await page.getByLabel("Or open its file", { exact: true }).setInputFiles(recoveryFile);
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await writeNewPhrase(thirdPhrase);
+  await writeNewPhrase(passingPhrase);
   await dataIsReadable();
+  // The phrase changes but opening fails (an unreadable session record): the screen says it has changed.
+  const setSession = async (record) => await page.evaluate(async (value) => await new Promise((resolve, reject) => {
+    const request = indexedDB.open("WiseMoney");
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const transaction = request.result.transaction("authSession", "readwrite");
+      if (value) transaction.objectStore("authSession").put({ id: "primary", ciphertext: new Uint8Array(32), iv: new Uint8Array(12) });
+      else transaction.objectStore("authSession").clear();
+      transaction.oncomplete = () => { request.result.close(); resolve(undefined); };
+      transaction.onerror = () => reject(transaction.error);
+    };
+  }), record);
+  await toForgot();
+  await setSession(true);
+  await page.getByRole("button", { name: "I have my recovery key", exact: true }).click();
+  await page.getByLabel("Paste or type the key", { exact: true }).fill(recoveryKey);
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await writeNewPhrase(thirdPhrase);
+  await page.getByText("New passphrase saved. Open with it.", { exact: true }).waitFor({ timeout: 30_000 });
+  await page.getByRole("heading", { name: "Open WiseMoney", exact: true }).waitFor();
+  await setSession(false);
+
   await page.goto(baseURL, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Use my private passphrase", exact: true }).click();
   await page.getByLabel("Private passphrase", { exact: true }).fill(secondPhrase);
@@ -217,12 +240,22 @@ try {
   await page.getByRole("button", { name: "Erase and start over", exact: true }).click();
   await page.getByRole("heading", { name: "Erase everything on this device?", exact: true }).waitFor();
   await page.screenshot({ path: `${outputDir}/erase-mobile.png`, fullPage: true });
+  await page.evaluate(async () => await new Promise((resolve, reject) => {
+    const request = indexedDB.open("WiseMoneyReminderQueue");
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const transaction = request.result.transaction("reminders", "readwrite");
+      transaction.objectStore("reminders").put({ id: "debt-smoke", kind: "financial", label: "Loan from Moussa", triggerAt: Date.now() + 1e8, expiresAt: Date.now() + 2e8, locale: "en", href: "/", claimUntil: null });
+      transaction.oncomplete = () => { request.result.close(); resolve(undefined); };
+      transaction.onerror = () => reject(transaction.error);
+    };
+  }));
   await page.waitForTimeout(800);
   await page.getByRole("button", { name: "Erase everything", exact: true }).click();
   await page.getByRole("button", { name: "Start", exact: true }).waitFor();
   await otherTab.getByRole("button", { name: "Start", exact: true }).waitFor();
-  const left = await page.evaluate(async () => await new Promise((resolve, reject) => {
-    const request = indexedDB.open("WiseMoney");
+  const recordsIn = async (name) => await page.evaluate(async (databaseName) => await new Promise((resolve, reject) => {
+    const request = indexedDB.open(databaseName);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const database = request.result;
@@ -232,15 +265,34 @@ try {
       for (const name of names) transaction.objectStore(name).count().onsuccess = (event) => { total += event.target.result; };
       transaction.oncomplete = () => { database.close(); resolve(total); };
     };
-  }));
-  assert.equal(left, 0, "erasing the space left records behind");
+  }), name);
+  assert.equal(await recordsIn("WiseMoney"), 0, "erasing the space left records behind");
+  // Reminders carry names in clear, in a database of their own.
+  assert.equal(await recordsIn("WiseMoneyReminderQueue"), 0, "erasing the space left reminders behind");
   await otherTab.close();
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.getByRole("heading", { name: "Your currency", exact: true }).waitFor();
   // The same device can be chosen during setup; the recovery key left for later does not exist.
+  // A second tab that was also setting up is sent to the space that exists instead of replacing it.
+  const lateTab = await context.newPage();
+  await lateTab.goto(baseURL, { waitUntil: "networkidle" });
+  await lateTab.getByRole("button", { name: "Start", exact: true }).click();
+  await lateTab.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.bringToFront();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await writeNewPhrase(passphrase);
   await page.getByRole("heading", { name: "Your recovery key", exact: true }).waitFor({ timeout: 90_000 });
+  await lateTab.bringToFront();
+  const lateField = lateTab.getByRole("textbox", { name: "Private passphrase", exact: true });
+  await lateTab.getByRole("button", { name: "Write my own", exact: true }).click();
+  await lateField.fill(secondPhrase);
+  await lateTab.getByRole("button", { name: "Continue", exact: true }).click();
+  await lateTab.getByRole("heading", { name: "Write it once more", exact: true }).waitFor();
+  await lateField.fill(secondPhrase);
+  await lateTab.getByRole("button", { name: "Open", exact: true }).click();
+  await lateTab.getByRole("heading", { name: "Open WiseMoney", exact: true }).waitFor({ timeout: 60_000 });
+  await lateTab.close();
+  await page.bringToFront();
   await page.getByRole("button", { name: "Later", exact: true }).click();
   await page.getByRole("button", { name: "Use this device", exact: true }).click();
   await page.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 90_000 });

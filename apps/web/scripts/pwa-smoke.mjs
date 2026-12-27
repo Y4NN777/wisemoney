@@ -757,8 +757,8 @@ try {
   const unlockLanguageBox = await appPage.getByRole("group", { name: "Choose language", exact: true }).boundingBox();
   assert.ok(unlockLanguageBox != null && unlockLanguageBox.width <= 96,
     "mobile unlock language switcher is not compact");
-  assert.ok(await appPage.locator('main svg[aria-label^="WiseMoney"]').count() <= 1,
-    "unlock screen repeats the WiseMoney logo");
+  assert.equal(await appPage.locator('main svg[aria-label^="WiseMoney"]').count(), 0,
+    "the unlock screen shows the logo besides the hare");
   assert.equal(await appPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
     "mobile unlock header has horizontal overflow");
   await appPage.screenshot({ path: `${outputDir}/unlock-mobile-dark.png`, fullPage: true });

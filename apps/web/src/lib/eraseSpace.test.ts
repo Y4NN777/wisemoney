@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const tables = vi.hoisted(() => [{ clear: vi.fn() }, { clear: vi.fn() }]);
 const transaction = vi.hoisted(() => vi.fn());
 vi.mock("@/db/schema.ts", () => ({ db: { tables, transaction } }));
+const clearReminderQueue = vi.hoisted(() => vi.fn());
+vi.mock("@/pwa/reminderQueue.ts", () => ({ clearReminderQueue }));
 import { eraseSpace } from "./eraseSpace.ts";
 
 const OURS = {
@@ -23,8 +25,15 @@ describe("eraseSpace", () => {
   it("empties every table in one transaction and forgets what is about the person", async () => {
     await eraseSpace();
     expect(transaction).toHaveBeenCalledWith("rw", tables, expect.any(Function));
+    expect(clearReminderQueue).toHaveBeenCalledOnce();
     for (const table of tables) expect(table.clear).toHaveBeenCalledOnce();
     expect({ ...localStorage }).toEqual(KEPT);
+  });
+
+  it("erases nothing when the reminders could not be", async () => {
+    clearReminderQueue.mockRejectedValueOnce(new Error("blocked"));
+    await expect(eraseSpace()).rejects.toThrow("blocked");
+    expect(transaction).not.toHaveBeenCalled();
   });
 
   it("touches nothing else when the database could not be emptied", async () => {

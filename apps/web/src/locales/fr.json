@@ -161,7 +161,8 @@
       "webauthnErrors": {
         "notConfigured": "Le déverrouillage de l’appareil n’est pas activé sur cet appareil",
         "failed": "Échec du déverrouillage de l'appareil"
-      }
+      },
+      "alreadyHere": "Un espace existe déjà sur cet appareil. Ouvrez-le avec sa phrase."
     },
     "back": "Retour",
     "backToOverview": "Retour à la présentation",
@@ -260,7 +261,8 @@
       "keyFile": "Ou ouvrez son fichier",
       "keyWrong": "Ce n’est pas la clé de cet espace.",
       "deviceFailed": "L’appareil n’a pas confirmé. Votre phrase n’a pas changé.",
-      "changeFailed": "Échec du changement de phrase. Réessayez."
+      "changeFailed": "Échec du changement de phrase. Réessayez.",
+      "changed": "Nouvelle phrase enregistrée. Ouvrez avec elle."
     }
   },
   "nav": {
@@ -1661,6 +1663,7 @@
       "exists": "Vous en avez une. En créer une autre annule l’ancienne.",
       "create": "Créer une clé de secours",
       "replace": "Remplacer la clé"
-    }
+    },
+    "active": "Elle marche une fois copiée, téléchargée ou notée. Avec cet appareil, elle ouvre votre espace."
   }
 }

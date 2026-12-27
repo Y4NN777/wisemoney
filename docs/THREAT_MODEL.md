@@ -317,17 +317,16 @@ INV-PERS-02, INV-KEY-03.
 - **Threat S-KEY-01.** WebAuthn is the day-to-day unlock convenience layer (not
   the root of trust). If the authenticator is cloned (platform authenticator
   backup, iCloud Keychain sync) or the device OS is compromised, an attacker can
-  unlock the session. WebAuthn was chosen as a convenience layer; the passphrase
-  remains the cryptographic root. This threat is mitigated by the design: losing
+  unlock the session. WebAuthn opens the space without the passphrase. This threat is mitigated by the design: losing
   the device does not lose the data to the attacker unless they also have the
   passphrase (because the WebAuthn-wrapped key is stored on the same device; an
   attacker with physical device access and OS compromise can reach the wrapped
   key, but they still need the WebAuthn authenticator gesture or to bypass the OS
   biometric).
   - **Residual risk (accepted):** platform authenticator sync (e.g. iCloud
-    Keychain) could carry the wrapped key to other devices. Users should be told
-    the passphrase is the only root of trust and the WebAuthn wrap is a
-    convenience, not a second factor in the cryptographic sense.
+    Keychain) could carry the wrapped key to other devices. The WebAuthn wrap
+    opens the space on its own and can set a new passphrase (ADR-0019); it is a way
+    in, not a second factor in the cryptographic sense.
 
 #### T — Tampering: weak passphrase attack
 
@@ -338,8 +337,8 @@ INV-PERS-02, INV-KEY-03.
   disk or cloud storage unencrypted, can be attacked offline at leisure with no
   rate limiting.
 - **Mitigation:** enforce a minimum passphrase quality bar in the UI (length +
-  basic entropy check). Offer a recovery key and device unlock at setup, and say
-  what losing all of them means (ADR-0019). Argon2id parameters
+  basic entropy check). Offer a recovery key and device unlock at setup
+  (ADR-0019). Argon2id parameters
   must be tuned to current hardware: suggest memory ≥ 64 MiB, time ≥ 3, as a
   starting floor; tune upward on target hardware.
 
@@ -366,14 +365,14 @@ INV-PERS-02, INV-KEY-03.
   replaced with this device's screen lock or with the recovery key. With neither, the
   encrypted IndexedDB store is unrecoverable and only the JSON export (INV-PERS-03)
   brings the data back.
-- **Threat I-KEY-06 (accepted).** Someone holding both the recovery key and the device
-  can open the space. The key is 130 random bits, never stored in clear, and can be
-  replaced. The master key is not rotated: an old copy of the storage still opens with
-  the passphrase or recovery key of that time.
   - **Implementation requirement:** the app must actively prompt the user to
     export regularly, and the export prompt must make the irreversibility of
     passphrase loss unambiguous. This is not a post-MVP concern; it belongs in
     the initial onboarding and in-app nudges.
+- **Threat I-KEY-06 (accepted).** Someone holding both the recovery key and the device
+  can open the space. The key is 130 random bits, never stored in clear, and can be
+  replaced. The master key is not rotated: an old copy of the storage still opens with
+  the passphrase or recovery key of that time.
 
 ---
 
@@ -407,7 +406,7 @@ INV-PERS-02, INV-KEY-03.
 every transaction, amount, date, merchant, note, category, balance, goal, and
 budget. It is the most complete snapshot of the user's financial life in a single
 file, and it sits on the filesystem or cloud storage **in plaintext**. The export
-is also the sole recovery path (INV-PERS-03).
+is also the only way back after a lost device (INV-PERS-03).
 
 - **Threat I-EXPORT-01 (High).** An unencrypted JSON export on a cloud storage
   service (iCloud Drive, Google Drive, Dropbox) is accessible to the cloud

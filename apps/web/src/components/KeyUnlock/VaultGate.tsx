@@ -146,6 +146,28 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
     setFlow("landing");
   };
 
+  /** Sends the person to unlock when this device holds a space after all; false when it holds none. */
+  const goToExistingSpace = async (message: string): Promise<boolean> => {
+    const meta = await db.keyMeta.get("primary");
+    if (meta == null) return false;
+    const unlockFlow = meta.webAuthnHandle != null ? "unlock-webauthn" : "unlock-passphrase";
+    writeVaultHint(true);
+    setError(null);
+    setVaultUnlockFlow(unlockFlow);
+    setFlow(unlockFlow);
+    toast(message);
+    return true;
+  };
+
+  const create = async (passphrase: string, currency: string) => {
+    try {
+      return await createSpace({ passphrase, currency, accountName: t("captureSheet.cashName") });
+    } catch (createError) {
+      await goToExistingSpace(t("keyUnlock.unlock.alreadyHere"));
+      throw createError;
+    }
+  };
+
   const forgot = () => { setError(null); setFlow("forgot"); };
 
   const start = () => setFlow(vaultUnlockFlow);
@@ -178,13 +200,14 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
         onBack={() => setFlow("landing")}
         onCreateNew={() => setFlow("setup")}
         onReady={openVault}
+        onExisting={() => goToExistingSpace(t("keyUnlock.unlock.alreadyHere"))}
         error={error}
         setError={setError}
       />
     );
   } else if (flow === "setup") {
     content = (
-      <SetupFlow onBack={() => setFlow("landing")} onCreate={(passphrase, currency) => createSpace({ passphrase, currency, accountName: t("captureSheet.cashName") })} onReady={openVault} />
+      <SetupFlow onBack={() => setFlow("landing")} onCreate={create} onReady={openVault} />
     );
   } else if (flow === "unlock-passphrase") {
     content = (
@@ -197,7 +220,7 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
       />
     );
   } else if (flow === "forgot") {
-    content = <ForgotPhrase onBack={() => setFlow("landing")} onRetry={() => setFlow(vaultUnlockFlow)} onUnlock={openVault} onErase={eraseAndStartOver} />;
+    content = <ForgotPhrase onBack={() => setFlow("landing")} onRetry={() => setFlow(vaultUnlockFlow)} onUnlock={openVault} onChangedOnly={() => void goToExistingSpace(t("keyUnlock.forgot.changed"))} onErase={eraseAndStartOver} />;
   } else if (flow === "unlock-webauthn") {
     content = (
       <WebAuthnUnlock
@@ -223,11 +246,13 @@ type RestoreWorkspaceProps = {
   onBack: () => void;
   onCreateNew: () => void;
   onReady: (masterKey: MasterKey) => Promise<void>;
+  /** Goes to unlock when a space is there: restored but not opened, or made in another tab. */
+  onExisting: () => Promise<boolean>;
   error: string | null;
   setError: (e: string | null) => void;
 };
 
-function RestoreWorkspace({ onBack, onCreateNew, onReady, error, setError }: RestoreWorkspaceProps) {
+function RestoreWorkspace({ onBack, onCreateNew, onReady, onExisting, error, setError }: RestoreWorkspaceProps) {
   const { t } = useTranslation();
   const [passphrase, setPassphrase] = useState("");
   const [confirmPassphrase, setConfirmPassphrase] = useState("");
@@ -260,21 +285,16 @@ function RestoreWorkspace({ onBack, onCreateNew, onReady, error, setError }: Res
     setSubmitting(true);
     void (async () => {
       try {
-        const previousKeyMeta = await db.keyMeta.get("primary");
         const mk = await setupMasterKey(tidyPhrase(passphrase));
         try {
           await importJSON(file, mk, exportPassphrase.trim().length > 0 ? exportPassphrase.trim() : undefined);
         } catch (importError) {
-          if (previousKeyMeta == null) {
-            await db.keyMeta.delete("primary");
-          } else {
-            await db.keyMeta.put(previousKeyMeta);
-          }
+          await db.keyMeta.delete("primary");
           throw importError;
         }
         await onReady(mk);
       } catch {
-        setError(t("keyUnlock.restore.errors.failed"));
+        if (!(await onExisting().catch(() => false))) setError(t("keyUnlock.restore.errors.failed"));
       } finally {
         setSubmitting(false);
       }
