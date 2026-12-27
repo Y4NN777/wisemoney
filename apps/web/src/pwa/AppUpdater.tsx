@@ -44,7 +44,9 @@ function useUpdateChecks(registration: ServiceWorkerRegistration | null): void {
 export default function AppUpdater({ vaultUnlocked }: { vaultUnlocked: boolean }) {
   const { t } = useTranslation();
   const [registration, setRegistration] = useState<ServiceWorkerRegistration | null>(null);
-  const [ready, setReady] = useState(false);
+  /** Counts the times a version became ready, so a takeover asks again after "Later". */
+  const [readyCount, setReadyCount] = useState(0);
+  const markReady = useCallback(() => setReadyCount((count) => count + 1), []);
   const reloadOnTakeover = useRef(false);
   const declined = useRef(false);
 
@@ -55,7 +57,7 @@ export default function AppUpdater({ vaultUnlocked }: { vaultUnlocked: boolean }
       setRegistration(registered);
       notifyReminderQueueUpdated(registered);
       void registerReminderPeriodicSync(registered);
-      watchForNewVersion(registered, () => navigator.serviceWorker.controller != null, () => setReady(true));
+      watchForNewVersion(registered, () => navigator.serviceWorker.controller != null, markReady);
     },
     // Without this callback the plugin reloads the page when a new worker takes control.
     onNeedReload() {},
@@ -67,13 +69,17 @@ export default function AppUpdater({ vaultUnlocked }: { vaultUnlocked: boolean }
     let controlled = navigator.serviceWorker.controller != null;
     const onTakeover = () => {
       if (reloadOnTakeover.current) window.location.reload();
-      // Another window installed it: this page now runs old code, so it needs a reload too.
-      else if (controlled) setReady(true);
+      // Another window installed it and the old files are gone: this page must reload soon, so it asks
+      // again even after "Later".
+      else if (controlled) {
+        declined.current = false;
+        markReady();
+      }
       controlled = true;
     };
     navigator.serviceWorker.addEventListener("controllerchange", onTakeover);
     return () => navigator.serviceWorker.removeEventListener("controllerchange", onTakeover);
-  }, []);
+  }, [markReady]);
 
   const install = useCallback(() => {
     const waiting = registration?.waiting;
@@ -94,7 +100,7 @@ export default function AppUpdater({ vaultUnlocked }: { vaultUnlocked: boolean }
       declined.current = false;
     }
     wasUnlocked.current = unlocked;
-    if (!ready) return;
+    if (readyCount === 0) return;
     const step = updateStep({ touched: touch.touched(), unlocked });
     if (step === "install") install();
     else if (step === "offer" && !declined.current) {
@@ -108,7 +114,7 @@ export default function AppUpdater({ vaultUnlocked }: { vaultUnlocked: boolean }
       });
     }
     else if (step === "wait") toast.dismiss(OFFER_TOAST_ID);
-  }, [install, ready, t, vaultUnlocked]);
+  }, [install, readyCount, t, vaultUnlocked]);
 
   useEffect(() => {
     if (!vaultUnlocked || !takeUpdateNotice(currentBuildId())) return;

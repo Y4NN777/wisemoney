@@ -89,12 +89,12 @@ try {
   assert.equal(await noVersionWaits(page), true, "the version is still waiting after Update");
 
   // 4. Back in the space, a version that arrives mid-session is offered there and then.
-  const open = async () => {
+  const open = async (landing) => {
     await page.getByRole("textbox", { name: "Private passphrase", exact: true }).fill("river candle mango drum");
     await page.getByRole("button", { name: "Open", exact: true }).click();
-    await page.getByRole("heading", { name: "To get started", exact: true }).waitFor({ timeout: 90_000 });
+    await landing.waitFor({ timeout: 90_000 });
   };
-  await open();
+  await open(page.getByRole("heading", { name: "To get started", exact: true }));
   await mark(page);
   version = 4;
   await checkNow(page);
@@ -117,6 +117,18 @@ try {
   await reloaded(page);
   await page.getByRole("heading", { name: "Open WiseMoney", exact: true }).waitFor();
   assert.equal(await noVersionWaits(page), true, "the version put off did not install on lock");
+
+  // 6. Put off here, then installed by a second window: the old files are gone, so it is offered again.
+  await open(page.getByText("Security and session", { exact: true }).first());
+  await mark(page);
+  version = 5;
+  await checkNow(page);
+  await page.getByRole("button", { name: "Later", exact: true }).click({ timeout: 30_000 });
+  await page.getByText("A new version is ready", { exact: true }).waitFor({ state: "detached" });
+  const second = await context.newPage();
+  await second.goto(baseURL);
+  await page.getByText("A new version is ready", { exact: true }).waitFor({ timeout: 30_000 });
+  assert.equal(await page.evaluate(() => window.__samePage), true, "a second window reloaded an open space");
 
   console.log(`Update smoke test passed. Screenshots: ${outputDir}`);
 } finally {
