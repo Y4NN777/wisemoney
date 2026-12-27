@@ -28,7 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   passphrase of four suggested words to write down, then one word to tap back.
   Writing your own stays possible. Opening forgives stray spaces and capitals.
 - **Opening and restoring** — same look as the setup, with the hare; the restore
-  screen keeps only its form.
+  screen keeps only its form. On a computer, these screens and the setup use the
+  whole window: the form on the left, the hare on the right.
 
 ## [1.3.1] - 2026-10-30
 

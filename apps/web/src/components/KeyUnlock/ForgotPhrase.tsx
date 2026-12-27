@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 import AuthFrame, { TextButton } from "./AuthFrame.tsx";
+
+/** Long enough to swallow the second click of a double click, too short to be noticed. */
+const ARMING_MS = 700;
 
 type ForgotPhraseProps = {
   onBack: () => void;
@@ -17,7 +20,10 @@ export default function ForgotPhrase({ onBack, onRetry, onErase }: ForgotPhraseP
   const [erasing, setErasing] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  const askedAt = useRef(0);
+
   const erase = async () => {
+    if (performance.now() - askedAt.current < ARMING_MS) return;
     setFailed(false);
     setErasing(true);
     try {
@@ -32,13 +38,11 @@ export default function ForgotPhrase({ onBack, onRetry, onErase }: ForgotPhraseP
     return (
       <AuthFrame label={t("keyUnlock.forgot.title")} title={t("keyUnlock.forgot.title")} why={t("keyUnlock.forgot.why")} mood="kind" onBack={onBack}>
         <Button type="button" variant="relief" size="lg" className="w-full" onClick={onRetry}>{t("keyUnlock.forgot.retry")}</Button>
-        <TextButton className="mt-3" onClick={() => setConfirming(true)}>{t("keyUnlock.forgot.startOver")}</TextButton>
+        <TextButton className="mt-3" onClick={() => { askedAt.current = performance.now(); setConfirming(true); }}>{t("keyUnlock.forgot.startOver")}</TextButton>
       </AuthFrame>
     );
   }
 
-  // The erase button takes the place of "try again" and keeping takes the place of "start over",
-  // so a double tap on the first screen never erases.
   return (
     <AuthFrame label={t("keyUnlock.forgot.confirmTitle")} title={t("keyUnlock.forgot.confirmTitle")} why={t("keyUnlock.forgot.confirmWhy")} mood="warn" onBack={onBack}>
       {failed && <p role="alert" className="mb-3 font-semibold text-destructive">{t("keyUnlock.forgot.failed")}</p>}

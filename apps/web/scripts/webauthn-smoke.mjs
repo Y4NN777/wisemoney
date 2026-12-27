@@ -118,14 +118,18 @@ try {
 
   // Forgotten passphrase: keeping changes nothing; erasing empties the device and starts over.
   await page.reload({ waitUntil: "networkidle" });
-  const reachErase = async () => {
-    await page.getByRole("button", { name: "Use my private passphrase", exact: true }).click();
-    await page.getByRole("button", { name: "Forgot your passphrase?", exact: true }).click();
-    // A double tap lands on "Keep my data", never on the erase button.
-    await page.getByRole("button", { name: "Erase and start over", exact: true }).dblclick();
-  };
-  await reachErase();
+  // A double click never erases, wherever the second click lands (its place depends on the text's length).
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: "Use my private passphrase", exact: true }).click();
+  await page.getByRole("button", { name: "Forgot your passphrase?", exact: true }).click();
+  await page.getByRole("button", { name: "Erase and start over", exact: true }).click();
+  // The worst case on purpose: the second click right on the erase button.
+  await page.getByRole("button", { name: "Erase everything", exact: true }).click();
+  await page.waitForTimeout(800);
+  await page.getByRole("heading", { name: "Erase everything on this device?", exact: true }).waitFor({ timeout: 2_000 });
+  await page.getByRole("button", { name: "Keep my data", exact: true }).click();
   await page.getByRole("heading", { name: "Open WiseMoney", exact: true }).waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
   const otherTab = await context.newPage();
   await otherTab.goto(baseURL, { waitUntil: "networkidle" });
   await otherTab.getByRole("heading", { name: "Open WiseMoney", exact: true }).waitFor();
@@ -134,6 +138,7 @@ try {
   await page.getByRole("button", { name: "Erase and start over", exact: true }).click();
   await page.getByRole("heading", { name: "Erase everything on this device?", exact: true }).waitFor();
   await page.screenshot({ path: `${outputDir}/erase-mobile.png`, fullPage: true });
+  await page.waitForTimeout(800);
   await page.getByRole("button", { name: "Erase everything", exact: true }).click();
   await page.getByRole("button", { name: "Start", exact: true }).waitFor();
   await otherTab.getByRole("button", { name: "Start", exact: true }).waitFor();

@@ -2,15 +2,13 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { ArrowLeft, Check, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { DEFAULT_BASE_CURRENCY, guessBaseCurrency } from "../../domain/currencyStore.ts";
-import { useHideWiseBotLauncher } from "../../help/WiseBotProvider.tsx";
 import { askOneWord, isPhraseStrongEnough, suggestPhrase, tidyPhrase, type PhraseCheck } from "../../lib/privatePhrase.ts";
-import Hare from "../../mascot/Hare.tsx";
 import type { HareMood } from "../../mascot/hareRig.ts";
 import { currencyName } from "../../types/currencyNames.ts";
 import { currencyOptions } from "../../types/currencyOptions.ts";
 import { Button } from "../ui/button.tsx";
 import { ChoiceButton } from "../ui/choice-button.tsx";
-import { TextButton } from "./AuthFrame.tsx";
+import { StageLayout, TextButton } from "./AuthFrame.tsx";
 import PassphraseInput from "./PassphraseInput.tsx";
 
 const STEP_COUNT = 2;
@@ -34,7 +32,6 @@ type SetupFlowProps = {
 export default function SetupFlow({ onBack, onCreate }: SetupFlowProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? i18n.language;
-  useHideWiseBotLauncher();
 
   const guessed = useMemo(() => guessBaseCurrency(typeof navigator === "undefined" ? [] : navigator.languages), []);
   const [currency, setCurrency] = useState(guessed);
@@ -193,7 +190,7 @@ type SetupFrameProps = {
   step: number;
   title: string;
   why?: string | undefined;
-  /** Leaves the hare out when absent: the phrase is the only thing to look at. */
+  /** Leaves the hare out on a phone when absent: the phrase is the only thing to look at. */
   mood?: HareMood;
   busy?: boolean;
   onBack: () => void;
@@ -209,9 +206,13 @@ function SetupFrame({ step, title, why, mood, busy = false, onBack, children }: 
   }, [title]);
 
   return (
-    <main aria-label={t("keyUnlock.setup.aria")} aria-busy={busy} className="woven-top min-h-dvh bg-background px-5 pb-8 pt-4 text-foreground md:pt-[7vh]">
-      <div className="mx-auto w-full max-w-[30rem]">
-        <div className="-ml-3 mb-3 flex items-center gap-3">
+    <StageLayout
+      label={t("keyUnlock.setup.aria")}
+      busy={busy}
+      mood={mood ?? "tell"}
+      hareOnPhone={mood != null}
+      header={(
+        <div className="-ml-3 flex max-w-[31rem] items-center gap-3">
           <Button type="button" variant="ghost" size="icon" onClick={onBack} disabled={busy} aria-label={t("keyUnlock.setup.back")}>
             <ArrowLeft aria-hidden="true" />
           </Button>
@@ -221,15 +222,15 @@ function SetupFrame({ step, title, why, mood, busy = false, onBack, children }: 
             ))}
           </div>
         </div>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 ref={heading} tabIndex={-1} className="text-balance text-[1.75rem] font-bold leading-tight tracking-tight outline-none md:text-4xl">{title}</h1>
-            {why != null && <p className="mt-2 text-[0.9375rem] text-muted-foreground">{why}</p>}
-          </div>
-          {mood != null && <Hare mood={mood} className="h-[131px]" />}
-        </div>
-        {children}
-      </div>
-    </main>
+      )}
+      heading={(
+        <>
+          <h1 ref={heading} tabIndex={-1} className="text-balance text-[1.75rem] font-bold leading-tight tracking-tight outline-none md:text-[2.75rem]">{title}</h1>
+          {why != null && <p className="mt-2 text-[0.9375rem] text-muted-foreground md:text-base">{why}</p>}
+        </>
+      )}
+    >
+      {children}
+    </StageLayout>
   );
 }

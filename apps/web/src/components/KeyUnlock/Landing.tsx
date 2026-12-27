@@ -1,10 +1,9 @@
-import { HelpCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 import Logo from "../Logo.tsx";
-import { openHelp } from "../../help/navigation.ts";
 import { useHideWiseBotLauncher } from "../../help/WiseBotProvider.tsx";
 import HareShow from "../../mascot/HareShow.tsx";
+import HelpButton from "../HelpButton.tsx";
 import LanguageToggle from "../LanguageToggle.tsx";
 
 type LandingOnboardingProps = {
@@ -32,9 +31,7 @@ export default function LandingOnboarding({ onStart, onRestore, hasVault, busy =
         <header className="flex items-center justify-between gap-3">
           <Logo variant="icon" className="h-12 w-12" />
           <div className="flex items-center gap-2">
-            <Button type="button" variant="ghost" size="icon" className="h-12 w-12 rounded-[14px] border-2 border-border bg-card shadow-[0_3px_0_var(--border)]" onClick={() => openHelp()} aria-label={t("helpPage.open")}>
-              <HelpCircle aria-hidden="true" />
-            </Button>
+            <HelpButton />
             <LanguageToggle />
           </div>
         </header>

@@ -287,7 +287,7 @@ function RestoreWorkspace({ onBack, onCreateNew, onReady, error, setError }: Res
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="restore-file">{t("keyUnlock.restore.fileLabel")}</Label>
-          <Input id="restore-file" ref={fileInputRef} type="file" accept=".json,.wmexport" />
+          <Input id="restore-file" ref={fileInputRef} type="file" accept=".json,.wmexport" className="h-12 py-2.5" />
         </div>
         <div className="space-y-2">
           <Label htmlFor="restore-export-passphrase">{t("keyUnlock.restore.exportPassphrase")}</Label>
