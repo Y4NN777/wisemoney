@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 
-type CategoryLike = {
+export type CategoryLike = {
   name: string;
   isSystemDefault: boolean;
 };
@@ -43,8 +43,12 @@ const categoryKeys: Record<string, string> = {
   "Autres revenus": "otherIncome",
 };
 
+/** The built-in category behind a stored name, in either language; undefined for a category of one's own. */
+export function systemCategoryKey(category: CategoryLike): string | undefined {
+  return category.isSystemDefault ? categoryKeys[category.name] : undefined;
+}
+
 export function categoryDisplayName(category: CategoryLike, t: TFunction): string {
-  if (!category.isSystemDefault) return category.name;
-  const key = categoryKeys[category.name];
+  const key = systemCategoryKey(category);
   return key == null ? category.name : t(`systemCategories.${key}`);
 }

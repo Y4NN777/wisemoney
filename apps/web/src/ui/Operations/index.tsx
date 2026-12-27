@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, CalendarDays, Download, ListFilter, Pencil, PiggyBank, Repeat2, Search, Trash2, X } from "lucide-react";
+import { CalendarDays, Download, ListFilter, Search, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { filterFinancialOperations, groupOperationsByLocalDay, operationAmountForAccount, operationEffect, summarizeMonthlyActivity } from "../../analytics/operations.ts";
+import { filterFinancialOperations, groupOperationsByLocalDay, summarizeMonthlyActivity } from "../../analytics/operations.ts";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card.tsx";
 import { CollapsibleCard } from "../../components/ui/collapsible-card.tsx";
 import { Input } from "../../components/ui/input.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select.tsx";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "../../components/ui/sheet.tsx";
-import type { FinancialOperation, FinancialOperationKind } from "../../domain/financialOperations.ts";
-import { useFinancialOperations, useFinancialState, useTransactionsInRange } from "../../hooks/useFinancialState.ts";
-import { TransactionEditDialogs, useTransactionEditing } from "../../components/TransactionEditing/index.tsx";
+import { operationNature } from "../../components/Movements/describe.ts";
+import MovementRow from "../../components/Movements/MovementRow.tsx";
+import MovementSheet from "../../components/Movements/MovementSheet.tsx";
+import type { FinancialOperation } from "../../domain/financialOperations.ts";
+import { useFinancialOperations, useFinancialState } from "../../hooks/useFinancialState.ts";
 import { categoryDisplayName } from "../../lib/categoryName.ts";
-import { formatMoney, formatSignedMoney } from "../../types/money.ts";
+import { formatSignedMoney } from "../../types/money.ts";
 import { parseOperationsSearch, Route, type OperationsSearch } from "../../routes/operations.tsx";
 import { ACTIVITY_PRESETS, getActivityPresetBounds, type ActivityPreset } from "../../analytics/dateRanges.ts";
 import { Skeleton } from "../../components/ui/skeleton.tsx";
@@ -33,58 +34,6 @@ function inputTimestamp(value: string, endOfDay: boolean): number | undefined {
   const day = Number(value.slice(8, 10));
   const date = new Date(year, month - 1, day, endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0, endOfDay ? 999 : 0);
   return Number.isNaN(date.getTime()) ? undefined : date.getTime();
-}
-
-function operationIcon(kind: FinancialOperationKind) {
-  if (kind === "income") return ArrowDownLeft;
-  if (kind === "expense" || kind === "planned_expense") return ArrowUpRight;
-  if (kind === "transfer") return ArrowRightLeft;
-  if (kind === "goal_contribution") return PiggyBank;
-  return Repeat2;
-}
-
-function operationTone(operation: FinancialOperation, accountId: string | null): string {
-  const effect = operationEffect(operation, accountId);
-  if (effect === "incoming") return "border-positive/30 bg-positive-wash text-positive";
-  if (effect === "outgoing") return "border-negative/30 bg-negative-wash text-negative";
-  return "border-border bg-accent text-ocean-dark";
-}
-
-export function operationTitle(operation: FinancialOperation, snapshot: NonNullable<ReturnType<typeof useFinancialState>["data"]>, t: ReturnType<typeof useTranslation>["t"]): string {
-  if (operation.kind === "transfer") {
-    if (operation.isLegacyExternal) return operation.externalDestination ?? t("operations.uncategorized");
-    const from = snapshot.accounts.find((account) => account.id === operation.accountId)?.name ?? t("dashboard.unknownAccount");
-    const to = snapshot.accounts.find((account) => account.id === operation.toAccountId)?.name ?? operation.externalDestination ?? t("dashboard.externalAccount");
-    return `${from} → ${to}`;
-  }
-  if (operation.kind === "goal_contribution") {
-    return snapshot.goals.find((goal) => goal.id === operation.goalId)?.name ?? t("common.unknown");
-  }
-  if (operation.merchant != null) return operation.merchant;
-  if (operation.note.trim() !== "") return operation.note;
-  const category = snapshot.categories.find((item) => item.id === operation.categoryId);
-  return category == null ? t(`operations.kinds.${operation.kind}`) : categoryDisplayName(category, t);
-}
-
-function operationContext(operation: FinancialOperation, snapshot: NonNullable<ReturnType<typeof useFinancialState>["data"]>, t: ReturnType<typeof useTranslation>["t"]): string {
-  const values: string[] = [t(`operations.kinds.${operation.isLegacyExternal ? "expense" : operation.kind}`)];
-  const account = snapshot.accounts.find((item) => item.id === operation.accountId)?.name;
-  const category = snapshot.categories.find((item) => item.id === operation.categoryId);
-  if (account != null) values.push(account);
-  if (category != null) values.push(categoryDisplayName(category, t));
-  return values.join(" · ");
-}
-
-function OperationAmount({ operation, accountId }: { operation: FinancialOperation; accountId: string | null }) {
-  const amount = operationAmountForAccount(operation, accountId);
-  if (amount == null) return null;
-  const effect = operationEffect(operation, accountId);
-  const signed = effect === "incoming" ? "+" : effect === "outgoing" ? "−" : "";
-  return (
-    <span className={`col-start-2 min-w-0 break-words text-sm font-semibold tabular-nums sm:col-start-auto sm:shrink-0 ${effect === "incoming" ? "text-positive" : effect === "outgoing" ? "text-negative" : "text-foreground"}`}>
-      {signed}{formatMoney({ minorUnits: Math.abs(amount.minorUnits), currency: amount.currency })}
-    </span>
-  );
 }
 
 function downloadBlob(blob: Blob, filename: string): void {
@@ -117,13 +66,6 @@ export default function Operations() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [exporting, setExporting] = useState<"csv" | "xlsx" | null>(null);
   const snapshot = snapshotQuery.data;
-  // An income or expense can be corrected or deleted from its detail sheet. An operation's id is
-  // its transaction event id, so the editable record is looked up by that id; transfers and goal
-  // contributions have no such record and stay read-only.
-  const editing = useTransactionEditing();
-  const transactionsQuery = useTransactionsInRange(0, snapshot?.asOfTimestamp ?? 0);
-  const transactionsById = useMemo(() => new Map((transactionsQuery.data ?? []).map((transaction) => [transaction.id, transaction])), [transactionsQuery.data]);
-  const selectedTransaction = selected == null ? null : transactionsById.get(selected.id) ?? null;
 
   const index = useMemo(() => ({
     accounts: Object.fromEntries((snapshot?.accounts ?? []).map((item) => [item.id, item.name])),
@@ -185,15 +127,15 @@ export default function Operations() {
 
   return (
     <main aria-label={t("operations.title")} className="app-page">
-      <header className="page-head">
+      <header className="flex items-center justify-between gap-3">
         <div>
           <h1 className="page-title">{t("operations.title")}</h1>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={exporting != null} onClick={() => { void handleExport("csv"); }}>
+        <div className="flex gap-1">
+          <Button type="button" variant="ghost" size="sm" disabled={exporting != null} onClick={() => { void handleExport("csv"); }}>
             <Download className="mr-1 h-4 w-4" />CSV
           </Button>
-          <Button type="button" variant="outline" size="sm" disabled={exporting != null} onClick={() => { void handleExport("xlsx"); }}>
+          <Button type="button" variant="ghost" size="sm" disabled={exporting != null} onClick={() => { void handleExport("xlsx"); }}>
             <Download className="mr-1 h-4 w-4" />XLSX
           </Button>
         </div>
@@ -215,16 +157,16 @@ export default function Operations() {
       </div>
 
       <CollapsibleCard defaultOpen title={t("operations.summary")} contentClassName="p-3 pt-0">
-        <div className="grid divide-y divide-border overflow-hidden rounded-lg border border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="divide-y divide-border sm:grid sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {([
           // Signed as on Home: money in carries "+", money out a minus sign.
           { key: "received", amount: totals.received, tone: totals.received.minorUnits > 0 ? "text-positive" : "text-foreground" },
           { key: "spent", amount: { minorUnits: -totals.spent.minorUnits, currency: totals.spent.currency }, tone: totals.spent.minorUnits > 0 ? "text-negative" : "text-foreground" },
           { key: "difference", amount: totals.difference, tone: "text-foreground" },
         ] as const).map((item) => (
-          <div key={item.key} className="p-4">
-            <p className="text-xs font-medium text-muted-foreground">{t(`operations.${item.key}`)}</p>
-            <p className={`mt-1 text-xl font-semibold tabular-nums ${item.tone}`}>
+          <div key={item.key} className="flex min-w-0 items-baseline justify-between gap-3 px-1 py-3 sm:block sm:px-3 sm:py-0">
+            <p className="text-sm text-muted-foreground">{t(`operations.${item.key}`)}</p>
+            <p className={`break-words font-bold tabular-nums sm:mt-1 sm:text-xl ${item.tone}`}>
               {formatSignedMoney(item.amount)}
             </p>
           </div>
@@ -294,16 +236,8 @@ export default function Operations() {
                 <span className="tabular-nums">{t("operations.daySubtotal", { amount: formatSignedMoney(groupTotals.difference) })}</span>
               </h2>
               <ul>{group.operations.map((operation) => {
-                const Icon = operationIcon(operation.kind);
-                return (
-                  <li key={operation.id} className="border-b border-border last:border-b-0">
-                    <button type="button" onClick={() => setSelected(operation)} className="interactive-surface grid w-full grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-3 text-left sm:grid-cols-[2.5rem_minmax(0,1fr)_auto]">
-                      <span className={`flex h-10 w-10 items-center justify-center border ${operationTone(operation, contextAccountId)}`}><Icon className="h-4 w-4" /></span>
-                      <span className="min-w-0"><span className="block truncate text-sm font-semibold">{operationTitle(operation, snapshot, t)}</span><span className="mt-0.5 block truncate text-xs text-muted-foreground">{operationContext(operation, snapshot, t)}</span></span>
-                      <OperationAmount operation={operation} accountId={contextAccountId} />
-                    </button>
-                  </li>
-                );
+                const account = snapshot.accounts.find((item) => item.id === operation.accountId)?.name;
+                return <MovementRow key={operation.id} operation={operation} snapshot={snapshot} accountId={contextAccountId} detail={[operationNature(operation, snapshot, t), ...(account == null || operation.kind === "transfer" ? [] : [account])].join(" · ")} onOpen={() => setSelected(operation)} />;
               })}</ul>
             </section>
             );
@@ -318,29 +252,7 @@ export default function Operations() {
         </CardContent>
       </Card>
 
-      <Sheet open={selected != null} onOpenChange={(open) => { if (!open) setSelected(null); }}>
-        <SheetContent side="right" className="w-full max-w-md sm:max-w-md">
-          {selected != null && <>
-            <SheetHeader><SheetTitle>{operationTitle(selected, snapshot, t)}</SheetTitle><SheetDescription>{t(`operations.kinds.${selected.kind}`)}</SheetDescription></SheetHeader>
-            <dl className="mt-6 divide-y divide-border border-y border-border">
-              <div className="grid gap-1 py-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-3"><dt className="text-xs text-muted-foreground">{t("operations.date")}</dt><dd className="min-w-0 break-words text-sm">{new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeStyle: "short" }).format(selected.timestamp)}</dd></div>
-              <div className="grid gap-1 py-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-3"><dt className="text-xs text-muted-foreground">{t("operations.amount")}</dt><dd className="min-w-0"><OperationAmount operation={selected} accountId={contextAccountId} /></dd></div>
-              <div className="grid gap-1 py-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-3"><dt className="text-xs text-muted-foreground">{t("operations.details")}</dt><dd className="min-w-0 break-words text-sm">{operationContext(selected, snapshot, t)}</dd></div>
-            </dl>
-            {selectedTransaction != null && (
-              <div className="mt-6 grid grid-cols-2 gap-2">
-                <Button type="button" variant="outline" className="h-11" onClick={() => { setSelected(null); editing.startEdit(selectedTransaction); }}>
-                  <Pencil className="h-4 w-4" />{t("dashboard.transactionActions.edit")}
-                </Button>
-                <Button type="button" variant="outline" className="h-11 text-destructive" onClick={() => { setSelected(null); editing.startDelete(selectedTransaction); }}>
-                  <Trash2 className="h-4 w-4" />{t("dashboard.transactionActions.delete")}
-                </Button>
-              </div>
-            )}
-          </>}
-        </SheetContent>
-      </Sheet>
-      {snapshot != null && <TransactionEditDialogs editing={editing} categories={snapshot.categories} />}
+      <MovementSheet operation={selected} snapshot={snapshot} accountId={contextAccountId} onClose={() => setSelected(null)} />
     </main>
   );
 }

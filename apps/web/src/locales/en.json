@@ -375,9 +375,9 @@
     "allAccounts": "All accounts",
     "today": "Today",
     "greeting": {
-      "morning": "Good morning 👋",
-      "afternoon": "Good afternoon 👋",
-      "evening": "Good evening 👋"
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
     },
     "comparison": {
       "newThisMonth": "new this month",
@@ -451,7 +451,8 @@
       "today_other": "Today: {{count}} expenses, {{amount}}",
       "view": "View",
       "add": "Add"
-    }
+    },
+    "spentIn": "{{amount}} spent in {{month}}"
   },
   "operations": {
     "title": "Activity",
@@ -642,8 +643,8 @@
         "archiveBlockedBudget_other": "The budgets “{{names}}” use it. Archive those budgets first in Plan, then Budgets, and try again.",
         "archiveBlockedChildren_one": "The subcategory “{{names}}” depends on it. Archive it first, then try again.",
         "archiveBlockedChildren_other": "The subcategories “{{names}}” depend on it. Archive them first, then try again.",
-        "archiveBlockedRecurring_one": "The recurring transaction “{{names}}” uses it. Archive it first in Plan, then Recurring Transactions, and try again.",
-        "archiveBlockedRecurring_other": "The recurring transactions “{{names}}” use it. Archive them first in Plan, then Recurring Transactions, and try again.",
+        "archiveBlockedRecurring_one": "The recurring transaction “{{names}}” uses it. Archive it first in Plan, then Recurring, and try again.",
+        "archiveBlockedRecurring_other": "The recurring transactions “{{names}}” use it. Archive them first in Plan, then Recurring, and try again.",
         "archiveBlockedPlanned_one": "The planned expense “{{names}}” uses it. In Plan, then Planned expenses, choose Cancel or Mark as completed, then try again.",
         "archiveBlockedPlanned_other": "The planned expenses “{{names}}” use it. In Plan, then Planned expenses, choose Cancel or Mark as completed for each, then try again."
       },
@@ -882,7 +883,6 @@
   },
   "budgets": {
     "title": "Budgets",
-    "howItWorksTitle": "A category connects expenses to the budget",
     "howItWorksBody": "Every expense in this category counts for the month, automatically.",
     "add": "Add Budget",
     "create": "Create Budget",
@@ -899,9 +899,6 @@
     "archived": "Archived",
     "empty": "No budgets yet. Create one to track spending by category.",
     "unknown": "Unknown",
-    "spent": "spent",
-    "limit": "limit",
-    "used": "used",
     "remaining": "{{amount}} remaining",
     "overBy": "Over by {{amount}}",
     "created": "Budget created",
@@ -914,10 +911,12 @@
       "archiveFailed": "The budget wasn’t archived. Try again; if it keeps happening, reload the app."
     },
     "createdBody": "“{{name}}”: {{amount}} a month for {{category}}.",
-    "archivedBody": "“{{name}}” moved to Archived."
+    "archivedBody": "“{{name}}” moved to Archived.",
+    "spentOf": "{{spent}} spent of {{limit}}",
+    "archiveAria": "Archive the {{name}} budget"
   },
   "goals": {
-    "title": "Savings Goals",
+    "title": "Goals",
     "add": "Add Goal",
     "create": "Create Savings Goal",
     "creating": "Creating…",
@@ -928,9 +927,6 @@
     "active": "Active",
     "archived": "Archived",
     "empty": "No goals yet. Create a savings goal.",
-    "saved": "saved",
-    "target": "target",
-    "complete": "complete",
     "targetLabel": "Target",
     "created": "Goal created",
     "archivedSuccess": "Goal archived",
@@ -942,7 +938,10 @@
       "archiveFailed": "The goal wasn’t archived. Try again; if it keeps happening, reload the app."
     },
     "createdBody": "“{{name}}”: a target of {{amount}}.",
-    "archivedBody": "“{{name}}” moved to Archived."
+    "archivedBody": "“{{name}}” moved to Archived.",
+    "by": "By {{date}}",
+    "outOf": "of {{target}} · {{percentage}}%",
+    "archiveAria": "Archive the {{name}} goal"
   },
   "recurring": {
     "title": "Recurring",
@@ -1119,13 +1118,12 @@
     }
   },
   "planning": {
-    "title": "Planning",
-    "cardDescription": "Planned expenses, goals and recurring items",
+    "title": "Plan",
     "links": {
       "budgets": "Budgets",
       "goals": "Goals",
       "plannedExpenses": "Planned expenses",
-      "recurring": "Recurring Transactions",
+      "recurring": "Recurring",
       "debts": "Debts & Receivables"
     },
     "counts": {
@@ -1141,8 +1139,6 @@
       "debts_other": "{{count}} unsettled items"
     },
     "section": {
-      "toggle_one": "{{count}} item",
-      "toggle_other": "{{count}} items",
       "seeAll": "See all {{count}}"
     }
   },
@@ -1538,8 +1534,8 @@
     "undo": "Undo",
     "add": "Add",
     "transferNeedsAccounts": "Add a second account to transfer between your accounts.",
-    "goalsEmpty": "Create a goal in Planning first.",
-    "openPlanning": "Open Planning",
+    "goalsEmpty": "Create a goal in Plan first.",
+    "openPlanning": "Open Plan",
     "manageAccounts": "Manage accounts",
     "firstSaved": "Saved to {{account}} — find it in Activity"
   },

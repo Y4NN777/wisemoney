@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FinancialOperation } from "../../domain/financialOperations.ts";
-import type { TransactionDisplay } from "../../domain/financialState.ts";
 import {
   RECENT_MOVEMENT_LIMIT,
-  indexTransactionsById,
   selectHomeLayout,
   selectRecentMovements,
   type HomeSectionId,
@@ -59,15 +57,6 @@ describe("selectRecentMovements", () => {
 
   it("is empty for no operations", () => {
     expect(selectRecentMovements([], { accountId: null, end: 500, limit: 5 })).toEqual([]);
-  });
-});
-
-describe("indexTransactionsById", () => {
-  it("indexes by id with last write winning", () => {
-    const tx = (id: string, note: string) => ({ id, note } as unknown as TransactionDisplay);
-    const index = indexTransactionsById([tx("1", "first"), tx("2", "second"), tx("1", "again")]);
-    expect(index.size).toBe(2);
-    expect(index.get("1")?.note).toBe("again");
   });
 });
 

@@ -21,11 +21,10 @@ export default function Planning() {
   };
 
   return (
-    <main aria-label={t("planning.title")} className="app-page max-w-4xl">
+    <main aria-label={t("planning.title")} className="app-page">
       <div className="page-head">
         <div>
           <h1 className="page-title">{t("planning.title")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t("planning.cardDescription")}</p>
         </div>
       </div>
 
@@ -36,7 +35,7 @@ export default function Planning() {
       ) : error != null || snapshot == null ? (
         <AppFaultPanel faultCode={classifyAppError(error)} surfaceId="planning" onRetry={() => { void refetch(); }} />
       ) : (
-        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+        <div className="grid items-start gap-3 md:grid-cols-2">
           {sections.map((section) => (
             <PlanSection
               key={section.id}

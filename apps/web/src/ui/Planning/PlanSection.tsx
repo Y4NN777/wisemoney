@@ -1,13 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, type LucideIcon } from "lucide-react";
+import { ChevronRight, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatMoney } from "../../types/money.ts";
 import type { PlanRow, PlanSection as PlanSectionModel } from "./planSections.ts";
 
 /**
  * One Plan section: a header row that is also the link into the full page (its accessible
- * name is "<label> <status>", the same as the former hub tile), and, when the section has
- * anything, an open-by-default details list. An empty section is just the quiet header row.
+ * name is "<label> <status>"), and, when the section has anything, its first rows.
  * The label is deliberately not a heading: the sub-pages own the page headings.
  */
 export default function PlanSection({
@@ -31,44 +30,41 @@ export default function PlanSection({
     return parts.join(" · ");
   };
   return (
-    <section aria-labelledby={labelId}>
-      <div className="flex min-h-14 items-center gap-3 px-4 py-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-ocean-wash text-ocean-primary">
+    <section aria-labelledby={labelId} className="overflow-hidden rounded-lg border border-border bg-card">
+      <Link to={section.to} className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/60">
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-attention-wash text-attention">
           <Icon className="h-5 w-5" />
         </span>
-        <Link to={section.to} className="interactive-surface flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-md">
-          <span id={labelId} className="block text-sm font-semibold">{label}</span>
-          <span className="mt-0.5 block text-xs text-muted-foreground">{status}</span>
-        </Link>
-        <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-      </div>
+        <span className="min-w-0 flex-1">
+          <span id={labelId} className="block font-semibold">{label}</span>
+          <span className="block text-sm text-muted-foreground">{status}</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </Link>
       {section.count > 0 && (
-        <details open className="border-t border-border">
-          <summary className="cursor-pointer list-none px-4 py-2 text-xs font-medium text-muted-foreground">
-            {t("planning.section.toggle", { count: section.count })}
-          </summary>
+        <div className="border-t border-border">
           <ul className="divide-y divide-border">
             {section.rows.map((row) => (
-              <li key={row.id} className="flex items-center justify-between gap-3 px-4 py-2">
+              <li key={row.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <span className="min-w-0">
-                  <span className="block truncate text-sm">{row.label}</span>
-                  {rowMeta(row) !== "" && <span className="block text-xs text-muted-foreground">{rowMeta(row)}</span>}
+                  <span className="block truncate">{row.label}</span>
+                  {rowMeta(row) !== "" && <span className="block text-sm text-muted-foreground">{rowMeta(row)}</span>}
                 </span>
                 {row.amount != null && (
-                  <span className="shrink-0 text-sm tabular-nums">
+                  <span className="shrink-0 text-right text-sm font-semibold tabular-nums">
                     {formatMoney(row.amount)}
-                    {row.secondary != null && <span className="text-muted-foreground"> / {formatMoney(row.secondary)}</span>}
+                    {row.secondary != null && <span className="block font-normal text-muted-foreground">/ {formatMoney(row.secondary)}</span>}
                   </span>
                 )}
               </li>
             ))}
           </ul>
           {section.count > section.rows.length && (
-            <Link to={section.to} className="interactive-surface block px-4 py-2 text-xs font-medium text-ocean-primary">
+            <Link to={section.to} className="flex min-h-11 items-center border-t border-border px-4 text-sm font-semibold text-ocean-dark">
               {t("planning.section.seeAll", { count: section.count })}
             </Link>
           )}
-        </details>
+        </div>
       )}
     </section>
   );

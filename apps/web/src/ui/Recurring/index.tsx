@@ -280,7 +280,7 @@ export default function Recurring() {
                   <div>
                     <p className="text-sm font-medium">{item.label}</p>
                     <p className="text-xs text-muted-foreground">
-                      {cat?.name ?? t("recurring.unknown")} &middot; {t(`recurring.${item.frequency}`)}
+                      {cat == null ? t("recurring.unknown") : categoryDisplayName(cat, t)} &middot; {t(`recurring.${item.frequency}`)}
                     </p>
                   </div>
                   <span className={`text-sm font-medium ${item.direction === "income" ? "text-positive" : "text-negative"}`}>
@@ -288,12 +288,12 @@ export default function Recurring() {
                     {formatMoney(item.amount.minorUnits, item.amount.currency)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
                   <span>
                     {t("recurring.started")} {formatDate(item.startDate)}
                     {item.lastRealised != null && <span> &middot; {t("recurring.last")}: {formatDate(item.lastRealised)}</span>}
                   </span>
-                  <div className="flex items-center gap-2">
+                  <div className="-ml-1 flex flex-wrap items-center gap-2">
                     <Button
                       variant="outline"
                       size="sm"

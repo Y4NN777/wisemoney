@@ -4,16 +4,16 @@ import { Card, CardContent } from "../../components/ui/card.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { Input } from "../../components/ui/input.tsx";
 import { Label } from "../../components/ui/label.tsx";
-import { Badge } from "../../components/ui/badge.tsx";
 import { Select, SelectContent, SelectEmptyState, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select.tsx";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../../components/ui/dialog.tsx";
-import { Progress } from "../../components/ui/progress.tsx";
+import ProgressItem from "../../components/ProgressItem.tsx";
 import { Skeleton } from "../../components/ui/skeleton.tsx";
-import { Plus, Archive, AlertTriangle, Info } from "lucide-react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { currencyInputStep, formatMoney as formatMoneyValue, parseMajorUnits, currencyLabel } from "../../types/money.ts";
 import { useTranslation } from "react-i18next";
 import { categoryDisplayName } from "../../lib/categoryName.ts";
+import { categoryIcon } from "../../lib/categoryIcon.ts";
 import { actionFailureMessage } from "../../lib/actionFailure.ts";
 
 function formatMoney(minorUnits: number, currency: string): string {
@@ -25,8 +25,14 @@ function currentMonth(): string {
   return `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, "0")}`;
 }
 
+/** "2026-12" as a person reads it: « décembre 2026 ». */
+function monthName(period: string, language: string): string {
+  const [year, month] = period.split("-").map(Number);
+  return new Date(year!, month! - 1, 1).toLocaleDateString(language, { month: "long", year: "numeric" });
+}
+
 export default function Budgets() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: snapshot, isLoading } = useFinancialState();
   const createBudget = useCreateBudget();
   const archiveBudget = useArchiveBudget();
@@ -184,17 +190,10 @@ export default function Budgets() {
         </Dialog>
       </div>
 
-      <div className="flex items-start gap-3 border-l-2 border-information bg-information-wash px-3 py-3">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-information" />
-        <div>
-          <p className="text-sm font-semibold">{t("budgets.howItWorksTitle")}</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t("budgets.howItWorksBody")}</p>
-        </div>
-      </div>
-
       {activeBudgets.length === 0 && archivedBudgets.length === 0 && (
         <div className="empty-state">
-          <p>{t("budgets.empty")}</p>
+          <p className="font-semibold text-foreground">{t("budgets.empty")}</p>
+          <p className="mt-1">{t("budgets.howItWorksBody")}</p>
         </div>
       )}
 
@@ -208,62 +207,28 @@ export default function Budgets() {
             const nearing = prog != null && prog.percentage >= 80 && !overspent;
             const difference = prog == null ? 0 : prog.limit.minorUnits - prog.spent.minorUnits;
 
+            const category = cat == null ? t("budgets.unknown") : categoryDisplayName(cat, t);
+
             return (
-              <Card key={budget.id} className={`interactive-surface ${overspent ? "border-negative/40 bg-negative-wash" : nearing ? "border-attention/40 bg-attention-wash" : ""}`}>
-                <CardContent className="pt-4 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="min-w-0">
-                        <span className="text-sm font-medium block truncate">{budget.name}</span>
-                        <Badge variant="outline" className="text-xs px-1.5 py-0 h-4 font-normal mt-0.5">
-                          {cat?.name ?? t("budgets.unknown")}
-                        </Badge>
-                      </div>
-                      {overspent && <AlertTriangle className="h-4 w-4 text-destructive shrink-0" />}
-                      {nearing && <Info className="h-4 w-4 text-attention shrink-0" />}
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => archiveBudget.mutate(
-                        { budgetId: budget.id },
-                        {
-                          onSuccess: () => toast.success(t("budgets.archivedSuccess"), { description: t("budgets.archivedBody", { name: budget.name }) }),
-                          onError: (failure) => {
-                            const message = actionFailureMessage(t, failure, "budgets.errors.archiveFailed");
-                            toast.error(message);
-                          },
-                        },
-                      )}
-                      disabled={archiveBudget.isPending}
-                    >
-                      <Archive className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  {prog != null && (
-                    <>
-                      <Progress
-                        value={Math.min(prog.percentage, 100)}
-                        className={overspent ? "bg-negative-wash [&>div]:bg-negative" : nearing ? "bg-attention-wash [&>div]:bg-attention" : ""}
-                      />
-                      <div className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span>
-                          {formatMoney(prog.spent.minorUnits, prog.spent.currency)} {t("budgets.spent")}
-                        </span>
-                        <span>
-                          {formatMoney(prog.limit.minorUnits, prog.limit.currency)} {t("budgets.limit")}
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {budget.periodMonth} &middot; {Math.round(prog.percentage)}% {t("budgets.used")}
-                      </p>
-                      <p className={`text-xs font-semibold ${overspent ? "text-negative" : "text-foreground"}`}>
-                        {t(overspent ? "budgets.overBy" : "budgets.remaining", { amount: formatMoney(Math.abs(difference), prog.limit.currency) })}
-                      </p>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
+              <ProgressItem
+                key={budget.id}
+                icon={categoryIcon(cat)}
+                title={budget.name}
+                detail={[...(category === budget.name ? [] : [category]), monthName(budget.periodMonth, i18n.language)].join(" · ")}
+                headline={prog == null ? undefined : t(overspent ? "budgets.overBy" : "budgets.remaining", { amount: formatMoney(Math.abs(difference), prog.limit.currency) })}
+                measure={prog == null ? undefined : t("budgets.spentOf", { spent: formatMoney(prog.spent.minorUnits, prog.spent.currency), limit: formatMoney(prog.limit.minorUnits, prog.limit.currency) })}
+                percentage={prog?.percentage}
+                tone={overspent ? "over" : nearing ? "near" : "calm"}
+                archiveLabel={t("budgets.archiveAria", { name: budget.name })}
+                archiving={archiveBudget.isPending}
+                onArchive={() => archiveBudget.mutate(
+                  { budgetId: budget.id },
+                  {
+                    onSuccess: () => toast.success(t("budgets.archivedSuccess"), { description: t("budgets.archivedBody", { name: budget.name }) }),
+                    onError: (failure) => toast.error(actionFailureMessage(t, failure, "budgets.errors.archiveFailed")),
+                  },
+                )}
+              />
             );
           })}
         </div>
@@ -282,11 +247,9 @@ export default function Budgets() {
                   <CardContent className="py-2 flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <span className="text-sm block truncate">{budget.name}</span>
-                      <Badge variant="outline" className="text-xs px-1.5 py-0 h-4 font-normal mt-0.5">
-                        {cat?.name ?? t("budgets.unknown")}
-                      </Badge>
+                      <span className="block text-sm text-muted-foreground">{cat == null ? t("budgets.unknown") : categoryDisplayName(cat, t)}</span>
                     </div>
-                    <span className="text-xs text-muted-foreground shrink-0">{budget.periodMonth}</span>
+                    <span className="text-xs text-muted-foreground shrink-0">{monthName(budget.periodMonth, i18n.language)}</span>
                   </CardContent>
                 </Card>
               );

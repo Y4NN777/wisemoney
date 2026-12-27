@@ -1,6 +1,6 @@
 import { Fragment, useRef, useState, useMemo, useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { useFinancialOperations, useFinancialState, useHasAnyMoneyMovement, useHistoricalState, useTransactionsInRange } from "../../hooks/useFinancialState.ts";
+import { useFinancialOperations, useFinancialState, useHasAnyMoneyMovement, useHistoricalState } from "../../hooks/useFinancialState.ts";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card.tsx";
 import { Badge } from "../../components/ui/badge.tsx";
 import { Progress } from "../../components/ui/progress.tsx";
@@ -42,17 +42,18 @@ import { summarizeMonthlyActivity } from "../../analytics/operations.ts";
 import AppFaultPanel from "../../errors/AppFaultPanel.tsx";
 import { classifyAppError } from "../../errors/diagnostics.ts";
 import { formatMoney, formatDate, computePrevPeriod } from "./format.ts";
-import { type HomeSectionId, indexTransactionsById, selectHomeLayout, selectRecentMovements, RECENT_MOVEMENT_LIMIT } from "./homeSelectors.ts";
+import { type HomeSectionId, selectHomeLayout, selectRecentMovements, RECENT_MOVEMENT_LIMIT } from "./homeSelectors.ts";
 import RecentMovements from "./RecentMovements.tsx";
 import HomeFold from "./HomeFold.tsx";
 import AttentionCardHost from "./AttentionCardHost.tsx";
 import { SpendingBar, CashFlowTrendChart, BalanceTrendChart } from "./HomeCharts.tsx";
 import { HealthRail } from "./HomePlanningCards.tsx";
 import { InsightCard } from "./AiInsightCard.tsx";
-import { TransactionEditDialogs, useTransactionEditing } from "../../components/TransactionEditing/index.tsx";
 import { FirstTransactionDashboard } from "./FirstTransactionDashboard.tsx";
 import { DashboardPeriodHeader } from "./DashboardPeriodHeader.tsx";
-import { type PeriodComparisonSummary, FinancialOverview } from "./HomeSummary.tsx";
+import { type PeriodComparisonSummary, MonthActivity } from "./HomeSummary.tsx";
+import BalanceHero from "./BalanceHero.tsx";
+import HareNudge, { isSpoken } from "./HareNudge.tsx";
 
 // ── Spending breakdown bar ─────────────────────────────────────────────
 
@@ -98,7 +99,12 @@ function DashboardContent({
   operations,
   operationsLoading,
   guiding,
+  header,
+  lead,
 }: {
+  header: ReactNode;
+  /** What comes right under the balance: the first steps, an offer, or a word from the hare. */
+  lead: ReactNode;
   /** « Pour commencer » is above: one thing asks for attention at a time. */
   guiding: boolean;
   snapshot: FinancialStateSnapshot;
@@ -112,11 +118,9 @@ function DashboardContent({
   const [aiInsight, setAiInsight] = useState<AIResult | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiCapability, setAiCapability] = useState<AICapability | null>(null);
-  const editing = useTransactionEditing();
 
   const periodStart = snapshot.periodStart;
   const periodEnd = Math.min(snapshot.periodEnd, snapshot.asOfTimestamp);
-  const { data: allTransactions, isLoading: periodTransactionsLoading } = useTransactionsInRange(0, snapshot.asOfTimestamp);
   const periodOperations = useMemo(
     () => operations.filter((operation) => operation.timestamp >= periodStart && operation.timestamp <= periodEnd),
     [operations, periodEnd, periodStart],
@@ -204,7 +208,6 @@ function DashboardContent({
     () => selectRecentMovements(operations, { accountId, end: periodEnd, limit: RECENT_MOVEMENT_LIMIT }),
     [accountId, operations, periodEnd],
   );
-  const transactionsById = useMemo(() => indexTransactionsById(allTransactions ?? []), [allTransactions]);
 
   // load AI insight
   const handleAiInsight = async () => {
@@ -230,11 +233,9 @@ function DashboardContent({
   const layout = selectHomeLayout({ canMutate });
   const sections: Record<HomeSectionId, ReactNode> = {
     summary: (
-          <FinancialOverview
+          <MonthActivity
             snapshot={overviewSnapshot}
-            isCurrentPeriod={canMutate}
             comparison={selectedAccount == null ? periodComparison : null}
-            accountName={selectedAccount?.name ?? null}
             activityContext={{ start: periodStart, end: periodEnd, accountId }}
           />
     ),
@@ -244,12 +245,8 @@ function DashboardContent({
       <RecentMovements
         snapshot={snapshot}
         movements={recentMovements}
-        transactionsById={transactionsById}
-        canMutate={canMutate}
-        loading={operationsLoading || periodTransactionsLoading}
+        loading={operationsLoading}
         activityContext={{ start: periodStart, end: periodEnd, ...(accountId == null ? {} : { accountId }) }}
-        onEdit={editing.startEdit}
-        onDelete={editing.startDelete}
       />
     ),
     assistant: <AssistantCard />,
@@ -486,12 +483,12 @@ function DashboardContent({
 
   return (
     <div className="space-y-4">
+      <BalanceHero header={header} snapshot={overviewSnapshot} isCurrentPeriod={canMutate} accountName={selectedAccount?.name ?? null} />
+      {lead}
       {layout.aboveFold.map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}
       <HomeFold>
         {layout.belowFold.map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}
       </HomeFold>
-
-      <TransactionEditDialogs editing={editing} categories={snapshot.categories} />
     </div>
   );
 }
@@ -634,24 +631,32 @@ export default function Dashboard() {
     (account) => account.id === selectedAccountId && account.isActive,
   ) ? selectedAccountId : "all";
 
+  const nudge = isCurrent && startGuide == null ? homeNudge(currentQuery.data, operationsQuery.data ?? [], Date.now()) : null;
+
   return (
     <main aria-label={t("dashboard.title")} className="app-page">
-      {startGuide ?? <DeviceUnlockOffer />}
-      <DashboardPeriodHeader
-        selectedYear={selectedYear}
-        selectedMonth={selectedMonth}
-        isCurrent={isCurrent}
-        onPrevious={goPrev}
-        onNext={goNext}
-        onCurrent={goCurrent}
-        accounts={currentQuery.data.accounts.filter((account) => account.isActive)}
-        selectedAccountId={effectiveSelectedAccountId}
-        onAccountChange={setSelectedAccountId}
-        nudge={isCurrent && startGuide == null ? homeNudge(currentQuery.data, operationsQuery.data ?? [], Date.now()) : null}
-        onAddMovement={() => openCaptureSheet("transaction", "expense")}
-      />
-
       <DashboardContent
+        header={(
+          <DashboardPeriodHeader
+            selectedYear={selectedYear}
+            selectedMonth={selectedMonth}
+            isCurrent={isCurrent}
+            onPrevious={goPrev}
+            onNext={goNext}
+            onCurrent={goCurrent}
+            accounts={currentQuery.data.accounts.filter((account) => account.isActive)}
+            selectedAccountId={effectiveSelectedAccountId}
+            onAccountChange={setSelectedAccountId}
+            nudge={nudge}
+            onAddMovement={() => openCaptureSheet("transaction", "expense")}
+          />
+        )}
+        lead={(
+          <>
+            {/* One thing asks for attention at a time. */}
+            {startGuide ?? (isSpoken(nudge) ? <HareNudge nudge={nudge} /> : <DeviceUnlockOffer />)}
+          </>
+        )}
         guiding={startGuide != null}
         snapshot={snapshot}
         canMutate={isCurrent}

@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/ca
 import { Button } from "../../components/ui/button.tsx";
 
 import {
-  ArrowUp, ArrowDown, Wallet, ArrowRightLeft, ChevronDown, } from "lucide-react";
+  ArrowUp, ArrowDown, ArrowRightLeft, ChevronDown, } from "lucide-react";
 import type { FinancialStateSnapshot } from "../../domain/financialState.ts";
 import type { } from "../../domain/financialOperations.ts";
 
@@ -14,18 +14,16 @@ import { useTranslation } from "react-i18next";
 
 import { type PeriodAmountComparison } from "./periodComparison.ts";
 
-import {
-  selectAvailableAfterCommitments,
-  } from "../../analytics/dashboard.ts";
 import { formatMoney, formatSignedMoney } from "./format.ts";
 
 const ACTIVITY_OPEN_KEY = "wisemoney.home.activityOpen";
 
+/** Folded until opened: the balance above already says what was spent. */
 function readActivityOpen(): boolean {
   try {
-    return localStorage.getItem(ACTIVITY_OPEN_KEY) !== "0";
+    return localStorage.getItem(ACTIVITY_OPEN_KEY) === "1";
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -42,17 +40,13 @@ export type PeriodComparisonSummary = {
   expenseChange: PeriodAmountComparison;
 };
 
-export function FinancialOverview({
+export function MonthActivity({
   snapshot,
-  isCurrentPeriod,
   comparison,
-  accountName,
   activityContext,
 }: {
   snapshot: FinancialStateSnapshot;
-  isCurrentPeriod: boolean;
   comparison: PeriodComparisonSummary | null;
-  accountName: string | null;
   activityContext: { start: number; end: number; accountId: string | null };
 }) {
   const { t } = useTranslation();
@@ -61,7 +55,6 @@ export function FinancialOverview({
   const currency = snapshot.totalBalance.currency;
   const net = snapshot.netCashFlow.minorUnits;
   const netTone = net === 0 ? "text-foreground" : net > 0 ? "text-positive" : "text-negative";
-  const afterCommitments = accountName == null ? selectAvailableAfterCommitments(snapshot) : null;
   const periodDate = new Date(snapshot.periodStart);
   const locale = document.documentElement.lang || undefined;
   const periodMonth = periodDate.toLocaleDateString(locale, { month: "long" });
@@ -72,36 +65,7 @@ export function FinancialOverview({
     : periodMonth;
 
   return (
-    <section aria-label={t("dashboard.balanceSummary")} className="grid gap-3 lg:grid-cols-[minmax(18rem,0.85fr)_minmax(0,1.65fr)]">
-      <Card>
-        {/* The balance is the one loud thing on Home: label above it, links below it. */}
-        <CardHeader className="flex flex-row items-start justify-between gap-4 pb-1">
-          <CardTitle className="text-sm font-normal text-muted-foreground">
-            {t(isCurrentPeriod ? "dashboard.availableToday" : "dashboard.balanceAtPeriodEnd")}
-          </CardTitle>
-          <Wallet className="h-5 w-5 shrink-0 text-ocean-primary" />
-        </CardHeader>
-        <CardContent>
-          <p className="break-words text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
-            {formatMoney(snapshot.totalBalance.minorUnits, currency)}
-          </p>
-          <p className="mt-2 flex min-h-6 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-            <span>{accountName ?? t("dashboard.allActiveAccounts")}</span>
-            <Link to="/settings" search={{ panel: "accounts" }} className="inline-flex min-h-11 items-center font-medium text-ocean-primary underline underline-offset-4 hover:text-ocean-dark">
-              {t("dashboard.manageAccounts")}
-            </Link>
-          </p>
-          {afterCommitments != null && afterCommitments.minorUnits !== snapshot.totalBalance.minorUnits && (
-            <div className="mt-4 border-t border-border pt-3">
-              <div className="flex items-baseline justify-between gap-3">
-                <p className="text-xs font-medium text-muted-foreground">{t("dashboard.afterCommitments")}</p>
-                <p className="text-base font-semibold tabular-nums">{formatMoney(afterCommitments.minorUnits, afterCommitments.currency)}</p>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
+    <section aria-label={t("dashboard.periodActivity", { month: contextualMonth })}>
       <Card>
         <CardHeader className={activityOpen ? "pb-3" : "py-3"}>
           <CardTitle className="text-base">

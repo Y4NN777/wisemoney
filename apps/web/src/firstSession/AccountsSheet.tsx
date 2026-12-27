@@ -87,7 +87,7 @@ export default function AccountsSheet({ open, onClose, focusAfter, currency, def
           })}
         </ul>
         {error != null && <p role="alert" className="mt-2 font-semibold text-destructive">{error}</p>}
-        <Button type="submit" variant="relief" size="lg" className="mb-1 mt-4 w-full" disabled={save.isPending}>{t("firstSession.save")}</Button>
+        <Button type="submit" size="lg" className="mb-1 mt-4 w-full" disabled={save.isPending}>{t("firstSession.save")}</Button>
       </form>
     </BottomSheet>
   );

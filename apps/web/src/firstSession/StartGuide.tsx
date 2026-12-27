@@ -81,7 +81,7 @@ function GuideRow({ step, number, status, onStart }: { step: GuideStep; number: 
   if (status === "ahead") return <li className="flex min-h-14 items-center gap-3 rounded-[14px] border border-dashed border-input px-4 py-2 text-muted-foreground">{content}</li>;
   return (
     <li aria-current="step">
-      <Button type="button" variant="relief" onClick={onStart} className="mb-1 h-auto min-h-16 w-full justify-start gap-3 whitespace-normal rounded-[14px] px-4 py-2 text-base">
+      <Button type="button" onClick={onStart} className="mb-1 h-auto min-h-16 w-full justify-start gap-3 whitespace-normal rounded-[14px] px-4 py-2 text-base">
         {content}
         <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
       </Button>

@@ -530,12 +530,14 @@ try {
   await appPage.getByRole("dialog").waitFor({ state: "detached" });
   await appPage.getByRole("link", { name: "Home", exact: true }).click();
   await appPage.getByText(/Smoke transaction/).waitFor();
-  await appPage.getByRole("listitem").filter({ hasText: "Smoke transaction" }).getByRole("button", { name: /Edit transaction from/ }).click();
+  await appPage.getByRole("listitem").filter({ hasText: "Smoke transaction" }).getByRole("button").click();
+  await appPage.getByRole("dialog").getByRole("button", { name: "Edit transaction", exact: true }).click();
   await appPage.getByLabel(/^Amount \(F.CFA\)$/).fill("1500");
   await appPage.getByLabel("Note", { exact: true }).last().fill("Smoke transaction updated");
   await appPage.getByRole("button", { name: "Save", exact: true }).click();
   await appPage.getByText(/Smoke transaction updated/).waitFor();
-  await appPage.getByRole("listitem").filter({ hasText: "Smoke transaction updated" }).getByRole("button", { name: /Delete transaction from/ }).click();
+  await appPage.getByRole("listitem").filter({ hasText: "Smoke transaction updated" }).getByRole("button").click();
+  await appPage.getByRole("dialog").getByRole("button", { name: "Delete transaction", exact: true }).click();
   await appPage.getByRole("button", { name: "Delete", exact: true }).click();
   await appPage.getByText(/Smoke transaction updated/).waitFor({ state: "detached" });
 
@@ -564,10 +566,12 @@ try {
   await appPage.getByText(/Smoke transfer motive/).waitFor();
   const financialOverview = appPage.getByRole("region", { name: "Your money at a glance", exact: true });
   await financialOverview.getByText("Money available today", { exact: true }).waitFor();
-  await financialOverview.getByText(`${smokeMonthName}'s Activity`, { exact: true }).waitFor();
-  await financialOverview.getByText("Money received", { exact: true }).waitFor();
-  await financialOverview.getByText("Money spent", { exact: true }).waitFor();
-  await financialOverview.getByText("Difference", { exact: true }).waitFor();
+  // The month's activity is folded until asked for; the balance already says what was spent.
+  const monthActivity = appPage.getByRole("region", { name: `${smokeMonthName}'s Activity`, exact: true });
+  await monthActivity.getByRole("button", { name: /^Expand / }).click();
+  await monthActivity.getByText("Money received", { exact: true }).waitFor();
+  await monthActivity.getByText("Money spent", { exact: true }).waitFor();
+  await monthActivity.getByText("Difference", { exact: true }).waitFor();
   await appPage.getByText("More about this month", { exact: true }).click();
   await appPage.getByText("Balance evolution", { exact: true }).first().waitFor();
   await appPage.getByText("Money in and money out", { exact: true }).first().waitFor();

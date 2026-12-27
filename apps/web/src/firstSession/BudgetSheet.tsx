@@ -72,7 +72,7 @@ export default function BudgetSheet({ open, onClose, focusAfter, snapshot }: Bud
           </div>
         </div>
         {error != null && <p role="alert" className="font-semibold text-destructive">{error}</p>}
-        <Button type="submit" variant="relief" size="lg" className="mb-1 w-full" disabled={create.isPending}>{t("firstSession.save")}</Button>
+        <Button type="submit" size="lg" className="mb-1 w-full" disabled={create.isPending}>{t("firstSession.save")}</Button>
       </form>
     </BottomSheet>
   );

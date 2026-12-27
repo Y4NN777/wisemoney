@@ -108,7 +108,7 @@ export default function SetupFlow({ onBack, onCreate, onReady }: SetupFlowProps)
             </ChoiceButton>
           )}
         </div>
-        <Button type="button" variant="relief" size="lg" className="w-full" onClick={() => setStage({ name: "phrase" })}>
+        <Button type="button" size="lg" className="w-full" onClick={() => setStage({ name: "phrase" })}>
           {t("keyUnlock.setup.continue")}
         </Button>
       </SetupFrame>
@@ -134,7 +134,7 @@ export default function SetupFlow({ onBack, onCreate, onReady }: SetupFlowProps)
   return (
     <SetupFrame key="device" step={3} busy={working} title={t("keyUnlock.setup.device.title")} why={t("keyUnlock.setup.device.why")} scene="device" state={error != null ? "wrong" : "calm"}>
       {errorLine}
-      <Button type="button" variant="relief" size="lg" className="w-full" disabled={working} onClick={() => void useDevice(space)}>
+      <Button type="button" size="lg" className="w-full" disabled={working} onClick={() => void useDevice(space)}>
         <Fingerprint className="h-5 w-5" aria-hidden="true" />{t("keyUnlock.setup.device.use")}
       </Button>
       <TextButton className="mt-3" disabled={working} onClick={() => void openSpace(space)}>{t("recoveryKey.later")}</TextButton>

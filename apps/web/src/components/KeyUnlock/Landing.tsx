@@ -40,7 +40,7 @@ export default function LandingOnboarding({ onStart, onRestore, hasVault, busy =
             {t("keyUnlock.landing.title")}
           </h1>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Button type="button" variant="relief" size="lg" onClick={onStart} disabled={busy} aria-busy={busy}>
+            <Button type="button" size="lg" onClick={onStart} disabled={busy} aria-busy={busy}>
               {hasVault ? t("keyUnlock.landing.openVault") : t("keyUnlock.landing.start")}
             </Button>
             {!hasVault && (

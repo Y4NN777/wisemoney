@@ -6,9 +6,9 @@ import { Button } from "../../components/ui/button.tsx";
 import { Input } from "../../components/ui/input.tsx";
 import { Label } from "../../components/ui/label.tsx";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../../components/ui/dialog.tsx";
-import { Progress } from "../../components/ui/progress.tsx";
+import ProgressItem from "../../components/ProgressItem.tsx";
 import { Skeleton } from "../../components/ui/skeleton.tsx";
-import { Plus, Archive, Target } from "lucide-react";
+import { Plus, Target } from "lucide-react";
 import { toast } from "sonner";
 import { currencyInputStep, formatMoney as formatMoneyValue, parseMajorUnits, currencyLabel } from "../../types/money.ts";
 import { parseLocalDateInput } from "../../lib/localDate.ts";
@@ -20,7 +20,7 @@ function formatMoney(minorUnits: number, currency: string): string {
 }
 
 export default function Goals() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: snapshot, isLoading } = useFinancialState();
   const createGoal = useCreateGoal();
   const archiveGoal = useArchiveGoal();
@@ -161,49 +161,24 @@ export default function Goals() {
           {activeGoals.map((goal) => {
             const prog = snapshot?.goalProgress[goal.id];
             return (
-              <Card key={goal.id} className="interactive-surface">
-                <CardContent className="pt-4 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">{goal.name}</span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => archiveGoal.mutate(
-                        { goalId: goal.id },
-                        {
-                          onSuccess: () => toast.success(t("goals.archivedSuccess"), { description: t("goals.archivedBody", { name: goal.name }) }),
-                          onError: (failure) => {
-                            const message = actionFailureMessage(t, failure, "goals.errors.archiveFailed");
-                            toast.error(message);
-                          },
-                        },
-                      )}
-                      disabled={archiveGoal.isPending}
-                    >
-                      <Archive className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  {prog != null && (
-                    <>
-                      <Progress value={Math.min(prog.percentage, 100)} />
-                      <div className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span>
-                          {formatMoney(prog.accumulated.minorUnits, prog.accumulated.currency)} {t("goals.saved")}
-                        </span>
-                        <span>
-                          {formatMoney(prog.target.minorUnits, prog.target.currency)} {t("goals.target")}
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {Math.round(prog.percentage)}% {t("goals.complete")}
-                        {goal.targetDate != null && (
-                          <span> &middot; {t("goals.targetLabel")}: {new Date(goal.targetDate).toLocaleDateString(document.documentElement.lang || undefined)}</span>
-                        )}
-                      </p>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
+              <ProgressItem
+                key={goal.id}
+                icon={Target}
+                title={goal.name}
+                detail={goal.targetDate == null ? undefined : t("goals.by", { date: new Date(goal.targetDate).toLocaleDateString(i18n.language, { day: "numeric", month: "long", year: "numeric" }) })}
+                headline={prog == null ? undefined : formatMoney(prog.accumulated.minorUnits, prog.accumulated.currency)}
+                measure={prog == null ? undefined : t("goals.outOf", { target: formatMoney(prog.target.minorUnits, prog.target.currency), percentage: Math.round(prog.percentage) })}
+                percentage={prog?.percentage}
+                archiveLabel={t("goals.archiveAria", { name: goal.name })}
+                archiving={archiveGoal.isPending}
+                onArchive={() => archiveGoal.mutate(
+                  { goalId: goal.id },
+                  {
+                    onSuccess: () => toast.success(t("goals.archivedSuccess"), { description: t("goals.archivedBody", { name: goal.name }) }),
+                    onError: (failure) => toast.error(actionFailureMessage(t, failure, "goals.errors.archiveFailed")),
+                  },
+                )}
+              />
             );
           })}
         </div>

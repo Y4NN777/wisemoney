@@ -82,7 +82,7 @@ export default function PhraseSteps({ step, onBack, onChosen, failedMessage }: P
           <TextButton onClick={() => setWords(suggestPhrase(language))}>{t("keyUnlock.setup.phrase.others")}</TextButton>
           <TextButton onClick={() => go({ name: "own" })}>{t("keyUnlock.setup.phrase.own")}</TextButton>
         </div>
-        <Button type="button" variant="relief" size="lg" className="w-full" onClick={() => go({ name: "check", question: askOneWord(words, language) })}>
+        <Button type="button" size="lg" className="w-full" onClick={() => go({ name: "check", question: askOneWord(words, language) })}>
           {t("keyUnlock.setup.phrase.noted")}
         </Button>
       </SetupFrame>
@@ -133,7 +133,7 @@ export default function PhraseSteps({ step, onBack, onChosen, failedMessage }: P
         </div>
         {errorLine}
         {working ? <Opening /> : (
-          <Button type="submit" variant="relief" size="lg" className="w-full">
+          <Button type="submit" size="lg" className="w-full">
             {t(again ? "keyUnlock.setup.own.open" : "keyUnlock.setup.continue")}
           </Button>
         )}

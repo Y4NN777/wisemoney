@@ -52,12 +52,12 @@ export default function RecoveryKeyCard({ prepared, onDone, onLater }: RecoveryK
       {failed && <p role="alert" className="mb-3 font-semibold text-destructive">{t("recoveryKey.failed")}</p>}
       {kept ? (
         <>
-          <Button type="button" variant="relief" size="lg" className="w-full" onClick={onDone}>{t("keyUnlock.setup.continue")}</Button>
+          <Button type="button" size="lg" className="w-full" onClick={onDone}>{t("keyUnlock.setup.continue")}</Button>
           <TextButton className="mt-3" onClick={() => void download()}><Download className="h-4 w-4" aria-hidden="true" />{t("recoveryKey.download")}</TextButton>
         </>
       ) : (
         <>
-          <Button type="button" variant="relief" size="lg" className="w-full" onClick={() => void download()}><Download className="h-4 w-4" aria-hidden="true" />{t("recoveryKey.download")}</Button>
+          <Button type="button" size="lg" className="w-full" onClick={() => void download()}><Download className="h-4 w-4" aria-hidden="true" />{t("recoveryKey.download")}</Button>
           <p className="mt-3 text-sm text-muted-foreground">{t("recoveryKey.active")}</p>
           <div className="mt-1 flex flex-wrap justify-between gap-x-4">
             <TextButton onClick={() => void keep().then((done) => { if (done) onDone(); })}>{t("recoveryKey.noted")}</TextButton>

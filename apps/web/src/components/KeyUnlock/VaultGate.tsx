@@ -325,7 +325,7 @@ function RestoreWorkspace({ onBack, onCreateNew, onReady, onExisting, error, set
           <PassphraseInput id="restore-confirm-passphrase" value={confirmPassphrase} onChange={(e) => setConfirmPassphrase(e.target.value)} autoComplete="new-password" required />
         </div>
         {error != null && <p role="alert" className="font-semibold text-destructive">{error}</p>}
-        <Button type="submit" variant="relief" size="lg" disabled={submitting} className="w-full">
+        <Button type="submit" size="lg" disabled={submitting} className="w-full">
           {submitting ? t("keyUnlock.restore.restoring") : t("keyUnlock.restore.restore")}
         </Button>
       </form>
@@ -433,7 +433,7 @@ function PassphraseUnlock({ onRecoveryKey, onBack, onForgot, onUnlock, error, se
           />
         </div>
         {error != null && <p id="unlock-error" role="alert" className="mb-3 font-semibold text-destructive">{error}</p>}
-        <Button type="submit" variant="relief" size="lg" disabled={submitting} className="w-full">
+        <Button type="submit" size="lg" disabled={submitting} className="w-full">
           {submitting ? t("keyUnlock.unlock.unlocking") : t("keyUnlock.unlock.unlock")}
         </Button>
       </form>
@@ -487,7 +487,7 @@ function WebAuthnUnlock({ onBack, onUsePassphrase, onUnlock, error, setError }: 
   return (
     <AuthFrame label={t("keyUnlock.unlock.aria")} title={t("keyUnlock.unlock.title")} why={t("keyUnlock.unlock.deviceUnlockHint")} state={error != null ? "wrong" : "calm"} onBack={onBack}>
       {error != null && <p role="alert" className="mb-3 font-semibold text-destructive">{error}</p>}
-      <Button type="button" variant="relief" size="lg" onClick={handleUnlock} disabled={submitting} className="w-full">
+      <Button type="button" size="lg" onClick={handleUnlock} disabled={submitting} className="w-full">
         <LockOpen className="h-4 w-4" />
         {submitting ? t("keyUnlock.unlock.webauthnAuthenticating") : t("keyUnlock.unlock.unlock")}
       </Button>

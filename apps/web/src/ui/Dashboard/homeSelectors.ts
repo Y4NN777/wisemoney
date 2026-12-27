@@ -1,5 +1,4 @@
 import type { FinancialOperation } from "../../domain/financialOperations.ts";
-import type { TransactionDisplay } from "../../domain/financialState.ts";
 import { selectAccountOperations } from "../../analytics/dashboard.ts";
 
 /** Five compact rows fit under the two summary cards on a 375×812 viewport; three leave it half empty. */
@@ -17,10 +16,6 @@ export function selectRecentMovements(
     .filter((operation) => operation.timestamp <= input.end)
     .sort((a, b) => b.timestamp - a.timestamp || b.id.localeCompare(a.id))
     .slice(0, input.limit);
-}
-
-export function indexTransactionsById(transactions: readonly TransactionDisplay[]): ReadonlyMap<string, TransactionDisplay> {
-  return new Map(transactions.map((transaction) => [transaction.id, transaction]));
 }
 
 export type HomeSectionId =

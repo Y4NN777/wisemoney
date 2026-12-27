@@ -48,6 +48,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   bold blue, and one raised button to add a movement, at the end of the bar on a
   phone and in the header on a computer. The same words everywhere: Home,
   Activity, Plan, Add.
+- **Home** — the balance leads, large, on the blue of the brand, with what was
+  spent this month and the accounts under it; the month's activity stays folded.
+  The hare speaks only when money is due or expected.
+- **Movements** — the same line on Home and in Activity: an icon for the category,
+  the note, the amount. Tapping it opens the detail, where it can be edited or deleted.
+- **Plan** — one card per section with its first lines; a budget says first what
+  is left, a goal what is saved. The information box on Budgets is gone.
+- **Buttons** — one raised look for the main action everywhere, with larger text.
+
+### Fixed
+
+- Budgets and recurring items showed category names in English in the French app,
+  and budgets showed the month as "2026-12".
 
 ## [1.3.1] - 2026-10-30
 

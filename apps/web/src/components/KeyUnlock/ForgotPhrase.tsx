@@ -129,7 +129,7 @@ export default function ForgotPhrase({ recoveryCode, onBack, onRetry, onUnlock, 
           <Label htmlFor="recovery-key-file">{t("keyUnlock.forgot.keyFile")}</Label>
           <Input id="recovery-key-file" type="file" accept=".txt,text/plain" onChange={(event) => void readFile(event)} className="mb-4 mt-2 h-12 py-2.5" />
           {failed && <p id="recovery-key-error" role="alert" className="mb-3 font-semibold text-destructive">{t("keyUnlock.forgot.keyWrong")}</p>}
-          <Button type="submit" variant="relief" size="lg" className="w-full" disabled={busy || code.trim() === ""}>{t("keyUnlock.setup.continue")}</Button>
+          <Button type="submit" size="lg" className="w-full" disabled={busy || code.trim() === ""}>{t("keyUnlock.setup.continue")}</Button>
         </form>
         <TextButton className="mt-3" onClick={() => go({ name: "ways" })}>{t("keyUnlock.back")}</TextButton>
       </AuthFrame>
@@ -150,7 +150,7 @@ export default function ForgotPhrase({ recoveryCode, onBack, onRetry, onUnlock, 
   if (ways === "unreadable") {
     return (
       <AuthFrame key="unreadable" label={t("keyUnlock.forgot.title")} title={t("keyUnlock.forgot.title")} why={t("keyUnlock.errors.localStorage")} scene="search" state="wrong" onBack={onBack}>
-        <Button type="button" variant="relief" size="lg" className="w-full" onClick={() => window.location.reload()}>{t("common.retry")}</Button>
+        <Button type="button" size="lg" className="w-full" onClick={() => window.location.reload()}>{t("common.retry")}</Button>
       </AuthFrame>
     );
   }
@@ -162,16 +162,16 @@ export default function ForgotPhrase({ recoveryCode, onBack, onRetry, onUnlock, 
         <>
           <div className="grid gap-2">
             {ways.device && (
-              <Button type="button" variant="relief" size="lg" className="w-full" onClick={() => go({ name: "newPhrase", source: { kind: "device" } })}>
+              <Button type="button" size="lg" className="w-full" onClick={() => go({ name: "newPhrase", source: { kind: "device" } })}>
                 <Fingerprint className="h-5 w-5" aria-hidden="true" />{t("keyUnlock.forgot.useDevice")}
               </Button>
             )}
             {ways.recoveryKey && (
-              <Button type="button" variant={ways.device ? "outline" : "relief"} size="lg" className="w-full" onClick={() => go({ name: "recoveryKey" })}>
+              <Button type="button" variant={ways.device ? "outline" : "default"} size="lg" className="w-full" onClick={() => go({ name: "recoveryKey" })}>
                 <KeyRound className="h-5 w-5" aria-hidden="true" />{t("keyUnlock.forgot.useKey")}
               </Button>
             )}
-            {!rescued && <Button type="button" variant="relief" size="lg" className="w-full" onClick={onRetry}>{t("keyUnlock.forgot.retry")}</Button>}
+            {!rescued && <Button type="button" size="lg" className="w-full" onClick={onRetry}>{t("keyUnlock.forgot.retry")}</Button>}
           </div>
           <div className="mt-3 flex flex-wrap justify-between gap-x-4">
             {rescued && <TextButton onClick={onRetry}>{t("keyUnlock.forgot.retry")}</TextButton>}

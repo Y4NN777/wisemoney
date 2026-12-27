@@ -375,9 +375,9 @@
     "allAccounts": "Tous les comptes",
     "today": "Aujourd’hui",
     "greeting": {
-      "morning": "Bonjour 👋",
-      "afternoon": "Bel après-midi 👋",
-      "evening": "Bonsoir 👋"
+      "morning": "Bonjour",
+      "afternoon": "Bel après-midi",
+      "evening": "Bonsoir"
     },
     "comparison": {
       "newThisMonth": "nouveau ce mois",
@@ -451,7 +451,8 @@
       "today_other": "Aujourd’hui : {{count}} dépenses, {{amount}}",
       "view": "Voir",
       "add": "Ajouter"
-    }
+    },
+    "spentIn": "{{amount}} dépensés en {{month}}"
   },
   "operations": {
     "title": "Activité",
@@ -642,8 +643,8 @@
         "archiveBlockedBudget_other": "Les budgets « {{names}} » l’utilisent. Archivez-les d’abord dans Plan, puis Budgets, et réessayez.",
         "archiveBlockedChildren_one": "La sous-catégorie « {{names}} » en dépend. Archivez-la d’abord, puis réessayez.",
         "archiveBlockedChildren_other": "Les sous-catégories « {{names}} » en dépendent. Archivez-les d’abord, puis réessayez.",
-        "archiveBlockedRecurring_one": "La transaction récurrente « {{names}} » l’utilise. Archivez-la d’abord dans Plan, puis Transactions récurrentes, et réessayez.",
-        "archiveBlockedRecurring_other": "Les transactions récurrentes « {{names}} » l’utilisent. Archivez-les d’abord dans Plan, puis Transactions récurrentes, et réessayez.",
+        "archiveBlockedRecurring_one": "La transaction récurrente « {{names}} » l’utilise. Archivez-la d’abord dans Plan, puis Récurrents, et réessayez.",
+        "archiveBlockedRecurring_other": "Les transactions récurrentes « {{names}} » l’utilisent. Archivez-les d’abord dans Plan, puis Récurrents, et réessayez.",
         "archiveBlockedPlanned_one": "La dépense prévue « {{names}} » l’utilise. Dans Plan, puis Dépenses prévues, choisissez Annuler ou Marquer comme faite, puis réessayez.",
         "archiveBlockedPlanned_other": "Les dépenses prévues « {{names}} » l’utilisent. Dans Plan, puis Dépenses prévues, choisissez Annuler ou Marquer comme faite pour chacune, puis réessayez."
       },
@@ -882,7 +883,6 @@
   },
   "budgets": {
     "title": "Budgets",
-    "howItWorksTitle": "Une catégorie relie vos dépenses au budget",
     "howItWorksBody": "Chaque dépense de cette catégorie compte pour le mois, automatiquement.",
     "add": "Ajouter un budget",
     "create": "Créer un budget",
@@ -899,9 +899,6 @@
     "archived": "Archivés",
     "empty": "Aucun budget. Créez-en un pour suivre vos dépenses par catégorie.",
     "unknown": "Inconnu",
-    "spent": "dépensé",
-    "limit": "limite",
-    "used": "utilisé",
     "remaining": "Il reste {{amount}}",
     "overBy": "Dépassé de {{amount}}",
     "created": "Budget créé",
@@ -914,10 +911,12 @@
       "archiveFailed": "Le budget n’a pas été archivé. Réessayez ; si cela continue, rechargez l’application."
     },
     "createdBody": "« {{name}} » : {{amount}} par mois pour {{category}}.",
-    "archivedBody": "« {{name}} » passe dans Archivés."
+    "archivedBody": "« {{name}} » passe dans Archivés.",
+    "spentOf": "{{spent}} dépensés sur {{limit}}",
+    "archiveAria": "Archiver le budget {{name}}"
   },
   "goals": {
-    "title": "Objectifs d'épargne",
+    "title": "Objectifs",
     "add": "Ajouter un objectif",
     "create": "Créer un objectif d'épargne",
     "creating": "Création…",
@@ -928,9 +927,6 @@
     "active": "Actifs",
     "archived": "Archivés",
     "empty": "Aucun objectif. Créez un objectif d’épargne.",
-    "saved": "économisé",
-    "target": "objectif",
-    "complete": "complété",
     "targetLabel": "Cible",
     "created": "Objectif créé",
     "archivedSuccess": "Objectif archivé",
@@ -942,7 +938,10 @@
       "archiveFailed": "L’objectif n’a pas été archivé. Réessayez ; si cela continue, rechargez l’application."
     },
     "createdBody": "« {{name}} » : objectif de {{amount}}.",
-    "archivedBody": "« {{name}} » passe dans Archivés."
+    "archivedBody": "« {{name}} » passe dans Archivés.",
+    "by": "Avant le {{date}}",
+    "outOf": "sur {{target}} · {{percentage}} %",
+    "archiveAria": "Archiver l’objectif {{name}}"
   },
   "recurring": {
     "title": "Récurrents",
@@ -1119,13 +1118,12 @@
     }
   },
   "planning": {
-    "title": "Planification",
-    "cardDescription": "Dépenses prévues, objectifs et récurrents",
+    "title": "Plan",
     "links": {
       "budgets": "Budgets",
       "goals": "Objectifs",
       "plannedExpenses": "Dépenses prévues",
-      "recurring": "Transactions récurrentes",
+      "recurring": "Récurrents",
       "debts": "Dettes & Créances"
     },
     "counts": {
@@ -1141,8 +1139,6 @@
       "debts_other": "{{count}} éléments non soldés"
     },
     "section": {
-      "toggle_one": "{{count}} élément",
-      "toggle_other": "{{count}} éléments",
       "seeAll": "Voir les {{count}}"
     }
   },
@@ -1538,8 +1534,8 @@
     "undo": "Annuler",
     "add": "Ajouter",
     "transferNeedsAccounts": "Ajoutez un second compte pour effectuer un virement entre vos comptes.",
-    "goalsEmpty": "Créez d’abord un objectif dans Planification.",
-    "openPlanning": "Ouvrir Planification",
+    "goalsEmpty": "Créez d’abord un objectif dans Plan.",
+    "openPlanning": "Ouvrir Plan",
     "manageAccounts": "Gérer les comptes",
     "firstSaved": "Enregistré dans {{account}} — retrouvez-le dans Activité"
   },
