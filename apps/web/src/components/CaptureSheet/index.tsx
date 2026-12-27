@@ -36,13 +36,6 @@ import { readVoiceProfile } from "../../voice/setup/voiceProfile.ts";
 import { setupLanguage } from "../../voice/setup/voiceSetup.ts";
 import PackMicButton from "../../voice/pack/PackMicButton.tsx";
 
-/** The sheet starts on the amount, unless the person was quicker and is already writing elsewhere. */
-function focusUnlessTyping(field: HTMLInputElement | null) {
-  const current = document.activeElement;
-  if (current instanceof HTMLInputElement && current !== field && current.value !== "") return;
-  field?.focus();
-}
-
 export type CaptureMode = "transaction" | "transfer" | "goal";
 const CAPTURE_MODES: readonly CaptureMode[] = ["transaction", "transfer", "goal"];
 const DIRECTIONS = ["income", "expense"] as const;
@@ -342,8 +335,8 @@ function TransactionForm({ direction, onDone }: TransactionFormProps) {
   }, [direction, recentAccountId, accounts.length]);
 
   useEffect(() => {
-    const timerId = window.setTimeout(() => focusUnlessTyping(amountRef.current), 120);
-    return () => window.clearTimeout(timerId);
+    // At once, before the dialog picks a field: a delay took the cursor from people already typing.
+    amountRef.current?.focus({ preventScroll: true });
   }, []);
 
   const baseCurrency = currencyContextQuery.data?.baseCurrency ?? DEFAULT_BASE_CURRENCY;
@@ -639,8 +632,8 @@ function TransferForm({ onDone }: { onDone: () => void }) {
   const [creatingAccount, setCreatingAccount] = useState(false);
 
   useEffect(() => {
-    const timerId = window.setTimeout(() => focusUnlessTyping(amountRef.current), 120);
-    return () => window.clearTimeout(timerId);
+    // At once, before the dialog picks a field: a delay took the cursor from people already typing.
+    amountRef.current?.focus({ preventScroll: true });
   }, []);
 
   const baseCurrency = currencyContextQuery.data?.baseCurrency ?? DEFAULT_BASE_CURRENCY;
@@ -883,8 +876,8 @@ function GoalForm({ onDone }: { onDone: () => void }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const timerId = window.setTimeout(() => focusUnlessTyping(amountRef.current), 120);
-    return () => window.clearTimeout(timerId);
+    // At once, before the dialog picks a field: a delay took the cursor from people already typing.
+    amountRef.current?.focus({ preventScroll: true });
   }, []);
 
   const baseCurrency = snapshot?.baseCurrency ?? "";
