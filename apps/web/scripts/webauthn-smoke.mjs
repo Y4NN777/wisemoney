@@ -116,6 +116,44 @@ try {
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 30_000 });
 
+  // Forgotten passphrase: keeping changes nothing; erasing empties the device and starts over.
+  await page.reload({ waitUntil: "networkidle" });
+  const reachErase = async () => {
+    await page.getByRole("button", { name: "Use my private passphrase", exact: true }).click();
+    await page.getByRole("button", { name: "Forgot your passphrase?", exact: true }).click();
+    // A double tap lands on "Keep my data", never on the erase button.
+    await page.getByRole("button", { name: "Erase and start over", exact: true }).dblclick();
+  };
+  await reachErase();
+  await page.getByRole("heading", { name: "Open WiseMoney", exact: true }).waitFor();
+  const otherTab = await context.newPage();
+  await otherTab.goto(baseURL, { waitUntil: "networkidle" });
+  await otherTab.getByRole("heading", { name: "Open WiseMoney", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Use my private passphrase", exact: true }).click();
+  await page.getByRole("button", { name: "Forgot your passphrase?", exact: true }).click();
+  await page.getByRole("button", { name: "Erase and start over", exact: true }).click();
+  await page.getByRole("heading", { name: "Erase everything on this device?", exact: true }).waitFor();
+  await page.screenshot({ path: `${outputDir}/erase-mobile.png`, fullPage: true });
+  await page.getByRole("button", { name: "Erase everything", exact: true }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).waitFor();
+  await otherTab.getByRole("button", { name: "Start", exact: true }).waitFor();
+  const left = await page.evaluate(async () => await new Promise((resolve, reject) => {
+    const request = indexedDB.open("WiseMoney");
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const database = request.result;
+      const names = [...database.objectStoreNames];
+      const transaction = database.transaction(names, "readonly");
+      let total = 0;
+      for (const name of names) transaction.objectStore(name).count().onsuccess = (event) => { total += event.target.result; };
+      transaction.oncomplete = () => { database.close(); resolve(total); };
+    };
+  }));
+  assert.equal(left, 0, "erasing the space left records behind");
+  await otherTab.close();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("heading", { name: "Your currency", exact: true }).waitFor();
+
   await cdp.send("WebAuthn.removeVirtualAuthenticator", { authenticatorId });
   await context.close();
   console.log("WebAuthn PRF smoke test passed.");

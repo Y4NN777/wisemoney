@@ -10,6 +10,7 @@ import { currencyName } from "../../types/currencyNames.ts";
 import { currencyOptions } from "../../types/currencyOptions.ts";
 import { Button } from "../ui/button.tsx";
 import { ChoiceButton } from "../ui/choice-button.tsx";
+import { TextButton } from "./AuthFrame.tsx";
 import PassphraseInput from "./PassphraseInput.tsx";
 
 const STEP_COUNT = 2;
@@ -186,10 +187,6 @@ export default function SetupFlow({ onBack, onCreate }: SetupFlowProps) {
 function Opening() {
   const { t } = useTranslation();
   return <p role="status" className="min-h-11 font-semibold text-muted-foreground">{t("keyUnlock.setup.submitting")}</p>;
-}
-
-function TextButton({ onClick, className = "", children }: { onClick: () => void; className?: string; children: ReactNode }) {
-  return <button type="button" onClick={onClick} className={`inline-flex min-h-11 items-center text-sm font-semibold text-ocean-dark ${className}`}>{children}</button>;
 }
 
 type SetupFrameProps = {

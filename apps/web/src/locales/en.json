@@ -216,35 +216,37 @@
     },
     "restore": {
       "aria": "Restore an existing WiseMoney space",
-      "kicker": "Move an existing space",
-      "title": "Bring your saved space to this device",
-      "body": "Already use WiseMoney on another phone or browser? Export the space there, then restore it here.",
-      "helper": "Choose the export file, then create a passphrase for this device. If the export is protected, enter its passphrase too.",
-      "fileLabel": "Export file",
-      "passphrase": "New passphrase for this device",
-      "confirmPassphrase": "Confirm new passphrase",
-      "exportPassphrase": "Export passphrase, if used",
-      "exportPassphraseHelp": "Leave this blank for an unprotected export file.",
+      "title": "Restore a backup",
+      "why": "The file WiseMoney exported.",
+      "fileLabel": "Backup file",
+      "exportPassphrase": "Passphrase of the backup, if it has one",
+      "passphrase": "New private passphrase for this device",
+      "confirmPassphrase": "The same, once more",
       "restoring": "Restoring…",
-      "restore": "Restore space",
-      "createNew": "Create a new space instead",
-      "steps": {
-        "export": "Export your space from the browser or phone you already use.",
-        "file": "Pick the export file on this device.",
-        "passphrase": "Choose a new passphrase for this device.",
-        "open": "Import the file and open your restored space."
-      },
+      "restore": "Restore",
+      "createNew": "Create a new space",
       "errors": {
-        "fileRequired": "Select an export file first",
-        "passphraseRequired": "A passphrase is required",
-        "failed": "Restore failed"
+        "fileRequired": "Choose a file first.",
+        "passphraseRequired": "Write a private passphrase.",
+        "failed": "The restore failed. Check the file and its passphrase."
       }
     },
     "passphrase": {
       "show": "Show passphrase",
       "hide": "Hide passphrase"
     },
-    "overview": "Overview"
+    "overview": "Overview",
+    "forgot": {
+      "title": "Forgot your passphrase?",
+      "why": "Nobody can recover it, not even us.",
+      "retry": "Try again",
+      "startOver": "Erase and start over",
+      "confirmTitle": "Erase everything on this device?",
+      "confirmWhy": "This is final. If you have a backup, you can restore it right after.",
+      "erase": "Erase everything",
+      "keep": "Keep my data",
+      "failed": "Nothing was erased. Try again."
+    }
   },
   "nav": {
     "mainAria": "Main navigation",

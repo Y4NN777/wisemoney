@@ -13,19 +13,21 @@ import { useQueryClient } from "@tanstack/react-query";
 import { MasterKeyContext, VaultActionsContext } from "../../lib/masterKeyContext.ts";
 import { clearCachedMasterKey, getCachedMasterKey, setCachedMasterKey } from "../../lib/vaultUnlocked.ts";
 import { createSpace } from "../../lib/createSpace.ts";
-import { matchingPhrase } from "../../lib/privatePhrase.ts";
+import { isPhraseStrongEnough, matchingPhrase, tidyPhrase } from "../../lib/privatePhrase.ts";
 import { recordPassphraseUnlock } from "../../lib/deviceUnlockOffer.ts";
 import { isStandaloneDisplayMode } from "../../lib/displayMode.ts";
-import { writeVaultHint } from "../../lib/vaultHint.ts";
+import { eraseSpace } from "../../lib/eraseSpace.ts";
+import { VAULT_HINT_KEY, writeVaultHint } from "../../lib/vaultHint.ts";
 import { seedDefaultCategories } from "../../pillars/state/index.ts";
-import { ArrowLeft, ArrowRight, LockOpen, Upload } from "lucide-react";
+import { LockOpen } from "lucide-react";
 import { Button } from "../../components/ui/button.tsx";
 import { Input } from "../../components/ui/input.tsx";
 import { Label } from "../../components/ui/label.tsx";
 import Logo from "../../components/Logo.tsx";
-import LanguageToggle from "../../components/LanguageToggle.tsx";
 import LandingOnboarding from "./Landing.tsx";
 import type { LandingRequest } from "./index.tsx";
+import AuthFrame, { TextButton } from "./AuthFrame.tsx";
+import ForgotPhrase from "./ForgotPhrase.tsx";
 import PassphraseInput from "./PassphraseInput.tsx";
 import SetupFlow from "./SetupFlow.tsx";
 import { useTranslation } from "react-i18next";
@@ -38,6 +40,7 @@ type Flow =
   | "setup"
   | "unlock-passphrase"
   | "unlock-webauthn"
+  | "forgot"
   | "app";
 
 type VaultGateProps = {
@@ -126,6 +129,26 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
     // rerun it, because doing so resets the user's active unlock step.
   }, []);
 
+  // The space was erased from another tab: this one holds a key that no longer opens anything.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === VAULT_HINT_KEY && event.newValue == null) window.location.reload();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  const eraseAndStartOver = async () => {
+    await eraseSpace();
+    clearCachedMasterKey();
+    queryClient.clear();
+    setError(null);
+    setVaultUnlockFlow("setup");
+    setFlow("landing");
+  };
+
+  const forgot = () => { setError(null); setFlow("forgot"); };
+
   const start = () => setFlow(vaultUnlockFlow);
   // Restore is for a device with no space; with one, the link is not shown and a stale request is ignored.
   const restore = () => { if (vaultUnlockFlow === "setup") setFlow("restore"); };
@@ -168,11 +191,14 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
     content = (
       <PassphraseUnlock
         onBack={() => setFlow("landing")}
+        onForgot={forgot}
         onUnlock={openVault}
         error={error}
         setError={setError}
       />
     );
+  } else if (flow === "forgot") {
+    content = <ForgotPhrase onBack={() => setFlow("landing")} onRetry={() => setFlow(vaultUnlockFlow)} onErase={eraseAndStartOver} />;
   } else if (flow === "unlock-webauthn") {
     content = (
       <WebAuthnUnlock
@@ -223,7 +249,11 @@ function RestoreWorkspace({ onBack, onCreateNew, onReady, error, setError }: Res
       setError(t("keyUnlock.restore.errors.passphraseRequired"));
       return;
     }
-    if (passphrase !== confirmPassphrase) {
+    if (!isPhraseStrongEnough(passphrase)) {
+      setError(t("keyUnlock.setup.own.weak"));
+      return;
+    }
+    if (tidyPhrase(passphrase) !== tidyPhrase(confirmPassphrase)) {
       setError(t("keyUnlock.login.errors.passwordsMismatch"));
       return;
     }
@@ -232,7 +262,7 @@ function RestoreWorkspace({ onBack, onCreateNew, onReady, error, setError }: Res
     void (async () => {
       try {
         const previousKeyMeta = await db.keyMeta.get("primary");
-        const mk = await setupMasterKey(passphrase);
+        const mk = await setupMasterKey(tidyPhrase(passphrase));
         try {
           await importJSON(file, mk, exportPassphrase.trim().length > 0 ? exportPassphrase.trim() : undefined);
         } catch (importError) {
@@ -253,116 +283,32 @@ function RestoreWorkspace({ onBack, onCreateNew, onReady, error, setError }: Res
   };
 
   return (
-    <main aria-label={t("keyUnlock.restore.aria")} className="flex min-h-dvh flex-col bg-background p-4">
-      <AuthTopBar onBack={onBack} />
-      <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center py-6">
-        <div className="grid gap-0 overflow-hidden rounded-lg border border-border bg-card/95 shadow-sm lg:grid-cols-[0.92fr_1.08fr]">
-          <aside className="border-b border-border bg-ocean-primary p-5 text-white lg:border-b-0 lg:border-r">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/80">{t("keyUnlock.restore.kicker")}</p>
-            <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">{t("keyUnlock.restore.title")}</h1>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-white/80">{t("keyUnlock.restore.body")}</p>
-            <div className="mt-8 grid gap-3">
-              {[
-                t("keyUnlock.restore.steps.export"),
-                t("keyUnlock.restore.steps.file"),
-                t("keyUnlock.restore.steps.passphrase"),
-                t("keyUnlock.restore.steps.open"),
-              ].map((step, index) => (
-                <div key={step} className="flex items-start gap-3 rounded-md border border-white/15 bg-white/10 p-3">
-                  <span className="text-sm font-bold tabular-nums text-white/85">{`0${index + 1}`}</span>
-                  <p className="text-sm leading-relaxed text-white/85">{step}</p>
-                </div>
-              ))}
-            </div>
-          </aside>
-          <div className="p-5 sm:p-8">
-            <div className="space-y-4">
-              <div className="rounded-md border border-border bg-accent/40 p-4 text-sm leading-relaxed text-muted-foreground">
-                {t("keyUnlock.restore.helper")}
-              </div>
-              {error != null && (
-                <p role="alert" className="text-sm text-destructive">{error}</p>
-              )}
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="restore-file">{t("keyUnlock.restore.fileLabel")}</Label>
-                  <Input
-                    id="restore-file"
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".json,.wmexport"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="restore-passphrase">{t("keyUnlock.restore.passphrase")}</Label>
-                  <PassphraseInput
-                    id="restore-passphrase"
-                    value={passphrase}
-                    onChange={(e) => setPassphrase(e.target.value)}
-                    autoComplete="new-password"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="restore-confirm-passphrase">{t("keyUnlock.restore.confirmPassphrase")}</Label>
-                  <PassphraseInput
-                    id="restore-confirm-passphrase"
-                    value={confirmPassphrase}
-                    onChange={(e) => setConfirmPassphrase(e.target.value)}
-                    autoComplete="new-password"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="restore-export-passphrase">{t("keyUnlock.restore.exportPassphrase")}</Label>
-                  <PassphraseInput
-                    id="restore-export-passphrase"
-                    value={exportPassphrase}
-                    onChange={(e) => setExportPassphrase(e.target.value)}
-                    autoComplete="off"
-                  />
-                  <p className="text-xs text-muted-foreground">{t("keyUnlock.restore.exportPassphraseHelp")}</p>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Button type="submit" disabled={submitting} className="justify-between">
-                    {submitting ? t("keyUnlock.restore.restoring") : t("keyUnlock.restore.restore")}
-                    <Upload className="h-4 w-4" />
-                  </Button>
-                  <Button type="button" variant="outline" onClick={onCreateNew} className="justify-between">
-                    {t("keyUnlock.restore.createNew")}
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </div>
-              </form>
-            </div>
-          </div>
+    <AuthFrame label={t("keyUnlock.restore.aria")} title={t("keyUnlock.restore.title")} why={t("keyUnlock.restore.why")} mood={error != null ? "wrong" : "ask"} onBack={onBack}>
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="restore-file">{t("keyUnlock.restore.fileLabel")}</Label>
+          <Input id="restore-file" ref={fileInputRef} type="file" accept=".json,.wmexport" />
         </div>
-      </section>
-    </main>
-  );
-}
-
-function AuthTopBar({ onBack }: { onBack: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <header className="mx-auto flex w-full max-w-5xl items-center justify-between border-b border-border py-3">
-      <Logo variant="icon" className="h-9 w-9" />
-      <div className="flex items-center gap-2">
-        <LanguageToggle />
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onBack}
-          className="h-11 gap-2 px-3 sm:px-4"
-          aria-label={t("keyUnlock.backToOverview")}
-          title={t("keyUnlock.backToOverview")}
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {/* A returning user opens on unlock: the way to the overview stays named on a phone. */}
-          <span>{t("keyUnlock.overview")}</span>
+        <div className="space-y-2">
+          <Label htmlFor="restore-export-passphrase">{t("keyUnlock.restore.exportPassphrase")}</Label>
+          <PassphraseInput id="restore-export-passphrase" value={exportPassphrase} onChange={(e) => setExportPassphrase(e.target.value)} autoComplete="off" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="restore-passphrase">{t("keyUnlock.restore.passphrase")}</Label>
+          <PassphraseInput id="restore-passphrase" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} autoComplete="new-password" aria-describedby="restore-passphrase-hint" required />
+          <p id="restore-passphrase-hint" className="text-sm text-muted-foreground">{t("keyUnlock.setup.own.why")}</p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="restore-confirm-passphrase">{t("keyUnlock.restore.confirmPassphrase")}</Label>
+          <PassphraseInput id="restore-confirm-passphrase" value={confirmPassphrase} onChange={(e) => setConfirmPassphrase(e.target.value)} autoComplete="new-password" required />
+        </div>
+        {error != null && <p role="alert" className="font-semibold text-destructive">{error}</p>}
+        <Button type="submit" variant="relief" size="lg" disabled={submitting} className="w-full">
+          {submitting ? t("keyUnlock.restore.restoring") : t("keyUnlock.restore.restore")}
         </Button>
-      </div>
-    </header>
+      </form>
+      <TextButton className="mt-3" disabled={submitting} onClick={onCreateNew}>{t("keyUnlock.restore.createNew")}</TextButton>
+    </AuthFrame>
   );
 }
 
@@ -411,12 +357,13 @@ function AppShell({ masterKey, onLock, children }: AppShellProps) {
 
 type PassphraseUnlockProps = {
   onBack: () => void;
+  onForgot: () => void;
   onUnlock: (masterKey: MasterKey) => Promise<void>;
   error: string | null;
   setError: (e: string | null) => void;
 };
 
-function PassphraseUnlock({ onBack, onUnlock, error, setError }: PassphraseUnlockProps) {
+function PassphraseUnlock({ onBack, onForgot, onUnlock, error, setError }: PassphraseUnlockProps) {
   const { t } = useTranslation();
   const [passphrase, setPassphrase] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -455,35 +402,28 @@ function PassphraseUnlock({ onBack, onUnlock, error, setError }: PassphraseUnloc
   };
 
   return (
-    <main aria-label={t("keyUnlock.unlock.aria")} className="flex min-h-dvh flex-col bg-background p-4">
-      <AuthTopBar onBack={onBack} />
-      <div className="flex flex-1 items-center justify-center py-8">
-        <section className="w-full max-w-sm border-y border-border py-6">
-          <h1 className="text-2xl font-semibold tracking-normal">{t("keyUnlock.unlock.title")}</h1>
-          {error != null && (
-            <p id="unlock-error" role="alert" className="mt-4 text-sm text-destructive">{error}</p>
-          )}
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="unlock-passphrase">{t("keyUnlock.unlock.passphrase")}</Label>
-              <PassphraseInput
-                id="unlock-passphrase"
-                value={passphrase}
-                onChange={(e) => setPassphrase(e.target.value)}
-                required
-                autoFocus
-                autoComplete="current-password"
-                aria-invalid={error != null}
-                aria-describedby={error != null ? "unlock-error" : undefined}
-              />
-            </div>
-            <Button type="submit" disabled={submitting} className="w-full">
-              {submitting ? t("keyUnlock.unlock.unlocking") : t("keyUnlock.unlock.unlock")}
-            </Button>
-          </form>
-        </section>
-      </div>
-    </main>
+    <AuthFrame label={t("keyUnlock.unlock.aria")} title={t("keyUnlock.unlock.title")} mood={error != null ? "wrong" : "hello"} onBack={onBack}>
+      <form onSubmit={handleSubmit} noValidate>
+        <Label htmlFor="unlock-passphrase">{t("keyUnlock.unlock.passphrase")}</Label>
+        <div className="mb-4 mt-2">
+          <PassphraseInput
+            id="unlock-passphrase"
+            value={passphrase}
+            onChange={(e) => setPassphrase(e.target.value)}
+            required
+            autoFocus
+            autoComplete="current-password"
+            aria-invalid={error != null}
+            aria-describedby={error != null ? "unlock-error" : undefined}
+          />
+        </div>
+        {error != null && <p id="unlock-error" role="alert" className="mb-3 font-semibold text-destructive">{error}</p>}
+        <Button type="submit" variant="relief" size="lg" disabled={submitting} className="w-full">
+          {submitting ? t("keyUnlock.unlock.unlocking") : t("keyUnlock.unlock.unlock")}
+        </Button>
+      </form>
+      <TextButton className="mt-3" disabled={submitting} onClick={onForgot}>{t("keyUnlock.forgot.title")}</TextButton>
+    </AuthFrame>
   );
 }
 
@@ -530,34 +470,13 @@ function WebAuthnUnlock({ onBack, onUsePassphrase, onUnlock, error, setError }: 
   };
 
   return (
-    <main aria-label={t("keyUnlock.unlock.aria")} className="flex min-h-dvh flex-col bg-background p-4">
-      <AuthTopBar onBack={onBack} />
-      <div className="flex flex-1 items-center justify-center py-8">
-        <section className="w-full max-w-sm border-y border-border py-6">
-          <h1 className="text-2xl font-semibold tracking-normal">{t("keyUnlock.unlock.title")}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{t("keyUnlock.unlock.deviceUnlockHint")}</p>
-          {error != null && (
-            <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>
-          )}
-          <Button
-            type="button"
-            onClick={handleUnlock}
-            disabled={submitting}
-            className="mt-6 w-full"
-          >
-            <LockOpen className="h-4 w-4" />
-            {submitting ? t("keyUnlock.unlock.webauthnAuthenticating") : t("keyUnlock.unlock.unlock")}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onUsePassphrase}
-            className="mt-2 w-full text-muted-foreground"
-          >
-            {t("keyUnlock.unlock.usePassphrase")}
-          </Button>
-        </section>
-      </div>
-    </main>
+    <AuthFrame label={t("keyUnlock.unlock.aria")} title={t("keyUnlock.unlock.title")} why={t("keyUnlock.unlock.deviceUnlockHint")} mood={error != null ? "wrong" : "hello"} onBack={onBack}>
+      {error != null && <p role="alert" className="mb-3 font-semibold text-destructive">{error}</p>}
+      <Button type="button" variant="relief" size="lg" onClick={handleUnlock} disabled={submitting} className="w-full">
+        <LockOpen className="h-4 w-4" />
+        {submitting ? t("keyUnlock.unlock.webauthnAuthenticating") : t("keyUnlock.unlock.unlock")}
+      </Button>
+      <TextButton className="mt-3" onClick={onUsePassphrase}>{t("keyUnlock.unlock.usePassphrase")}</TextButton>
+    </AuthFrame>
   );
 }

@@ -151,8 +151,8 @@
       "unlocking": "Ouverture…",
       "unlock": "Ouvrir",
       "errors": {
-        "passphraseRequired": "La phrase de chiffrement est requise",
-        "incorrectPassphrase": "Phrase de chiffrement incorrecte",
+        "passphraseRequired": "Écrivez votre phrase privée.",
+        "incorrectPassphrase": "Ce n’est pas la bonne phrase.",
         "unlockFailed": "Échec du déverrouillage"
       },
       "deviceUnlockHint": "Utilisez le déverrouillage de cet appareil.",
@@ -216,35 +216,37 @@
     },
     "restore": {
       "aria": "Restaurer un espace WiseMoney existant",
-      "kicker": "Déplacer un espace existant",
-      "title": "Amenez votre espace enregistré sur cet appareil",
-      "body": "Déjà WiseMoney sur un autre téléphone ou navigateur ? Exportez-y l’espace puis restaurez-le ici.",
-      "helper": "Choisissez le fichier d’export, puis créez une phrase secrète pour cet appareil. Si l’export est protégé, saisissez aussi sa phrase.",
-      "fileLabel": "Fichier d'export",
-      "passphrase": "Nouvelle phrase secrète pour cet appareil",
-      "confirmPassphrase": "Confirmer la nouvelle phrase secrète",
-      "exportPassphrase": "Phrase secrète d'export, si utilisée",
-      "exportPassphraseHelp": "Laissez ce champ vide pour un fichier d'export non protégé.",
+      "title": "Restaurer une sauvegarde",
+      "why": "Le fichier que WiseMoney a exporté.",
+      "fileLabel": "Fichier de sauvegarde",
+      "exportPassphrase": "Phrase de la sauvegarde, si elle en a une",
+      "passphrase": "Nouvelle phrase privée pour cet appareil",
+      "confirmPassphrase": "La même, encore une fois",
       "restoring": "Restauration…",
-      "restore": "Restaurer l'espace",
-      "createNew": "Créer plutôt un nouvel espace",
-      "steps": {
-        "export": "Exportez votre espace depuis le navigateur ou téléphone que vous utilisez déjà.",
-        "file": "Choisissez le fichier d'export sur cet appareil.",
-        "passphrase": "Choisissez une nouvelle phrase secrète pour cet appareil.",
-        "open": "Importez le fichier et ouvrez votre espace restauré."
-      },
+      "restore": "Restaurer",
+      "createNew": "Créer un nouvel espace",
       "errors": {
-        "fileRequired": "Sélectionnez d'abord un fichier d'export",
-        "passphraseRequired": "Une phrase secrète est requise",
-        "failed": "Échec de la restauration"
+        "fileRequired": "Choisissez d’abord un fichier.",
+        "passphraseRequired": "Écrivez une phrase privée.",
+        "failed": "La restauration a échoué. Vérifiez le fichier et sa phrase."
       }
     },
     "passphrase": {
       "show": "Afficher la phrase privée",
       "hide": "Masquer la phrase privée"
     },
-    "overview": "Présentation"
+    "overview": "Présentation",
+    "forgot": {
+      "title": "Phrase oubliée ?",
+      "why": "Personne ne peut la retrouver, pas même nous.",
+      "retry": "Réessayer",
+      "startOver": "Effacer et recommencer",
+      "confirmTitle": "Tout effacer sur cet appareil ?",
+      "confirmWhy": "C’est définitif. Si vous avez une sauvegarde, vous pourrez la restaurer juste après.",
+      "erase": "Tout effacer",
+      "keep": "Garder mes données",
+      "failed": "Rien n’a été effacé. Réessayez."
+    }
   },
   "nav": {
     "mainAria": "Navigation principale",
