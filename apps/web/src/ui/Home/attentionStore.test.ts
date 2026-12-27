@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { DashboardAlert } from "@/analytics/dashboard.ts";
 import {
-  dismissDashboardAlert,
-  loadDashboardAlertStates,
-  markDashboardAlertRead,
-  restoreDashboardAlert,
+  dismissAlert,
+  loadAttentionStates,
+  markAlertRead,
+  restoreAlert,
   selectHomeAlerts,
-  selectVisibleDashboardAlerts,
-  snoozeDashboardAlert,
+  selectVisibleAlerts,
+  snoozeAlert,
 } from "./attentionStore.ts";
 
 function storage(): Storage {
@@ -33,31 +33,31 @@ const alert: DashboardAlert = {
 describe("dashboard attention state", () => {
   it("persists read and dismissed state against a stable alert id", () => {
     const store = storage();
-    markDashboardAlertRead(alert.id, 10, store);
-    dismissDashboardAlert(alert.id, 20, store);
-    expect(loadDashboardAlertStates(store)[alert.id]).toEqual({ readAt: 10, dismissedAt: 20, snoozedUntil: null });
-    expect(selectVisibleDashboardAlerts([alert], loadDashboardAlertStates(store), 30)).toEqual([]);
+    markAlertRead(alert.id, 10, store);
+    dismissAlert(alert.id, 20, store);
+    expect(loadAttentionStates(store)[alert.id]).toEqual({ readAt: 10, dismissedAt: 20, snoozedUntil: null });
+    expect(selectVisibleAlerts([alert], loadAttentionStates(store), 30)).toEqual([]);
   });
 
   it("temporarily hides snoozed alerts and restores them after the deadline", () => {
     const store = storage();
-    snoozeDashboardAlert(alert.id, 100, store);
-    const states = loadDashboardAlertStates(store);
-    expect(selectVisibleDashboardAlerts([alert], states, 99)).toEqual([]);
-    expect(selectVisibleDashboardAlerts([alert], states, 100)).toEqual([alert]);
+    snoozeAlert(alert.id, 100, store);
+    const states = loadAttentionStates(store);
+    expect(selectVisibleAlerts([alert], states, 99)).toEqual([]);
+    expect(selectVisibleAlerts([alert], states, 100)).toEqual([alert]);
   });
 
   it("supports undo after a dismissal", () => {
     const store = storage();
-    dismissDashboardAlert(alert.id, 10, store);
-    restoreDashboardAlert(alert.id, store);
-    expect(selectVisibleDashboardAlerts([alert], loadDashboardAlertStates(store), 20)).toEqual([alert]);
+    dismissAlert(alert.id, 10, store);
+    restoreAlert(alert.id, store);
+    expect(selectVisibleAlerts([alert], loadAttentionStates(store), 20)).toEqual([alert]);
   });
 
   it("ignores corrupt persisted state", () => {
     const store = storage();
     store.setItem("wisemoney.dashboard.attention.v1", "not-json");
-    expect(loadDashboardAlertStates(store)).toEqual({});
+    expect(loadAttentionStates(store)).toEqual({});
   });
 });
 

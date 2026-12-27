@@ -2,7 +2,7 @@ import type { DashboardAlert } from "@/analytics/dashboard.ts";
 
 export const DASHBOARD_ATTENTION_STORAGE_KEY = "wisemoney.dashboard.attention.v1";
 
-export type DashboardAlertState = {
+export type AttentionState = {
   readAt: number | null;
   dismissedAt: number | null;
   snoozedUntil: number | null;
@@ -10,12 +10,12 @@ export type DashboardAlertState = {
 
 type StoredAttention = {
   version: 1;
-  states: Record<string, DashboardAlertState>;
+  states: Record<string, AttentionState>;
 };
 
 type AttentionStorage = Pick<Storage, "getItem" | "setItem">;
 
-const EMPTY_STATE: DashboardAlertState = { readAt: null, dismissedAt: null, snoozedUntil: null };
+const EMPTY_STATE: AttentionState = { readAt: null, dismissedAt: null, snoozedUntil: null };
 
 function defaultStorage(): AttentionStorage | null {
   try {
@@ -28,9 +28,9 @@ function isTimestamp(value: unknown): value is number | null {
   return value === null || (Number.isSafeInteger(value) && (value as number) >= 0);
 }
 
-function validState(value: unknown): value is DashboardAlertState {
+function validState(value: unknown): value is AttentionState {
   if (value == null || typeof value !== "object") return false;
-  const state = value as Partial<DashboardAlertState>;
+  const state = value as Partial<AttentionState>;
   return isTimestamp(state.readAt) && isTimestamp(state.dismissedAt) && isTimestamp(state.snoozedUntil);
 }
 
@@ -63,9 +63,9 @@ function save(value: StoredAttention, storage: AttentionStorage | null): void {
 
 function update(
   alertId: string,
-  patch: Partial<DashboardAlertState>,
+  patch: Partial<AttentionState>,
   storage: AttentionStorage | null,
-): DashboardAlertState {
+): AttentionState {
   const stored = load(storage);
   const next = { ...EMPTY_STATE, ...stored.states[alertId], ...patch };
   stored.states[alertId] = next;
@@ -73,30 +73,30 @@ function update(
   return next;
 }
 
-export function loadDashboardAlertStates(storage: AttentionStorage | null = defaultStorage()): Record<string, DashboardAlertState> {
+export function loadAttentionStates(storage: AttentionStorage | null = defaultStorage()): Record<string, AttentionState> {
   return load(storage).states;
 }
 
-export function markDashboardAlertRead(alertId: string, now = Date.now(), storage: AttentionStorage | null = defaultStorage()): void {
+export function markAlertRead(alertId: string, now = Date.now(), storage: AttentionStorage | null = defaultStorage()): void {
   update(alertId, { readAt: now }, storage);
 }
 
-export function dismissDashboardAlert(alertId: string, now = Date.now(), storage: AttentionStorage | null = defaultStorage()): void {
+export function dismissAlert(alertId: string, now = Date.now(), storage: AttentionStorage | null = defaultStorage()): void {
   update(alertId, { dismissedAt: now }, storage);
 }
 
-export function snoozeDashboardAlert(alertId: string, until: number, storage: AttentionStorage | null = defaultStorage()): void {
+export function snoozeAlert(alertId: string, until: number, storage: AttentionStorage | null = defaultStorage()): void {
   if (!Number.isSafeInteger(until) || until < 0) throw new Error("snooze timestamp is invalid");
   update(alertId, { snoozedUntil: until }, storage);
 }
 
-export function restoreDashboardAlert(alertId: string, storage: AttentionStorage | null = defaultStorage()): void {
+export function restoreAlert(alertId: string, storage: AttentionStorage | null = defaultStorage()): void {
   update(alertId, { dismissedAt: null, snoozedUntil: null }, storage);
 }
 
-export function selectVisibleDashboardAlerts(
+export function selectVisibleAlerts(
   alerts: readonly DashboardAlert[],
-  states: Readonly<Record<string, DashboardAlertState>>,
+  states: Readonly<Record<string, AttentionState>>,
   now = Date.now(),
 ): DashboardAlert[] {
   return alerts.filter((alert) => {

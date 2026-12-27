@@ -7,13 +7,13 @@ import { selectDashboardAlerts, type DashboardAlert } from "@/analytics/dashboar
 import type { FinancialStateSnapshot } from "@/domain/financialState.ts";
 import { formatMoney } from "@/money/money.ts";
 import {
-  dismissDashboardAlert,
-  loadDashboardAlertStates,
-  markDashboardAlertRead,
-  restoreDashboardAlert,
+  dismissAlert,
+  loadAttentionStates,
+  markAlertRead,
+  restoreAlert,
   selectHomeAlerts,
-  selectVisibleDashboardAlerts,
-  snoozeDashboardAlert,
+  selectVisibleAlerts,
+  snoozeAlert,
 } from "./attentionStore.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card.tsx";
@@ -99,8 +99,8 @@ export default function AttentionCard({ snapshot, limit = null }: { snapshot: Fi
   const { t } = useTranslation();
   const [revision, setRevision] = useState(0);
   const alerts = useMemo(() => selectDashboardAlerts(snapshot), [snapshot]);
-  const states = useMemo(() => loadDashboardAlertStates(), [revision]);
-  const visible = useMemo(() => selectVisibleDashboardAlerts(alerts, states), [alerts, states]);
+  const states = useMemo(() => loadAttentionStates(), [revision]);
+  const visible = useMemo(() => selectVisibleAlerts(alerts, states), [alerts, states]);
   const allActionable = visible.filter((alert) => alert.severity !== "info");
   const { actionable, informational } = selectHomeAlerts(visible, limit);
   const inlineLimit = limit ?? 3;
@@ -108,19 +108,19 @@ export default function AttentionCard({ snapshot, limit = null }: { snapshot: Fi
   if (visible.length === 0) return null;
 
   const refresh = () => setRevision((value) => value + 1);
-  const markRead = (id: string) => { markDashboardAlertRead(id); refresh(); };
+  const markRead = (id: string) => { markAlertRead(id); refresh(); };
   const snooze = (id: string) => {
-    snoozeDashboardAlert(id, Date.now() + DAY_MS);
+    snoozeAlert(id, Date.now() + DAY_MS);
     refresh();
     toast.success(t("dashboard.attention.snoozed"));
   };
   const dismiss = (id: string) => {
-    dismissDashboardAlert(id);
+    dismissAlert(id);
     refresh();
     toast.success(t("dashboard.attention.dismissed"), {
       action: {
         label: t("common.undo"),
-        onClick: () => { restoreDashboardAlert(id); refresh(); },
+        onClick: () => { restoreAlert(id); refresh(); },
       },
     });
   };
