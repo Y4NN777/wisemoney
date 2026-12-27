@@ -14,6 +14,7 @@ import { formatLocalDateInput, parseLocalDateInput } from "../../lib/localDate.t
 import { useTranslation } from "react-i18next";
 import IconTile from "../../components/IconTile.tsx";
 import { categoryIcon } from "../../lib/categoryIcon.ts";
+import { orderCategoriesForDirection } from "../../domain/captureOrdering.ts";
 import { categoryDisplayName } from "../../lib/categoryName.ts";
 import { actionFailureMessage, hasValidationMessage } from "../../lib/actionFailure.ts";
 import { REFUSAL } from "../../pillars/state/index.ts";
@@ -155,7 +156,7 @@ export default function Recurring() {
   }
 
   const allCategories = snapshot?.categories ?? [];
-  const categories = allCategories.filter((category) => !category.isArchived);
+  const categories = orderCategoriesForDirection(allCategories, direction);
   const accounts = snapshot?.accounts.filter((a) => a.isActive) ?? [];
   const compatibleAccounts = realiseDialog == null
     ? accounts
@@ -225,7 +226,7 @@ export default function Recurring() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label htmlFor="recur-direction">{t("recurring.direction")}</Label>
-                  <Select value={direction} onValueChange={(v) => setDirection(v as "expense" | "income")}>
+                  <Select value={direction} onValueChange={(v) => { setDirection(v as "expense" | "income"); setCategoryId(""); }}>
                     <SelectTrigger id="recur-direction">
                       <SelectValue />
                     </SelectTrigger>

@@ -58,10 +58,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Planned expenses, recurring, debts** — a card per item with one main action;
   empty priority groups are hidden, and what is owed to you or by you reads as a
   total above each list. The priority of a planned expense changes from Edit.
+- **Settings** — lighter panels: reminder days are picked with a tap instead of
+  typed as "7, 3, 0", accounts and categories carry an icon, one card per way back
+  into the space, export before import and archives.
 - **Buttons** — one raised look for the main action everywhere, with larger text.
 
 ### Fixed
 
+- A budget, a planned expense or a recurring expense no longer offers Salary as a category.
 - Budgets and recurring items showed category names in English in the French app,
   and budgets showed the month as "2026-12".
 

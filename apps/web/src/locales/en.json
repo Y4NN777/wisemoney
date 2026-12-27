@@ -1230,15 +1230,12 @@
       "enable": "Enable WiseMoney reminders",
       "privacy": "Labels may show on the lock screen. Amounts, balances and notes stay in the encrypted vault.",
       "typesTitle": "Reminder types",
-      "leadDays": "Days in advance",
-      "leadDaysHelp": "Separate days with commas; 0 means the due date.",
       "weekday": "Review day",
       "hour": "Review time",
       "thresholds": "Budget thresholds",
       "allowSystem": "Allow system notifications",
       "testFeedback": "Test feedback",
       "foregroundSound": "Sound while WiseMoney is open",
-      "soundHelp": "A quiet in-app sound. Outside the app, your phone decides.",
       "exportCalendar": "Add review to calendar",
       "bestEffort": "Notifications can arrive late when the app is closed. Your calendar is more reliable.",
       "permission": {
@@ -1246,14 +1243,6 @@
         "granted": "System notifications allowed",
         "denied": "System notifications blocked",
         "unsupported": "System notifications unavailable"
-      },
-      "typeHelp": {
-        "weekly_review": "A regular check-in to review your week.",
-        "planned_expense": "Flags pending planned expenses before their due date.",
-        "recurring_item": "Prepares the next occurrence of active recurring items.",
-        "budget_threshold": "Alerts once at the highest threshold crossed during the period.",
-        "debt_due": "Reminds you about unsettled debts with a due date.",
-        "receivable_due": "Reminds you to follow up unsettled receivables."
       },
       "weekdays": {
         "0": "Sunday",
@@ -1263,7 +1252,11 @@
         "4": "Thursday",
         "5": "Friday",
         "6": "Saturday"
-      }
+      },
+      "leadDaysFor": "{{type}}: when to remind",
+      "sameDay": "Same day",
+      "daysBefore_one": "The day before",
+      "daysBefore_other": "{{count}} days before"
     },
     "test": {
       "title": "WiseMoney reminder",
@@ -1320,7 +1313,6 @@
     "title": "Settings",
     "appearance": {
       "title": "Appearance",
-      "description": "Light, dark or automatic.",
       "choice": "Appearance choice",
       "options": {
         "system": "System",
@@ -1329,8 +1321,7 @@
       }
     },
     "language": {
-      "title": "App language",
-      "description": "Changes labels, dates and currency names."
+      "title": "App language"
     },
     "about": {
       "title": "About WiseMoney",
@@ -1340,7 +1331,7 @@
     },
     "sections": {
       "coach": {
-        "title": "WiseHelp help"
+        "title": "WiseHelp"
       },
       "reminders": {
         "title": "Reminders and calendar"
@@ -1352,7 +1343,7 @@
         "title": "Data and backup"
       },
       "ai": {
-        "title": "Optional assistant services",
+        "title": "Assistant",
         "openAssistant": "Open assistant"
       },
       "security": {
@@ -1366,10 +1357,8 @@
       }
     },
     "devices": {
-      "title": "Private space and session",
       "thisDevice": "This device",
       "active": "Active",
-      "localOnly": "Local only",
       "onlineReady": "Online backup ready",
       "localOnlyMessage": "Your data stays on this device.",
       "lock": "Lock private space",
@@ -1390,8 +1379,6 @@
       }
     },
     "currency": {
-      "title": "Currency settings",
-      "description": "Set your default currency and manage exchange rates",
       "default": "Default currency",
       "defaultHelp": "African currencies come first. New accounts use it; existing accounts do not change.",
       "search": "Search code or currency",

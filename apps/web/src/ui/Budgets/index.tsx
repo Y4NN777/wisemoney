@@ -12,6 +12,7 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { currencyInputStep, formatMoney as formatMoneyValue, parseMajorUnits, currencyLabel } from "../../types/money.ts";
 import { useTranslation } from "react-i18next";
+import { orderCategoriesForDirection } from "../../domain/captureOrdering.ts";
 import { categoryDisplayName } from "../../lib/categoryName.ts";
 import { categoryIcon } from "../../lib/categoryIcon.ts";
 import { actionFailureMessage } from "../../lib/actionFailure.ts";
@@ -106,7 +107,7 @@ export default function Budgets() {
   }
 
   const allCategories = snapshot?.categories ?? [];
-  const categories = allCategories.filter((category) => !category.isArchived);
+  const categories = orderCategoriesForDirection(allCategories, "expense");
   const activeBudgets = snapshot?.budgets.filter((b) => !b.isArchived) ?? [];
   const archivedBudgets = snapshot?.budgets.filter((b) => b.isArchived) ?? [];
 

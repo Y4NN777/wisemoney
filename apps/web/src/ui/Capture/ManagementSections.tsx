@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Check, ChevronsUpDown, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import IconTile from "@/components/IconTile.tsx";
+import { accountIcon } from "@/lib/accountIcon.ts";
+import { categoryIcon } from "@/lib/categoryIcon.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card.tsx";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog.tsx";
@@ -242,9 +245,9 @@ export function ManagementSections({ snapshot, section }: { snapshot: FinancialS
 
   return (
     <>
-      <Card className="overflow-hidden border-border shadow-none">
-        <CardHeader className="border-b border-border bg-muted">
-          <CardTitle className="flex items-center justify-between text-base">
+      <Card>
+        <CardHeader className="pb-0">
+          <CardTitle className="flex items-center justify-between text-lg">
             {t(`capture.manage.${section}`)}
             <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); setError(null); }}>
               <DialogTrigger asChild><Button variant="outline" size="sm"><Plus className="mr-1 h-4 w-4" />{t("capture.manage.new")}</Button></DialogTrigger>
@@ -277,13 +280,13 @@ export function ManagementSections({ snapshot, section }: { snapshot: FinancialS
           <div className="relative"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t(isCategories ? "capture.manage.searchCategories" : "capture.manage.searchAccounts")} className="pl-9" /></div>
           {isCategories ? (
             visibleCategories.length === 0 ? <p className="empty-state">{t(categories.length === 0 ? "capture.manage.noCategories" : "capture.manage.noCategoryMatch")}</p> :
-              <ul className="divide-y divide-border border-y border-border">{visibleCategories.map((category) => {
+              <ul className="divide-y divide-border ">{visibleCategories.map((category) => {
                 const name = categoryDisplayName(category, t);
-                return <li key={category.id} className="flex min-h-12 items-center justify-between gap-3 py-2"><span className="min-w-0 truncate text-sm font-medium">{name}</span><div className="flex shrink-0"><Button variant="ghost" size="icon" aria-label={t("capture.manage.renameCategoryAria", { name })} onClick={() => { setError(null); setRenaming({ id: category.id, name: category.name }); setCategoryName(category.name); }}><Pencil /></Button><Button variant="ghost" size="icon" className="text-destructive" aria-label={t("capture.manage.archiveCategoryAria", { name })} disabled={archiveCategory.isPending} onClick={() => archiveCategoryItem(category.id, name)}><Trash2 /></Button></div></li>;
+                return <li key={category.id} className="flex items-center gap-3 py-2"><IconTile icon={categoryIcon(category)} /><span className="min-w-0 flex-1 truncate font-medium">{name}</span><div className="flex shrink-0"><Button variant="ghost" size="icon" aria-label={t("capture.manage.renameCategoryAria", { name })} onClick={() => { setError(null); setRenaming({ id: category.id, name: category.name }); setCategoryName(category.name); }}><Pencil /></Button><Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" aria-label={t("capture.manage.archiveCategoryAria", { name })} disabled={archiveCategory.isPending} onClick={() => archiveCategoryItem(category.id, name)}><Trash2 /></Button></div></li>;
               })}</ul>
           ) : (
             visibleAccounts.length === 0 ? <p className="empty-state">{t(accounts.length === 0 ? "capture.manage.noAccounts" : "capture.manage.noAccountMatch")}</p> :
-              <ul className="divide-y divide-border border-y border-border">{visibleAccounts.map((account) => <li key={account.id} className="grid gap-2 py-3 sm:grid-cols-[1fr_auto] sm:items-center"><div className="min-w-0"><p className="truncate text-sm font-semibold">{account.name}</p><p className="text-xs text-muted-foreground">{t(`capture.manage.accountTypes.${account.type}`, { defaultValue: account.type.replace(/_/g, " ") })} · {account.currency}</p></div><div className="flex items-center justify-between gap-2"><strong className="text-sm tabular-nums">{formatMoney(account.balance)}</strong><div className="flex"><Button variant="ghost" size="icon" aria-label={t("capture.manage.editAccountAria", { name: account.name })} onClick={() => startEditingAccount(account)}><Pencil /></Button><Button variant="ghost" size="icon" className="text-destructive" aria-label={t("capture.manage.archiveAccountAria", { name: account.name })} disabled={archiveAccount.isPending} onClick={() => archiveAccountItem(account)}><Trash2 /></Button></div></div></li>)}</ul>
+              <ul className="divide-y divide-border ">{visibleAccounts.map((account) => <li key={account.id} className="flex items-center gap-3 py-3"><IconTile icon={accountIcon(account.type)} /><div className="min-w-0 flex-1"><p className="truncate font-semibold">{account.name}</p><p className="text-sm font-bold tabular-nums">{formatMoney(account.balance)}</p></div><div className="flex shrink-0"><Button variant="ghost" size="icon" aria-label={t("capture.manage.editAccountAria", { name: account.name })} onClick={() => startEditingAccount(account)}><Pencil /></Button><Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" aria-label={t("capture.manage.archiveAccountAria", { name: account.name })} disabled={archiveAccount.isPending} onClick={() => archiveAccountItem(account)}><Trash2 /></Button></div></li>)}</ul>
           )}
         </CardContent>
       </Card>

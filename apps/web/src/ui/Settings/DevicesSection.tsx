@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card.tsx";
+import IconTile from "../../components/IconTile.tsx";
 import { Badge } from "../../components/ui/badge.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { Input } from "../../components/ui/input.tsx";
 import { Label } from "../../components/ui/label.tsx";
-import { Fingerprint, KeyRound, Laptop, LockKeyhole, LogOut } from "lucide-react";
+import { Fingerprint, KeyRound, LockKeyhole, LogOut } from "lucide-react";
 import { logout, useSessionStatus } from "../../auth/session.ts";
 import { isEdgeConfigured } from "../../lib/capabilities.ts";
 import { useTranslation } from "react-i18next";
@@ -35,33 +35,17 @@ export default function DevicesSection() {
 
   const isAuthenticated = sessionStatus === "authenticated";
   const edgeConfigured = isEdgeConfigured();
-  const statusLabel = !edgeConfigured
-    ? t("settings.devices.localOnly")
-    : isAuthenticated
-      ? t("settings.devices.onlineReady")
-      : t("settings.devices.active");
+  const statusLabel = t(isAuthenticated ? "settings.devices.onlineReady" : "settings.devices.active");
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Laptop className="h-5 w-5" />
-          {t("settings.devices.title")}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex items-center justify-between rounded-lg border border-border bg-accent/45 p-3">
-          <p className="text-sm font-medium">{t("settings.devices.thisDevice")}</p>
-          <Badge variant={isAuthenticated ? "default" : "secondary"}>
-            {statusLabel}
-          </Badge>
-        </div>
-
-        {!edgeConfigured && (
-          <div className="rounded-lg border border-border bg-accent/50 p-3 text-sm text-muted-foreground">
-            {t("settings.devices.localOnlyMessage")}
+    <div className="space-y-4">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-4">
+          <div>
+            <p className="font-semibold">{t("settings.devices.thisDevice")}</p>
+            {!edgeConfigured && <p className="text-sm text-muted-foreground">{t("settings.devices.localOnlyMessage")}</p>}
           </div>
-        )}
+          {edgeConfigured && <Badge variant={isAuthenticated ? "default" : "secondary"}>{statusLabel}</Badge>}
+        </div>
 
         <DeviceUnlockRow />
         <RecoveryKeyRow />
@@ -89,8 +73,7 @@ export default function DevicesSection() {
             {t("settings.devices.signOut")}
           </Button>
         )}
-      </CardContent>
-    </Card>
+    </div>
   );
 }
 
@@ -132,12 +115,12 @@ function RecoveryKeyRow() {
   };
 
   return (
-    <section aria-label={t("recoveryKey.title")} className="space-y-3 rounded-lg border border-border p-3">
+    <section aria-label={t("recoveryKey.title")} className="space-y-3 rounded-lg border border-border bg-card p-4">
       <div className="flex items-start gap-3">
-        <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-ocean-primary" />
+        <IconTile icon={KeyRound} />
         <div className="flex-1">
-          <p className="text-sm font-medium">{t("recoveryKey.title")}</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t(prepared != null ? "recoveryKey.why" : hasKey ? "recoveryKey.settings.exists" : "recoveryKey.settings.none")}</p>
+          <p className="font-semibold">{t("recoveryKey.title")}</p>
+          <p className="text-sm text-muted-foreground">{t(prepared != null ? "recoveryKey.why" : hasKey ? "recoveryKey.settings.exists" : "recoveryKey.settings.none")}</p>
         </div>
       </div>
       {prepared != null ? (
@@ -212,12 +195,12 @@ function DeviceUnlockRow() {
   };
 
   return (
-    <div className="space-y-3 rounded-lg border border-border p-3">
+    <div className="space-y-3 rounded-lg border border-border bg-card p-4">
       <div className="flex items-start gap-3">
-        <Fingerprint className="mt-0.5 h-4 w-4 shrink-0 text-ocean-primary" />
+        <IconTile icon={Fingerprint} />
         <div className="flex-1">
-          <p className="text-sm font-medium">{t("settings.devices.deviceUnlock.title")}</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          <p className="font-semibold">{t("settings.devices.deviceUnlock.title")}</p>
+          <p className="text-sm text-muted-foreground">
             {t(enabled ? "settings.devices.deviceUnlock.enabled" : "settings.devices.deviceUnlock.description")}
           </p>
         </div>

@@ -1,4 +1,3 @@
-import { Languages } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 const languages = [
@@ -17,20 +16,19 @@ export default function LanguageSwitcher() {
 
   return (
     <div
-      className="inline-flex items-center gap-1 rounded-md border border-border bg-card p-1"
+      className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-muted p-1"
       role="group"
       aria-label={t("language.choose")}
     >
-      <Languages className="mx-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
       {languages.map((language) => (
         <button
           key={language.code}
           type="button"
           onClick={() => changeLanguage(language.code)}
-          className={`min-h-11 min-w-11 rounded px-3 text-sm font-semibold transition-colors ${
+          className={`min-h-11 min-w-11 rounded-md px-4 text-sm font-semibold transition-colors ${
             currentLanguage === language.code
-              ? "bg-ocean-wash text-ocean-dark"
-              : "text-muted-foreground hover:bg-accent hover:text-foreground"
+              ? "bg-card text-ocean-dark"
+              : "text-muted-foreground hover:text-foreground"
           }`}
           aria-pressed={currentLanguage === language.code}
           aria-label={t(language.labelKey)}

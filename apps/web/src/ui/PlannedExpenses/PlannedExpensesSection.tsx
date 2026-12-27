@@ -20,6 +20,7 @@ import {
   useUpdatePlannedExpense,
 } from "@/hooks/useFinancialState.ts";
 import { categoryIcon } from "@/lib/categoryIcon.ts";
+import { orderCategoriesForDirection } from "@/domain/captureOrdering.ts";
 import { categoryDisplayName } from "@/lib/categoryName.ts";
 import { actionFailureMessage, hasValidationMessage } from "@/lib/actionFailure.ts";
 import { REFUSAL } from "@/pillars/state/index.ts";
@@ -187,7 +188,7 @@ export function PlannedExpensesSection({
 }) {
   const { t, i18n } = useTranslation();
   const { settings: reminderSettings } = useReminders();
-  const activeCategories = snapshot.categories.filter((category) => !category.isArchived);
+  const activeCategories = orderCategoriesForDirection(snapshot.categories, "expense");
   const currencies = useMemo(() => [...new Set([
     snapshot.baseCurrency,
     ...snapshot.accounts.filter((account) => account.isActive).map((account) => account.currency),
@@ -439,7 +440,7 @@ export function PlannedExpensesSection({
           <DialogHeader><DialogTitle>{t("capture.plannedExpenses.editTitle")}</DialogTitle></DialogHeader>
           <form onSubmit={submitEdit} noValidate>
             {editErrors.form != null && <p role="alert" className="text-sm text-destructive">{editErrors.form}</p>}
-            <ExpenseFields draft={editState} errors={editErrors} categories={activeCategories} currencies={[...new Set([...currencies, editState.currency])]} onChange={(patch) => { setEditState((current) => ({ ...current, ...patch })); setEditErrors((current) => ({ ...current, ...Object.fromEntries(Object.keys(patch).map((key) => [key, undefined])) })); }} />
+            <ExpenseFields draft={editState} errors={editErrors} categories={editing == null || activeCategories.some(({ id }) => id === editing.categoryId) ? activeCategories : [...activeCategories, ...snapshot.categories.filter(({ id }) => id === editing.categoryId)]} currencies={[...new Set([...currencies, editState.currency])]} onChange={(patch) => { setEditState((current) => ({ ...current, ...patch })); setEditErrors((current) => ({ ...current, ...Object.fromEntries(Object.keys(patch).map((key) => [key, undefined])) })); }} />
             <Button type="submit" disabled={isWriting} className="mt-5 w-full sm:w-auto">{updateMutation.isPending ? t("capture.plannedExpenses.actions.saving") : t("capture.plannedExpenses.actions.save")}</Button>
           </form>
         </DialogContent>

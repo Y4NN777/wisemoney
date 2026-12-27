@@ -65,11 +65,11 @@ export function recentAccountIds(
  * - recently used categories come first in both modes;
  * - ties fall back to income-hint categories first (income mode), then name.
  */
-export function orderCategoriesForDirection(
-  categories: readonly CaptureCategory[],
+export function orderCategoriesForDirection<T extends CaptureCategory>(
+  categories: readonly T[],
   direction: "income" | "expense",
   recentIds: readonly string[] = [],
-): CaptureCategory[] {
+): T[] {
   const recentIndex = new Map(recentIds.map((id, index) => [id, index]));
   return categories
     .filter((category) => !(category.isArchived || (direction === "expense" && isIncomeHintCategory(category))))

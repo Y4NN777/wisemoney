@@ -28,7 +28,7 @@ function AccountsCategoriesSection({ initialSection = "accounts" }: { initialSec
   const [section, setSection] = useState<ManageSection>(initialSection);
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-border bg-muted" role="tablist" aria-label={t("capture.manage.sectionsLabel")}>
+      <div className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-muted p-1" role="tablist" aria-label={t("capture.manage.sectionsLabel")}>
         {(["accounts", "categories"] as const).map((candidate) => (
           <button
             key={candidate}
@@ -36,7 +36,7 @@ function AccountsCategoriesSection({ initialSection = "accounts" }: { initialSec
             role="tab"
             aria-selected={section === candidate}
             onClick={() => setSection(candidate)}
-            className={`min-h-12 border-border px-4 text-left text-sm font-semibold transition-colors first:border-r ${section === candidate ? "bg-ocean-wash text-ocean-dark" : "bg-card text-card-foreground hover:bg-muted"}`}
+            className={`min-h-11 rounded-md px-4 text-sm font-semibold transition-colors ${section === candidate ? "bg-card text-ocean-dark" : "text-muted-foreground hover:text-foreground"}`}
           >
             {t(`capture.manage.${candidate}`)}
           </button>
@@ -116,7 +116,7 @@ function SectionBody({ panel }: { panel: SettingsPanelId }) {
   switch (panel) {
     case "accounts":
     case "categories":
-      return <AccountsCategoriesSection initialSection={panel} />;
+      return <AccountsCategoriesSection key={panel} initialSection={panel} />;
     case "money":
       return <CurrencySection />;
     case "reminders":
@@ -151,7 +151,7 @@ export default function Settings() {
     const section = SECTIONS.find((candidate) => candidate.id === (panel === "categories" ? "accounts" : panel))!;
     return (
       <main aria-label={t(section.titleKey)} className="app-page">
-        <Link to="/settings" search={{}} className="interactive-surface -ml-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-medium text-muted-foreground">
+        <Link to="/settings" search={{}} className="interactive-surface -ml-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-medium text-muted-foreground -mb-3">
           <ArrowLeft className="h-4 w-4" />
           {t("settings.title")}
         </Link>
@@ -177,7 +177,6 @@ export default function Settings() {
             <IconTile icon={Languages} />
             <div>
               <h2 className="font-semibold">{t("settings.language.title")}</h2>
-              <p className="text-sm text-muted-foreground">{t("settings.language.description")}</p>
             </div>
           </div>
           <LanguageSwitcher />
@@ -190,7 +189,6 @@ export default function Settings() {
             <IconTile icon={SunMoon} />
             <div>
               <h2 className="font-semibold">{t("settings.appearance.title")}</h2>
-              <p className="text-sm text-muted-foreground">{t("settings.appearance.description")}</p>
             </div>
           </div>
           <ThemeSettings />

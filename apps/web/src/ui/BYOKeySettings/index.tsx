@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../..
 import { Input } from "../../components/ui/input.tsx";
 import { Label } from "../../components/ui/label.tsx";
 import { Badge } from "../../components/ui/badge.tsx";
-import { Key, Eye, EyeOff, Check, Loader2, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, Check, ChevronDown, Loader2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 
@@ -96,7 +96,6 @@ export default function BYOKeySettings() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Key className="h-5 w-5" />
           {t("byoKey.title")}
         </CardTitle>
         <CardDescription>
@@ -118,19 +117,16 @@ export default function BYOKeySettings() {
           </div>
         )}
 
-        <div className="space-y-3">
+        <div className="divide-y divide-border">
           {PROVIDERS.map((provider) => {
             const status = keyStatus[provider.id];
             const isVisible = visibleProviders.has(provider.id);
             return (
-              <div
-                key={provider.id}
-                className="interactive-surface space-y-3 rounded-lg border border-border bg-accent/40 p-3"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium">{t(`byoKey.providers.${provider.id}`)}</p>
-                    <p className="text-xs text-muted-foreground">
+              <details key={provider.id} className="group">
+                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{t(`byoKey.providers.${provider.id}`)}</p>
+                    <p className="text-sm text-muted-foreground">
                       {provider.id === "openrouter" ? t("byoKey.openrouterModels") : provider.models}
                     </p>
                   </div>
@@ -140,9 +136,10 @@ export default function BYOKeySettings() {
                       {t("byoKey.configuredBadge")}
                     </Badge>
                   )}
-                </div>
+                  <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
 
-                <div className="flex items-end gap-2">
+                <div className="flex items-end gap-2 pb-4">
                   <div className="flex-1 space-y-1">
                     <Label htmlFor={`key-${provider.id}`} className="text-xs">
                       {t("byoKey.apiKey")}
@@ -201,12 +198,12 @@ export default function BYOKeySettings() {
                     )}
                   </Button>
                 </div>
-              </div>
+              </details>
             );
           })}
         </div>
 
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t("byoKey.footnote")}
         </p>
       </CardContent>

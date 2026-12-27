@@ -1230,15 +1230,12 @@
       "enable": "Activer les rappels WiseMoney",
       "privacy": "Les libellés peuvent s’afficher sur l’écran verrouillé. Montants, soldes et notes restent dans le coffre chiffré.",
       "typesTitle": "Types de rappels",
-      "leadDays": "Jours d’anticipation",
-      "leadDaysHelp": "Séparez les jours par des virgules ; 0 correspond au jour de l’échéance.",
       "weekday": "Jour de la revue",
       "hour": "Heure de la revue",
       "thresholds": "Seuils de budget",
       "allowSystem": "Autoriser les notifications système",
       "testFeedback": "Tester le retour",
       "foregroundSound": "Son lorsque WiseMoney est ouvert",
-      "soundHelp": "Un son discret dans l’app. En dehors, c’est votre téléphone qui décide.",
       "exportCalendar": "Ajouter la revue au calendrier",
       "bestEffort": "Les notifications peuvent arriver en retard app fermée. Le calendrier est plus fiable.",
       "permission": {
@@ -1246,14 +1243,6 @@
         "granted": "Notifications système autorisées",
         "denied": "Notifications système bloquées",
         "unsupported": "Notifications système indisponibles"
-      },
-      "typeHelp": {
-        "weekly_review": "Un rendez-vous régulier pour faire le point.",
-        "planned_expense": "Signale les dépenses prévues encore en attente avant leur échéance.",
-        "recurring_item": "Prépare la prochaine occurrence des éléments récurrents actifs.",
-        "budget_threshold": "Alerte une seule fois au plus haut seuil franchi pendant la période.",
-        "debt_due": "Rappelle les dettes non soldées qui possèdent une échéance.",
-        "receivable_due": "Rappelle les créances non soldées à relancer."
       },
       "weekdays": {
         "0": "Dimanche",
@@ -1263,7 +1252,11 @@
         "4": "Jeudi",
         "5": "Vendredi",
         "6": "Samedi"
-      }
+      },
+      "leadDaysFor": "{{type}} : quand prévenir",
+      "sameDay": "Le jour même",
+      "daysBefore_one": "La veille",
+      "daysBefore_other": "{{count}} jours avant"
     },
     "test": {
       "title": "Rappel WiseMoney",
@@ -1320,7 +1313,6 @@
     "title": "Paramètres",
     "appearance": {
       "title": "Apparence",
-      "description": "Clair, sombre ou automatique.",
       "choice": "Choix de l’apparence",
       "options": {
         "system": "Système",
@@ -1329,8 +1321,7 @@
       }
     },
     "language": {
-      "title": "Langue de l’application",
-      "description": "Change les libellés, dates et noms de devises."
+      "title": "Langue de l’application"
     },
     "about": {
       "title": "À propos de WiseMoney",
@@ -1340,7 +1331,7 @@
     },
     "sections": {
       "coach": {
-        "title": "Aide WiseHelp"
+        "title": "WiseHelp"
       },
       "reminders": {
         "title": "Rappels et calendrier"
@@ -1352,7 +1343,7 @@
         "title": "Données et sauvegarde"
       },
       "ai": {
-        "title": "Services d’assistant optionnels",
+        "title": "Assistant",
         "openAssistant": "Ouvrir l’assistant"
       },
       "security": {
@@ -1366,10 +1357,8 @@
       }
     },
     "devices": {
-      "title": "Espace privé et session",
       "thisDevice": "Cet appareil",
       "active": "Actif",
-      "localOnly": "Local uniquement",
       "onlineReady": "Sauvegarde en ligne prête",
       "localOnlyMessage": "Vos données restent sur cet appareil.",
       "lock": "Verrouiller l’espace privé",
@@ -1390,8 +1379,6 @@
       }
     },
     "currency": {
-      "title": "Paramètres de devise",
-      "description": "Définissez votre devise par défaut et gérez les taux de change",
       "default": "Devise par défaut",
       "defaultHelp": "Les devises africaines viennent en premier. Les nouveaux comptes l’utilisent ; les comptes existants ne changent pas.",
       "search": "Rechercher un code ou une devise",

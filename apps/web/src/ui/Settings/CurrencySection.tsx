@@ -7,12 +7,12 @@ import {
   setStoredBaseCurrency,
   DEFAULT_BASE_CURRENCY,
 } from "../../domain/currencyStore.ts";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card.tsx";
+import { Card, CardContent } from "../../components/ui/card.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { Input } from "../../components/ui/input.tsx";
 import { Label } from "../../components/ui/label.tsx";
 import { toast } from "sonner";
-import { DollarSign, Plus, Trash2, RefreshCw, Check, ChevronsUpDown, Search } from "lucide-react";
+import { Plus, Trash2, RefreshCw, Check, ChevronsUpDown, Search } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { currencyName } from "@/types/currencyNames.ts";
@@ -441,21 +441,12 @@ export default function CurrencySection() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <DollarSign className="h-5 w-5" />
-          {t("settings.currency.title")}
-        </CardTitle>
-        <CardDescription>
-          {t("settings.currency.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-4 pt-4">
         {/* Default currency */}
-        <div className="space-y-2 rounded-lg border border-border bg-accent/35 p-3">
+        <div className="space-y-2">
           <Label htmlFor="default-currency">{t("settings.currency.default")}</Label>
           <CurrencySelect id="default-currency" value={defaultCurrency} onValueChange={handleDefaultCurrencyChange} />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t("settings.currency.defaultHelp")}
           </p>
         </div>

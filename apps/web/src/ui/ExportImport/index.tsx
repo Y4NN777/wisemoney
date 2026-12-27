@@ -3,6 +3,7 @@ import { useMasterKey } from "../../lib/masterKeyContext.ts";
 import { exportJSON, exportCSV, exportXLSX, importJSON } from "../../exportImport/index.ts";
 import { cyclePrepareFailureKey, cycleResetFailureKey, exportFailureKey, importFailureKey } from "../../exportImport/failure.ts";
 import { closeFinancialCycle, getCycleOverview, prepareCycleArchive, readCycleHistory, type CycleArchiveReceipt, type CycleOverview, type PreparedCycleArchive } from "../../exportImport/cycle.ts";
+import IconTile from "../../components/IconTile.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { CollapsibleCard } from "../../components/ui/collapsible-card.tsx";
 import { Input } from "../../components/ui/input.tsx";
@@ -298,11 +299,111 @@ export default function ExportImportSection() {
 
   return (
     <>
+      <div className="space-y-4">
       <CollapsibleCard
-        className="border-ocean-primary/25"
+        defaultOpen
+        forceOpen={exportError != null}
+        title={<>
+          <IconTile icon={Download} />
+          {t("exportImport.export.title")}
+        </>}
+        description={t("exportImport.export.description")}
+        contentClassName="space-y-3"
+      >
+          {exportError != null && (
+            <p role="alert" className="text-destructive text-sm">{exportError}</p>
+          )}
+
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => { void handleExport("json"); }}
+              disabled={exporting != null}
+            >
+              {exporting === "json" ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <FileDown className="h-4 w-4 mr-1" />}
+              {t("exportImport.export.json")}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowPassphraseDialog("export")}
+              disabled={exporting != null}
+            >
+              {exporting === "json-encrypted" ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <FileDown className="h-4 w-4 mr-1" />}
+              {t("exportImport.export.encrypted")}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => { void handleExport("csv"); }}
+              disabled={exporting != null}
+            >
+              {exporting === "csv" ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <FileDown className="h-4 w-4 mr-1" />}
+              {t("exportImport.export.csv")}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => { void handleExport("xlsx"); }}
+              disabled={exporting != null}
+            >
+              {exporting === "xlsx" ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <FileDown className="h-4 w-4 mr-1" />}
+              {t("exportImport.export.xlsx")}
+            </Button>
+          </div>
+
+          <div className="flex items-start gap-2 rounded-md border border-attention/40 bg-attention-wash p-3">
+            <AlertTriangle className="h-4 w-4 text-attention shrink-0 mt-0.5" />
+            <p className="text-sm text-attention">{t("exportImport.export.warning")}</p>
+          </div>
+      </CollapsibleCard>
+
+      <CollapsibleCard
+        forceOpen={importError != null}
+        title={<>
+          <IconTile icon={Upload} />
+          {t("exportImport.import.title")}
+        </>}
+        description={t("exportImport.import.description")}
+        contentClassName="space-y-3"
+      >
+          {importError != null && (
+            <p role="alert" className="text-destructive text-sm">{importError}</p>
+          )}
+          {importResult != null && (
+            <p role="alert" className={importResult.ok ? "text-positive text-sm" : "text-destructive text-sm"}>
+              {importResult.message}
+            </p>
+          )}
+          <div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,.wmexport"
+              onChange={(e) => { void handleFileSelected(e); }}
+              className="block w-full text-sm text-muted-foreground
+                file:mr-3 file:py-2 file:px-4
+                file:rounded-md file:border-0
+                file:text-sm file:font-medium
+                file:bg-primary file:text-primary-foreground
+                hover:file:bg-primary/90
+                cursor-pointer"
+              disabled={importing}
+            />
+          </div>
+          {importing && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              {t("exportImport.import.importing")}
+            </div>
+          )}
+      </CollapsibleCard>
+
+      <CollapsibleCard
         forceOpen={cycleError != null && !cycleDialogOpen}
         title={<>
-          <Archive className="h-5 w-5 text-primary" />
+          <IconTile icon={Archive} />
           {t("exportImport.cycle.title")}
         </>}
         description={t("exportImport.cycle.description")}
@@ -364,106 +465,7 @@ export default function ExportImportSection() {
             </div>
           )}
       </CollapsibleCard>
-
-      <CollapsibleCard
-        defaultOpen
-        forceOpen={exportError != null}
-        title={<>
-          <Download className="h-5 w-5" />
-          {t("exportImport.export.title")}
-        </>}
-        description={t("exportImport.export.description")}
-        contentClassName="space-y-3"
-      >
-          {exportError != null && (
-            <p role="alert" className="text-destructive text-sm">{exportError}</p>
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => { void handleExport("json"); }}
-              disabled={exporting != null}
-            >
-              {exporting === "json" ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <FileDown className="h-4 w-4 mr-1" />}
-              {t("exportImport.export.json")}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowPassphraseDialog("export")}
-              disabled={exporting != null}
-            >
-              {exporting === "json-encrypted" ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <FileDown className="h-4 w-4 mr-1" />}
-              {t("exportImport.export.encrypted")}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => { void handleExport("csv"); }}
-              disabled={exporting != null}
-            >
-              {exporting === "csv" ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <FileDown className="h-4 w-4 mr-1" />}
-              {t("exportImport.export.csv")}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => { void handleExport("xlsx"); }}
-              disabled={exporting != null}
-            >
-              {exporting === "xlsx" ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <FileDown className="h-4 w-4 mr-1" />}
-              {t("exportImport.export.xlsx")}
-            </Button>
-          </div>
-
-          <div className="flex items-start gap-2 rounded-md border border-attention/40 bg-attention-wash p-3">
-            <AlertTriangle className="h-4 w-4 text-attention shrink-0 mt-0.5" />
-            <p className="text-xs text-attention">{t("exportImport.export.warning")}</p>
-          </div>
-      </CollapsibleCard>
-
-      <CollapsibleCard
-        forceOpen={importError != null}
-        title={<>
-          <Upload className="h-5 w-5" />
-          {t("exportImport.import.title")}
-        </>}
-        description={t("exportImport.import.description")}
-        contentClassName="space-y-3"
-      >
-          {importError != null && (
-            <p role="alert" className="text-destructive text-sm">{importError}</p>
-          )}
-          {importResult != null && (
-            <p role="alert" className={importResult.ok ? "text-positive text-sm" : "text-destructive text-sm"}>
-              {importResult.message}
-            </p>
-          )}
-          <div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json,.wmexport"
-              onChange={(e) => { void handleFileSelected(e); }}
-              className="block w-full text-sm text-muted-foreground
-                file:mr-3 file:py-2 file:px-4
-                file:rounded-md file:border-0
-                file:text-sm file:font-medium
-                file:bg-primary file:text-primary-foreground
-                hover:file:bg-primary/90
-                cursor-pointer"
-              disabled={importing}
-            />
-          </div>
-          {importing && (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {t("exportImport.import.importing")}
-            </div>
-          )}
-      </CollapsibleCard>
+      </div>
 
       <Dialog
         open={cycleDialogOpen}
