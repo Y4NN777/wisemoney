@@ -289,7 +289,7 @@ export default function Recurring() {
                       {cat == null ? t("recurring.unknown") : categoryDisplayName(cat, t)} · {t(`recurring.${item.frequency}`)}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {item.lastRealised == null ? `${t("recurring.started")} ${formatDate(item.startDate)}` : `${t("recurring.last")}: ${formatDate(item.lastRealised)}`}
+                      {`${t("recurring.started")} ${formatDate(item.startDate)}`}{item.lastRealised != null && ` · ${t("recurring.last")} ${formatDate(item.lastRealised)}`}
                     </p>
                   </div>
                   <p className={`shrink-0 font-bold tabular-nums ${item.direction === "income" ? "text-positive" : ""}`}>

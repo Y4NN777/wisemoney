@@ -177,7 +177,7 @@ function DebtCreditColumn({
   updating,
   updatingDueDate,
 }: DebtCreditColumnProps) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const calendarLocale: CalendarLocale = i18n.language.toLowerCase().startsWith("fr") ? "fr" : "en";
 
   return (
@@ -198,6 +198,7 @@ function DebtCreditColumn({
                   <div className="min-w-0">
                     <h3 className="truncate font-semibold">{item.partyName}</h3>
                     <p className="break-words text-sm text-muted-foreground">{item.motive}</p>
+                    <p className="text-sm text-muted-foreground">{t("debts.recordedOn", { date: displayDate(item.date, i18n.language) })}</p>
                   </div>
                   <p className="shrink-0 font-bold tabular-nums">{formatMoney(item.amount.minorUnits, item.amount.currency)}</p>
                 </div>

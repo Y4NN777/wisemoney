@@ -42,6 +42,7 @@ export default function MovementSheet({ operation, snapshot, accountId = null, o
               <dl className="mt-4 divide-y divide-border border-y border-border">
                 <Detail name={t("operations.date")}>{new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeStyle: "short" }).format(operation.timestamp)}</Detail>
                 <Detail name={t("operations.details")}>{operationContext(operation, snapshot, t)}</Detail>
+                {operation.note.trim() !== "" && operation.note !== operationTitle(operation, snapshot, t) && <Detail name={t("operations.note")}>{operation.note}</Detail>}
               </dl>
               {transaction != null && (
                 <div className="mt-6 grid gap-2 sm:grid-cols-2">

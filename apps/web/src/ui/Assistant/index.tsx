@@ -292,6 +292,69 @@ export default function Assistant() {
     );
   }
 
+  const consentSettingsDialog = (
+    <Dialog open={showConsentSettings} onOpenChange={setShowConsentSettings}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Shield className="h-5 w-5" />
+            {t("assistant.consent.settingsTitle")}
+          </DialogTitle>
+          <DialogDescription>
+            {t("assistant.consent.settingsDescription")}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4 max-h-[50vh] overflow-y-auto">
+          {CONSENT_FEATURES.map((fid) => {
+            const level = getConsentLevel(fid);
+            const effectiveLevel = managedMode ? "Redacted" : level;
+            const meta = FEATURE_META[fid];
+            return (
+              <div key={fid} className="rounded-lg border p-3">
+                <div className="flex items-start justify-between mb-2">
+                  <div>
+                    <p className="text-sm font-medium">{meta.name}</p>
+                    <p className="text-xs text-muted-foreground">{meta.provider}</p>
+                  </div>
+                  <Badge variant={effectiveLevel === "FullGranted" ? "default" : "secondary"} className="text-xs">
+                    {effectiveLevel === "FullGranted" ? t("assistant.consent.statusFull") : effectiveLevel === "NotPrompted" ? t("assistant.consent.statusNotPrompted") : t("assistant.consent.statusLimited")}
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground mb-2">{meta.description}</p>
+                <div className="flex gap-2">
+                  {!managedMode && (
+                    <Button
+                      size="sm"
+                      variant={level === "FullGranted" ? "default" : "outline"}
+                      onClick={() => {
+                        setConsentLevel(fid, "FullGranted");
+                        setShowConsentSettings(false);
+                      }}
+                    >
+                      {t("assistant.consent.fullBtn")}
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    variant={level === "Redacted" ? "default" : "outline"}
+                    onClick={() => {
+                      revokeConsent(fid);
+                    }}
+                  >
+                    {t("assistant.consent.limitedBtn")}
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <DialogFooter>
+          <Button onClick={() => setShowConsentSettings(false)}>{t("assistant.consent.done")}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
   if (!aiAvailable) {
     return (
       <main aria-label={t("assistant.title")} className="app-page">
@@ -301,9 +364,16 @@ export default function Assistant() {
           <p className="mt-1 text-muted-foreground">{aiUnavailableMessage}</p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <Button asChild><Link to="/learn">{t("assistant.openLessons")}</Link></Button>
-            <Button asChild variant="outline"><Link to="/settings" search={{ panel: "assistant" }}>{t("assistant.aiNoticeAction")}</Link></Button>
+            {aiCapability != null && <Button asChild variant="outline"><Link to="/settings" search={{ panel: "assistant" }}>{t("assistant.aiNoticeAction")}</Link></Button>}
           </div>
         </section>
+        {CONSENT_FEATURES.some((feature) => getConsentLevel(feature) !== "NotPrompted") && (
+          <Button variant="ghost" className="justify-self-start" onClick={() => setShowConsentSettings(true)}>
+            <Settings2 className="h-4 w-4" />
+            {t("assistant.consentSettings")}
+          </Button>
+        )}
+        {consentSettingsDialog}
       </main>
     );
   }
@@ -436,7 +506,7 @@ export default function Assistant() {
                   disabled={!aiAvailable || chatSubmitting || snapshot == null}
                   className="flex-1"
                 />
-                <Button type="submit" disabled={!aiAvailable || chatSubmitting || chatInput.trim().length === 0 || snapshot == null} size="icon">
+                <Button type="submit" disabled={!aiAvailable || chatSubmitting || chatInput.trim().length === 0 || snapshot == null} size="icon" aria-label={t("assistant.chat.send")}>
                   <Send className="h-4 w-4" />
                 </Button>
               </form>
@@ -491,66 +561,7 @@ export default function Assistant() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={showConsentSettings} onOpenChange={setShowConsentSettings}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Shield className="h-5 w-5" />
-              {t("assistant.consent.settingsTitle")}
-            </DialogTitle>
-            <DialogDescription>
-              {t("assistant.consent.settingsDescription")}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 max-h-[50vh] overflow-y-auto">
-            {CONSENT_FEATURES.map((fid) => {
-              const level = getConsentLevel(fid);
-              const effectiveLevel = managedMode ? "Redacted" : level;
-              const meta = FEATURE_META[fid];
-              return (
-                <div key={fid} className="rounded-lg border p-3">
-                  <div className="flex items-start justify-between mb-2">
-                    <div>
-                      <p className="text-sm font-medium">{meta.name}</p>
-                      <p className="text-xs text-muted-foreground">{meta.provider}</p>
-                    </div>
-                    <Badge variant={effectiveLevel === "FullGranted" ? "default" : "secondary"} className="text-xs">
-                      {effectiveLevel === "FullGranted" ? t("assistant.consent.statusFull") : effectiveLevel === "NotPrompted" ? t("assistant.consent.statusNotPrompted") : t("assistant.consent.statusLimited")}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground mb-2">{meta.description}</p>
-                  <div className="flex gap-2">
-                    {!managedMode && (
-                      <Button
-                        size="sm"
-                        variant={level === "FullGranted" ? "default" : "outline"}
-                        onClick={() => {
-                          setConsentLevel(fid, "FullGranted");
-                          setShowConsentSettings(false);
-                        }}
-                      >
-                        {t("assistant.consent.fullBtn")}
-                      </Button>
-                    )}
-                    <Button
-                      size="sm"
-                      variant={level === "Redacted" ? "default" : "outline"}
-                      onClick={() => {
-                        revokeConsent(fid);
-                      }}
-                    >
-                      {t("assistant.consent.limitedBtn")}
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <DialogFooter>
-            <Button onClick={() => setShowConsentSettings(false)}>{t("assistant.consent.done")}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {consentSettingsDialog}
     </main>
   );
 }

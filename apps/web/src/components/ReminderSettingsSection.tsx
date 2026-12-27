@@ -93,7 +93,7 @@ export default function ReminderSettingsSection({
               label={t(`reminders.types.${type}`)}
               onChange={(enabled) => updateType(type, { enabled })}
             />
-            {settings.types[type].enabled && DATED_TYPES.includes(type) && (
+            {DATED_TYPES.includes(type) && (
               <div role="group" aria-label={t("reminders.settings.leadDaysFor", { type: t(`reminders.types.${type}`) })} className="flex flex-wrap gap-2">
                 {[...new Set([...LEAD_DAY_CHOICES, ...settings.types[type].leadDays])].sort((left, right) => left - right).map((day) => (
                   <Choice
@@ -117,7 +117,7 @@ export default function ReminderSettingsSection({
                 ))}
               </div>
             )}
-            {settings.types[type].enabled && type === "weekly_review" && (
+            {type === "weekly_review" && (
               <>
                 <div className="grid grid-cols-2 gap-2">
                   <Select

@@ -504,7 +504,8 @@
       "month": "Mois",
       "all": "Tout"
     },
-    "presetsLabel": "Période"
+    "presetsLabel": "Période",
+    "note": "Note"
   },
   "capture": {
     "quick": {
@@ -854,7 +855,8 @@
       "emptyExample": "p. ex. \"Qu'est-ce que la règle 50/30/20 ?\"",
       "placeholder": "Posez une question…",
       "thinking": "Réflexion…",
-      "error": "Une erreur est survenue."
+      "error": "Une erreur est survenue.",
+      "send": "Envoyer"
     },
     "consent": {
       "title": "Accès complet requis",
@@ -1195,7 +1197,8 @@
       "statusUpdateFailed": "Le statut n’a pas été modifié. Réessayez ; si cela continue, rechargez l’application.",
       "dueDateUpdateFailed": "L’échéance n’a pas été modifiée. Réessayez ; si cela continue, rechargez l’application."
     },
-    "dueBy": "À rendre avant le {{date}}"
+    "dueBy": "À rendre avant le {{date}}",
+    "recordedOn": "Noté le {{date}}"
   },
   "reminders": {
     "types": {

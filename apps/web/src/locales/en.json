@@ -504,7 +504,8 @@
       "month": "Month",
       "all": "All"
     },
-    "presetsLabel": "Period"
+    "presetsLabel": "Period",
+    "note": "Note"
   },
   "capture": {
     "quick": {
@@ -854,7 +855,8 @@
       "emptyExample": "e.g. \"What is the 50/30/20 rule?\"",
       "placeholder": "Ask a question…",
       "thinking": "Thinking…",
-      "error": "Something went wrong."
+      "error": "Something went wrong.",
+      "send": "Send"
     },
     "consent": {
       "title": "Full Access Required",
@@ -1195,7 +1197,8 @@
       "statusUpdateFailed": "The status wasn’t changed. Try again; if it keeps happening, reload the app.",
       "dueDateUpdateFailed": "The due date wasn’t changed. Try again; if it keeps happening, reload the app."
     },
-    "dueBy": "Due by {{date}}"
+    "dueBy": "Due by {{date}}",
+    "recordedOn": "Recorded {{date}}"
   },
   "reminders": {
     "types": {

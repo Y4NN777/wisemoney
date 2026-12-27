@@ -520,7 +520,8 @@ export default function CurrencySection() {
                 size="sm"
                 onClick={() => void handleAddRate()}
                 disabled={saving || newRate.length === 0}
-                className="w-full sm:w-9"
+                aria-label={t("settings.currency.addRate")}
+                className="w-full sm:w-11"
               >
                 {saving ? (
                   <RefreshCw className="h-4 w-4 animate-spin" />
