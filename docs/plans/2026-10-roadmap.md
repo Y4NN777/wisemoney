@@ -90,8 +90,6 @@ Activity opens on the list (export moves to Settings); backup before wipe; goals
 
 ## 5. Small debt, folded into the nearest workstream
 
-- `docs/SRS.md` FR-DE-01 event list is missing the newer event types (W6).
-- `CLAUDE.md` project state predates WiseLearn history, voice and categories (each ship).
 - Reader: English "Awa paid me (back) 12 500" reads as an expense; should be income (W1 follow-up).
 - Lexicon: spot-check the non-Burkina entries; Burkina has few income terms (W2).
 - `.claude/worktrees/` should be git-ignored (next commit).

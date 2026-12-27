@@ -146,7 +146,7 @@ function asMasterKey(key: CryptoKey): MasterKey {
 /**
  * Import 32 raw bytes as a non-extractable AES-GCM-256 CryptoKey.
  *
- * Key usage is intentionally restricted to ["encrypt","decrypt"] only (F1).
+ * Key usage is intentionally restricted to ["encrypt","decrypt"] only.
  * Wrapping is performed via seal() treating raw key bytes as opaque plaintext,
  * so wrapKey/unwrapKey usage is never required here.
  */
@@ -484,7 +484,7 @@ export async function disableWebAuthnUnlock(): Promise<void> {
  * Uses the WebAuthn PRF extension (@simplewebauthn/browser v13).
  * The PRF output is a 32-byte deterministic value bound to the authenticator
  * credential and the fixed WEBAUTHN_PRF_APP_SALT. That output is imported as
- * a non-extractable AES-GCM wrapping key (encrypt/decrypt only — F1), then used
+ * a non-extractable AES-GCM wrapping key (encrypt/decrypt only), then used
  * to seal the raw master key bytes via seal(). The raw key bytes and PRF bytes
  * are zeroed before returning.
  *
@@ -546,7 +546,7 @@ export async function unwrapMasterKeyWithWebAuthn(
 ): Promise<MasterKey> {
   const rawBytes = await rawFromDevice(webAuthnHandle, wrappedKey, wrappedIv);
   // Import recovered bytes as the session master key (non-extractable,
-  // encrypt/decrypt only — F1).
+  // encrypt/decrypt only).
   try {
     return asMasterKey(await importRawAsAesGcm256(rawBytes));
   } finally {

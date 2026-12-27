@@ -10,7 +10,8 @@
 - **Name:** WiseMoney
 - **What:** Local-first personal-finance PWA (mobile-first) on three equal pillars —
   Financial State (tracking), Financial Intelligence (multi-model AI guidance),
-  Financial Literacy (conversational learning). Surfaces: Dashboard, Capture, Assistant.
+  Financial Literacy (conversational learning). Surfaces: Home,
+  Activity, Plan, the add sheet, WiseLearn, Assistant.
 - **Current hosting:** Web app is live at `https://wisemoney.y7labs.studio/`
   through Vercel. Go edge/Postgres are not deployed yet; use local Docker Compose
   for managed-mode edge development.
@@ -148,21 +149,20 @@
 
 ### Blockers
 
-<!-- raised by any agent; Mishmar flags carry highest priority -->
 - None blocking development. (T-S0-02 verified + strategy decided (ADR-0011); residual
   *launch*-gate is now only managed full-egress, which is deferred — so not blocking MVP.)
 
 ### Open flags
 
-- **[Mishmar — accepted residual]** Full-egress sends raw financial PII to third-party
+- **[Security — accepted residual]** Full-egress sends raw financial PII to third-party
   AI providers; provider-side retention is irreducibly outside user control once it
   egresses. Mitigated by per-feature consent + redacted-default + disclosure; residual
   accepted by design. (THREAT_MODEL headline; ADR-0001.)
-- **[Mishmar]** Consent state lives in localStorage (unencrypted, user-clearable);
+- **[Security]** Consent state lives in localStorage (unencrypted, user-clearable);
   egress enforcement must be server-boundary in managed mode (structural payload cap,
   FR-AUTH-06) and is client-side/user-as-principal in
   BYO-key mode (INV-EGR-03 amended). (ADR-0008.)
-- **[Mishmar — MODELING residual]** IndexedDB plaintext index keys (timestamps,
+- **[Security — data model residual]** IndexedDB plaintext index keys (timestamps,
   event types, entity-ref counts, period structure) leak *activity timing and volume*
   to an adversary with device read access — never amounts or merchant detail. Accepted
   trade-off for offline-first queryability; fold into THREAT_MODEL on next revision.

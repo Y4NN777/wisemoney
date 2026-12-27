@@ -210,9 +210,14 @@ sequenceDiagram
         note over IDB: no plaintext key material in persistent storage (INV-KEY-03)
 
         CryptoMod->>WebAuthn: wrap masterKey for daily unlock convenience
-        note over WebAuthn: WebAuthn is convenience layer only<br/>passphrase remains cryptographic root of trust<br/>user informed: passphrase loss = data loss (M-KEY-02)
+        note over WebAuthn: WebAuthn is convenience layer only<br/>offered during setup, never required<br/>it can also put a new passphrase in place (ADR-0019)
         WebAuthn-->>CryptoMod: wrappedMasterKey (bound to authenticator)
         CryptoMod->>IDB: persist(wrappedMasterKey)
+        opt recovery key taken
+            CryptoMod-->>User: 26 random characters and 2 check characters, shown once
+            CryptoMod->>WebCrypto: HKDF-SHA-256(recovery key) → wrapping key → AES-GCM wrap(masterKey)
+            CryptoMod->>IDB: persist(recovery wrap)
+        end
         CryptoMod-->>SetupUI: setup complete; masterKey in memory for session
     end
 
@@ -225,6 +230,16 @@ sequenceDiagram
         WebAuthn-->>CryptoMod: unwrapped masterKey
         CryptoMod-->>SetupUI: unlocked; masterKey in memory for session
         note over CryptoMod: passphrase not required for daily unlock<br/>passphrase re-entry required for export or device transfer
+    end
+
+    rect rgb(255,248,240)
+        note right of User: Forgotten passphrase (ADR-0019)
+        User->>SetupUI: this device's screen lock, or the recovery key, then a new passphrase
+        SetupUI->>CryptoMod: changePassphrase(source, newPassphrase)
+        CryptoMod->>CryptoMod: unwrap masterKey, check it against the verification token
+        CryptoMod->>WebCrypto: Argon2id(newPassphrase, new salt) → wraps the same masterKey
+        CryptoMod->>IDB: persist in one write; no record is re-encrypted
+        note over CryptoMod: with neither way back, only the JSON export remains
     end
 
     rect rgb(255,248,240)

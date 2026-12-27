@@ -1,4 +1,4 @@
--- DESIGNED — applied by Y4NN via golang-migrate; never auto-run.
+-- Applied by hand with golang-migrate; never run automatically.
 -- Migration: 0001_init
 -- Direction: up
 -- Tool: golang-migrate (https://github.com/golang-migrate/migrate)
@@ -6,10 +6,10 @@
 --
 -- This schema contains ONLY auth state for the managed edge.
 -- NO financial data. NO balance, account, transaction, category, budget, goal,
--- merchant, note, tag, or any financial concept. (INV-PROXY-01, Gate-4 decision 20)
+-- merchant, note, tag, or any financial concept. (INV-PROXY-01)
 --
 -- Rate-limit state is in-memory (Go process), NOT in Postgres.
--- (Gate-4 decision 20, data-model.md §B.1)
+-- (data-model.md §B.1)
 
 CREATE EXTENSION IF NOT EXISTS citext;
 

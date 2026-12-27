@@ -35,7 +35,7 @@ C4Component
 
     Component(consent_redaction, "Consent & Redaction Subsystem", "TypeScript, localStorage", "Sole owner of per-feature consent state. Given a feature and the requested egress level, returns either a full context (only if per-feature full-egress consent is explicitly granted, INV-EGR-02) or a redacted context capped at the FR-CONSENT-07 / INV-EGR-01 ceiling. No other module may shape an egress payload (NFR-MOD-03). In BYO-key mode, this is the only enforcement point.")
 
-    Component(crypto_km, "Crypto / Key-Management Module", "Web Crypto API, Argon2id (WASM)", "Argon2id KDF for passphrase-derived master key. AES-GCM encrypt/decrypt for IndexedDB store. WebAuthn-wrapped daily unlock. Storage and decryption of BYO provider keys encrypted at rest (INV-KEY-02/03, INV-PERS-02).")
+    Component(crypto_km, "Crypto / Key-Management Module", "Web Crypto API, Argon2id (WASM)", "Argon2id KDF for passphrase-derived master key. AES-GCM encrypt/decrypt for IndexedDB store. WebAuthn-wrapped daily unlock. Recovery key, and a new passphrase from the device or that key (ADR-0019). Storage and decryption of BYO provider keys encrypted at rest (INV-KEY-02/03, INV-PERS-02).")
 
     Component(ai_orch_client, "AI Orchestration Client", "TypeScript", "The only module that knows provider details. In managed mode: attaches JWT and sends aggregate-only context to the Go edge. In BYO-key mode: decrypts a key in memory, applies client-side routing and fallback, and calls the provider directly (TB-04).")
 

@@ -1,4 +1,4 @@
--- DESIGNED — applied by Y4NN via golang-migrate; never auto-run.
+-- Applied by hand with golang-migrate; never run automatically.
 -- Migration: 0001_init
 -- Direction: down (rollback)
 -- Tool: golang-migrate

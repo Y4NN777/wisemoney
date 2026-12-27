@@ -261,9 +261,7 @@ export async function submit(
 
   const callProxy = async (token: string): Promise<AIResult> => {
     try {
-      // exactOptionalPropertyTypes: build the args object without the optional
-      // key when there is no assertion, so `undefined` is not assigned to an
-      // optional property (TS2379).
+      // exactOptionalPropertyTypes refuses `prompt: undefined`, so the key is left out.
       const proxyArgs = {
         accessToken: token,
         feature: featureId,

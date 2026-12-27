@@ -287,7 +287,7 @@ describe("storeBYOKey / decryptBYOKey", () => {
 
 // storeBYOKey opacity — INV-KEY-02
 
-describe("storeBYOKey opacity (INV-KEY-02 — F7)", () => {
+describe("storeBYOKey opacity (INV-KEY-02)", () => {
   it("ciphertext stored for a BYO credential does not equal the plaintext encoding", async () => {
     const { masterKey } = await deriveMasterKey("byotest-f7", TEST_PARAMS, null);
     // Synthetic fixture value representative of a provider token shape.

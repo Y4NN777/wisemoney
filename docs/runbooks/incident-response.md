@@ -15,7 +15,7 @@
 Incident classes to cover (from THREAT_MODEL):
 
 - **Auth incidents** — credential stuffing / brute-force, JWT signing-key
-  compromise, account-enumeration abuse, password-reset token attack (THREAT_MODEL §2.2).
+  compromise, account-enumeration abuse, password-reset token attack once reset exists (THREAT_MODEL §2.2).
 - **Cross-tenant isolation breach** on the Go edge (THREAT_MODEL §2.3).
 - **Egress / consent incident** — suspected unintended full-egress, consent-flag
   tampering, XSS on the PWA origin (THREAT_MODEL §2.1, §2.4).

@@ -34,7 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Updates** — a new version installs by itself while nothing is being typed and
   the space is closed. With the space open, a line says it is ready: install it
-  with one tap, or later, when the space is locked; before, it waited for the next opening and nothing said so.
+  with one tap, or later, when the space is locked. If a second window installs it first, it is
+  offered again. Before, it waited for the next opening and nothing
+  said so.
 - **English landing line** — "Financial literacy, made simple."
 - **AI notice** — WiseLearn and WiseHelp say they are AI and can make mistakes, and
   that accounts and amounts stay on the device; who processes the question is
@@ -84,6 +86,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A budget, a planned expense or a recurring expense no longer offers Salary as a category.
 - Budgets and recurring items showed category names in English in the French app,
   and budgets showed the month as "2026-12".
+
+### Security
+
+- Go 1.26.12, Vite 7.3.8, i18next 26.3.4 and three build-time packages patched
+  (`docs/research/2026-12-27-security-patches.md`).
 
 ## [1.3.1] - 2026-10-30
 

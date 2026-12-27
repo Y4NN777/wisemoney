@@ -365,14 +365,16 @@ actual data (subject to consent state — see §8).
 ### 7.1 Financial Event System
 
 **FR-DE-01** `[MVP]` Every state-changing user action must be stored as an
-immutable FinancialEvent. The supported types are `account_created`,
-`account_updated`, `account_archived`, `transaction_created`,
-`transaction_updated`, `transaction_deleted`, `category_created`,
-`category_renamed`, `category_archived`, `budget_created`, `budget_archived`,
-`goal_created`, `goal_contribution`, `goal_archived`,
-`recurring_item_created`, `recurring_item_archived`,
-`recurring_item_realised`, `transfer_created`, `debt_credit_created`, and
-`debt_credit_status_updated`. Goal totals and recurring projections derive only
+immutable FinancialEvent. The supported types (`apps/web/src/domain/eventStore.ts`) are
+`account_created`, `account_updated`, `account_archived`,
+`account_opening_balance_corrected`, `transaction_created`, `transaction_updated`,
+`transaction_deleted`, `category_created`, `category_renamed`, `category_archived`,
+`budget_created`, `budget_archived`, `goal_created`, `goal_contribution`,
+`goal_archived`, `recurring_item_created`, `recurring_item_archived`,
+`recurring_item_realised`, `transfer_created`, `debt_credit_created`,
+`debt_credit_status_updated`, `debt_credit_due_date_updated`,
+`planned_expense_created`, `planned_expense_updated`, `planned_expense_cancelled`,
+and `planned_expense_completed`. Goal totals and recurring projections derive only
 from these immutable events.
 
 **FR-DE-02** `[MVP]` Each FinancialEvent must carry a stable identifier,
@@ -564,7 +566,8 @@ are:
   model suited for structured text synthesis.
 
 **FR-AIORCH-03** `[MVP]` The routing configuration (which model handles which task
-type) must be operator-configurable without code changes.
+type) must be operator-configurable without code changes. *Not built (2026-12-27): the order
+is fixed in code; an operator only chooses which providers have a key.*
 
 ### 10.3 Response normalization
 

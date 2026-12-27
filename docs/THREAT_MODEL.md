@@ -238,7 +238,7 @@ JWT signing key. **Boundary:** TB-01 (login), TB-02 (every proxied request).
 | Refresh token rotation on every use; old token invalidated         | Go edge           | MVP |
 | Per-IP and per-account attempt limits on /login and /register (not just per-user AI budget) | Go edge | MVP |
 | Constant-time password comparison; identical error message for "no account" and "wrong password" | Go edge | MVP |
-| Password-reset token: cryptographically random (≥ 128-bit), single-use, expires ≤ 15 min, bound to user session | Go edge | MVP |
+| Password-reset token (reset is not built yet): cryptographically random (≥ 128-bit), single-use, expires ≤ 15 min, bound to user session | Go edge | MVP |
 | JWT signing key sourced from secrets manager / env-injected secret, never in a committed file | Ops / Docker Compose | MVP |
 | All routing decisions keyed on JWT `sub` claim only; no client-supplied user ID trusted | Go edge | MVP |
 | Shared/distributed auth-attempt limits before horizontal scale-out | Go edge / ops | Pre-scale |
@@ -367,7 +367,7 @@ INV-PERS-02, INV-KEY-03.
   brings the data back.
   - **Implementation requirement:** the app must actively prompt the user to
     export regularly, and the export prompt must make the irreversibility of
-    passphrase loss unambiguous. This is not a post-MVP concern; it belongs in
+    losing the passphrase, the device unlock and the recovery key unambiguous. This is not a post-MVP concern; it belongs in
     the initial onboarding and in-app nudges.
 - **Threat I-KEY-06 (accepted).** Someone holding both the recovery key and the device
   can open the space. The key is 130 random bits, never stored in clear, and can be
@@ -714,14 +714,14 @@ CONTRACT §3 carries this amendment.
 | M-AUTH-01   | Credential stuffing / brute-force             | Per-IP + per-account attempt limits on login and registration | Go edge               | MVP |
 | M-AUTH-02   | JWT forgery via leaked signing key            | Key from secrets manager (SOPS/age), never committed        | Ops / Docker Compose   | MVP |
 | M-AUTH-03   | Account enumeration                           | Constant-time comparison; uniform error messages            | Go edge                | MVP |
-| M-AUTH-04   | Password-reset token attack                   | 128-bit random token, single-use, 15-min TTL, user-session-bound | Go edge           | MVP |
+| M-AUTH-04   | Password-reset token attack (reset not built) | 128-bit random token, single-use, 15-min TTL, user-session-bound | Go edge           | MVP |
 | M-AUTH-05   | Long JWT window after token theft; stolen refresh token used in parallel after rotation | 15-min access JWT + rotating refresh token. **Refresh-rotation reuse detection required (ADR-0012, 2026-06-05):** if a rotated (invalidated) refresh token is presented to the edge, the entire token family for that user MUST be invalidated and full re-authentication forced (RFC 6749 §10.4). Without this, a stolen refresh token generates a parallel valid token lineage indefinitely. | Go edge | MVP |
 | M-AUTH-06   | Cross-tenant routing via client-supplied ID   | All routing keyed on JWT `sub` only; no client-supplied user ID trusted | Go edge       | MVP |
 | M-KEY-01    | Weak passphrase enables offline crack         | Enforce min entropy at setup; Argon2id ≥ 64 MiB / 3 iter   | PWA client             | MVP |
-| M-KEY-02    | Passphrase loss = data loss                   | Active in-app export prompts; unambiguous irreversibility warning | PWA client / UX    | MVP |
+| M-KEY-02    | Passphrase lost with no way back              | Device unlock and recovery key offered at setup (ADR-0019); export prompts; plain warning | PWA client / UX    | MVP |
 | M-KEY-03    | BYO key sent to wrong endpoint                | Provider endpoint allow-list hardcoded in client build; not user-configurable | PWA client   | MVP |
 | M-KEY-04    | Key material in logs / error messages         | Go middleware log sanitizer strips Authorization + api_key fields; client never logs request objects | Go edge + client | MVP |
-| M-KEY-05    | WebAuthn-wrapped key synced off-device        | Inform user passphrase is sole cryptographic root; WebAuthn is convenience only | UX / docs     | MVP |
+| M-KEY-05    | WebAuthn-wrapped key synced off-device        | Accepted: the device unlock is optional, can be removed in Settings, and needs the device's own screen lock | UX / docs     | MVP |
 | M-EXPORT-01 | Plaintext export stored in cloud              | Explicit export-time warning; treat export file as credential | UX | MVP |
 | M-EXPORT-02 | Export file has no passphrase protection      | Offer optional encrypted export                             | PWA client             | Post-MVP |
 | M-PROXY-01  | SSRF via provider endpoint config             | Provider endpoints hardcoded; routing config selects by name, not URL | Go edge       | MVP |
@@ -749,7 +749,7 @@ product at this scale (personal-finance, tens–hundreds of users).
 | Plaintext export file (MVP)            | Disclosed at export time. Encrypted export is post-MVP. |
 | Rate-limit state lost on edge restart  | Acceptable at current scale. Redis path documented. |
 | JWT cannot be revoked (stateless)      | Mitigated by 15-min token lifetime. Full revocation requires server state (post-MVP if needed). |
-| WebAuthn platform authenticator sync  | User-level awareness; passphrase remains cryptographic root. |
+| WebAuthn platform authenticator sync  | Accepted: the wrap opens the space with the authenticator, and is stored on the device only. |
 | BYO API key string non-zeroable in JS memory — CWE-312 (2026-06-05) | `decryptBYOKey` returns the raw API key as a JS string; JS strings are immutable so the decrypted key cannot be explicitly zeroed and remains GC-reachable until collected. This is a language constraint, not a logic flaw. The key is never persisted in plaintext, never logged, and never transmitted to the edge — INV-KEY-02 holds. Mitigation is to minimise the string's in-scope lifetime at call sites. A partial future hardening is returning a `Uint8Array` where callers can `.fill(0)`, but HTTP `Authorization` headers ultimately require a string. Cross-ref: client crypto foundation; ADR-0012; INV-KEY-02. |
 | verifyPassphrase timing distinguishability — CWE-208 informational (2026-06-05) | Argon2id KDF runs only when `keyMeta` exists; a "no keyMeta" path returns immediately while a "wrong passphrase" path pays the full KDF cost (~hundreds of ms). Timing could theoretically distinguish those two states. Not exploitable in the local-first model — `verifyPassphrase` runs entirely client-side with no network-exposed endpoint. Would only matter if the function were ever proxied or executed remotely. Accepted at MVP; flagged for re-evaluation if verification moves off-device. Cross-ref: client crypto foundation; ADR-0012. |
 

@@ -126,6 +126,8 @@ classDiagram
         +setupMasterKey(passphrase) void
         +unlockWithWebAuthn() MasterKey
         +unlockWithPassphrase(passphrase) MasterKey
+        +prepareRecoveryKey(passphrase) RecoveryKey
+        +changePassphrase(source, newPassphrase) MasterKey
         +encryptStore(data, masterKey) EncryptedBlob
         +decryptStore(blob, masterKey) Data
         +storeBYOKey(providerId, apiKey, masterKey) void
@@ -135,7 +137,7 @@ classDiagram
         INV-KEY-03: no key material in plaintext in persistent storage
         INV-PERS-02: financial data encrypted at rest
         Argon2id params: memory ≥ 64MiB, iter ≥ 3 (M-KEY-01)
-        WebAuthn is convenience layer; passphrase is root of trust
+        ADR-0019: passphrase, this device and recovery key each open the same master key
     }
 
     class ExportImportModule {

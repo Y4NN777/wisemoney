@@ -14,7 +14,6 @@
 #
 # This workflow was introduced to close the gap that allowed a tsc-breaking
 # commit to reach main undetected (no build gate existed; only osv-scan ran).
-# Created: 2026-06-05.
 
 name: verify
 

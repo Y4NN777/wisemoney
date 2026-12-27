@@ -1,6 +1,6 @@
 // The labelling guide for category suggestion (ADR-0015): one definition per default category key
 // (apps/web/src/lib/categoryName.ts), used both to generate training phrases and to label them blindly.
-// Rules marked "decision" are product choices Y4NN confirms; change them here, then regenerate.
+// Rules marked "decision" are product choices; change them here, then regenerate.
 
 export const GUIDE_VERSION = "2026-10-16.1";
 
