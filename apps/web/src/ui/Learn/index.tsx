@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUp, BookOpen, ExternalLink, ShieldCheck, Square, SquarePen } from "lucide-react";
+import { ArrowUp, BookOpen, ExternalLink, Square, SquarePen } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { AI_CAPABILITY_QUERY_KEY } from "../../components/AssistantCard/index.tsx";
+import AiNotice from "../../components/AiNotice.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import HareHead from "../../mascot/HareHead.tsx";
 import { TypingDots } from "../../components/ui/typing-dots.tsx";
@@ -19,6 +20,8 @@ import { splitAnswer } from "../../literacy/answerText.ts";
 import { conversationTitle, loadLearnConversation, saveLearnConversation, type StoredTutorMessage } from "../../literacy/conversationStore.ts";
 import LearnHistory from "./LearnHistory.tsx";
 import { LITERACY_STARTERS } from "../../literacy/starters.ts";
+import { tipById } from "../../literacy/tips.ts";
+import { Route as LearnRoute, type LearnSearch } from "../../routes/learn.tsx";
 import { TutorUnavailableError, askTutor, type TutorAnswer } from "../../pillars/literacy/index.ts";
 
 type TutorMessage = {
@@ -48,10 +51,13 @@ export default function Learn() {
   const { t, i18n } = useTranslation();
   const locale = (i18n.resolvedLanguage ?? i18n.language).toLowerCase().startsWith("fr") ? "fr" : "en";
   const online = useOnline();
+  const rawSearch: unknown = LearnRoute.useSearch();
+  const { tip } = rawSearch as LearnSearch;
   const capability = useQuery({ queryKey: AI_CAPABILITY_QUERY_KEY, queryFn: getAICapability });
 
   const [messages, setMessages] = useState<TutorMessage[]>([]);
-  const [input, setInput] = useState("");
+  // A tip read on Home opens the tutor with its question typed in; nothing is sent until the learner sends it.
+  const [input, setInput] = useState(() => tipById(tip)?.ask[locale] ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [consent, setConsent] = useState(() => hasLearnProviderConsent());
@@ -181,6 +187,16 @@ export default function Learn() {
   // Laid out like current chat apps (Y4NN, 2026-10-08: "like ChatGPT"): a centred start screen, the
   // learner's questions in grey bubbles, answers as plain text across the page, one rounded composer
   // pinned above the tab bar with the send button inside it.
+  const aiNotice = (
+    <AiNotice
+      notice={t("learn.tutor.consent")}
+      details={t("learn.tutor.consentDetails")}
+      reminder={t("learn.tutor.reminder")}
+      accepted={consent}
+      onAccept={() => { grantLearnProviderConsent(); setConsent(true); setError(null); }}
+    />
+  );
+
   return (
     <main ref={pageRef} aria-label={t("learn.title")} className="mx-auto flex w-full max-w-2xl flex-col pb-[var(--learn-dock-h,0px)]">
       <div className="flex h-11 items-center justify-between gap-2">
@@ -200,7 +216,7 @@ export default function Learn() {
       {empty ? (
         <section aria-label={t("learn.title")} className="flex min-h-[calc(100dvh-var(--learn-chrome-h)-var(--safe-area-bottom)-var(--learn-dock-h,0px)-2.75rem)] flex-col items-center justify-center gap-6 py-6 text-center">
           <div className="flex flex-col items-center gap-3">
-            <HareHead outfit="learn" mood="hello" />
+            <HareHead size="portrait" outfit="learn" mood="hello" />
             <h1 className="page-title">{t("learn.title")}</h1>
             <p className="text-sm text-muted-foreground">{t("learn.disclosure")}</p>
           </div>
@@ -254,13 +270,7 @@ export default function Learn() {
       <div ref={dockRef} className="fixed inset-x-0 bottom-[calc(4rem+var(--safe-area-bottom))] z-30 bg-gradient-to-t from-background from-70% to-transparent px-4 pb-3 pt-3 lg:bottom-0 lg:pb-4">
         <div className="mx-auto max-w-2xl space-y-2">
         {error != null && <p className="rounded-xl bg-muted px-3 py-2 text-sm" role="alert">{error}</p>}
-        {!consent && (
-          <div className="flex items-center gap-2 rounded-2xl bg-ocean-wash px-3 py-1.5 text-xs" role="note">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-ocean-primary" />
-            <span className="min-w-0 flex-1 leading-snug">{t("learn.tutor.consent")}</span>
-            <Button type="button" size="sm" className="min-w-11 rounded-full" onClick={() => { grantLearnProviderConsent(); setConsent(true); setError(null); }}>{t("learn.tutor.ok")}</Button>
-          </div>
-        )}
+        {!consent && aiNotice}
         <DictationNote dictation={dictation} />
         <form onSubmit={handleSubmit} className="flex items-end gap-2 rounded-[1.75rem] border border-border bg-card p-1.5 pl-4 shadow-[0_4px_20px_rgba(16,24,32,0.08)] focus-within:border-ocean-primary/50">
           <textarea
@@ -286,6 +296,7 @@ export default function Learn() {
               ? <DictationButton dictation={dictation} />
               : <Button type="submit" size="icon" className="shrink-0 rounded-full bg-foreground text-background hover:bg-foreground/85 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100" disabled={input.trim().length === 0} aria-label={t("learn.tutor.send")}><ArrowUp className="h-5 w-5" /></Button>}
         </form>
+        {consent && aiNotice}
         {capability.data?.available === true && (
           <p className="px-3 text-center text-xs text-muted-foreground">
             {t("learn.tutor.personal")} <Link to="/assistant" className="font-semibold text-ocean-primary underline underline-offset-2">{t("assistant.title")}</Link>

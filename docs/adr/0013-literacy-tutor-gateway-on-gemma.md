@@ -126,3 +126,13 @@ retrieval (RAG), not pages. Research notes RAG-1 and RAG-2 (2026-10-05) and a me
   party in the trust story for no functional gain; per-token cost.
 - **Pinecone RAG now.** Rejected: thirty-two units do not need a vector index;
   the architecture document reserves it for a larger corpus.
+
+## Amendment, 2026-12-27: wording of the notice
+
+Y4NN: people ask whether their data stays with them, not where the question goes. The notice now reads
+"WiseLearn uses AI and can make mistakes. Your accounts and amounts stay on your device." Naming Google, and
+saying it may keep the question to improve its services, moves one tap away under "Details", open to the user
+before and after accepting. WiseHelp uses the same pattern. The notice must not say that data is never used:
+on the unpaid Gemini API tier, Google may use questions to improve its products and people may review them
+(terms effective 2026-03-23, https://ai.google.dev/gemini-api/terms). The paid tier excludes this; moving to it
+would allow a stronger promise.

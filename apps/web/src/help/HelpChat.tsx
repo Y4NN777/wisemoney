@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowUp, BookOpen, ImagePlus, LoaderCircle, MoreVertical, Sh
 import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import Logo from "../components/Logo.tsx";
+import AiNotice from "../components/AiNotice.tsx";
 import HareHead from "../mascot/HareHead.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { TypingDots } from "../components/ui/typing-dots.tsx";
@@ -340,6 +341,16 @@ export default function HelpChat({
   };
   const busy = submitting || imageBusy;
 
+  const aiNotice = (
+    <AiNotice
+      notice={t("helpPage.chat.consent.line")}
+      details={t("helpPage.chat.consent.google")}
+      reminder={t("helpPage.chat.consent.reminder")}
+      accepted={consentAccepted}
+      onAccept={acceptConsent}
+    />
+  );
+
   return (
     <div className={open ? "fixed inset-0 z-[70] sm:inset-auto sm:bottom-7 sm:right-7" : `fixed right-4 z-40 sm:bottom-7 sm:right-7 ${vaultUnlocked ? "bottom-[calc(4.75rem+var(--safe-area-bottom))]" : "bottom-5"}`}>
       {open && (
@@ -430,7 +441,7 @@ export default function HelpChat({
             )}
             {messages.length === 0 && online && (
               <div className="flex min-h-full flex-col items-center justify-center gap-5 px-1 py-6 text-center">
-                <HareHead outfit="help" mood="hello" />
+                <HareHead size="portrait" outfit="help" mood="hello" />
                 <p className="text-lg font-semibold tracking-tight">{t("helpPage.chat.welcome")}</p>
                 <ul className="grid w-full gap-2" aria-label={t("helpPage.chat.suggestions")}>
                   {suggestions.map((section) => (
@@ -485,13 +496,7 @@ export default function HelpChat({
           </div>
 
           <footer className="bg-background px-3 pb-[calc(0.75rem+var(--safe-area-bottom))] pt-1 sm:pb-3">
-            {!consentAccepted && (
-              <div className="mb-2 flex items-center gap-2 rounded-2xl bg-ocean-wash px-3 py-1.5 text-xs" role="note">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-ocean-primary" />
-                <span className="min-w-0 flex-1 leading-snug">{t("helpPage.chat.consent.line")}</span>
-                <Button type="button" size="sm" className="h-11 min-w-11 rounded-full" onClick={acceptConsent}>{t("helpPage.chat.consent.ok")}</Button>
-              </div>
-            )}
+            {!consentAccepted && <div className="mb-2">{aiNotice}</div>}
             {ticket != null && (
               <p className="mb-2 text-xs text-muted-foreground">
                 {t("helpPage.chat.quota", { count: ticket.remainingUnits })}
@@ -537,6 +542,7 @@ export default function HelpChat({
                   ? <DictationButton dictation={dictation} disabled={submitting} />
                   : <Button type="submit" size="icon" className="shrink-0 rounded-full bg-foreground text-background hover:bg-foreground/85 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100" disabled={!online || busy || !consentAccepted || input.trim().length === 0} aria-label={t("helpPage.chat.send")}><ArrowUp className="h-5 w-5" /></Button>}
             </form>
+            {consentAccepted && <div className="mt-2">{aiNotice}</div>}
           </footer>
           </section>
         </>

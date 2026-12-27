@@ -452,7 +452,13 @@
       "view": "View",
       "add": "Add"
     },
-    "spentIn": "{{amount}} spent in {{month}}"
+    "spentIn": "{{amount}} spent in {{month}}",
+    "tip": {
+      "label": "Tip of the day",
+      "source": "From {{source}}",
+      "more": "Learn more",
+      "hide": "Hide the tip until tomorrow"
+    }
   },
   "operations": {
     "title": "Activity",
@@ -1473,13 +1479,13 @@
       "imageError": "Choose a valid image smaller than 10 MB.",
       "consent": {
         "title": "Before using WiseHelp",
-        "google": "Your question and optional image are sent to Google to generate the answer.",
+        "google": "Your question and optional image are processed by Google to write the answer, and Google may keep them to improve its services.",
         "scope": "WiseHelp explains how to use WiseMoney and cannot access your vault, accounts, transactions, or screen.",
         "sensitive": "Do not include personal or financial information in a message or image.",
         "review": "Review WiseHelp information",
-        "line": "Questions go to Google. Nothing from your vault.",
-        "ok": "OK",
-        "hide": "Hide WiseHelp information"
+        "line": "WiseHelp uses AI and can make mistakes. Your accounts and amounts stay on your device.",
+        "hide": "Hide WiseHelp information",
+        "reminder": "WiseHelp is an AI and can make mistakes."
       },
       "status": {
         "ready": "Ready",
@@ -1567,8 +1573,7 @@
       "suggestions": "Questions to start with",
       "writing": "Writing…",
       "sources": "Sources",
-      "consent": "Tutor answers go through Google. Nothing from your vault.",
-      "ok": "OK",
+      "consent": "WiseLearn uses AI and can make mistakes. Your accounts and amounts stay on your device.",
       "personal": "For questions about your own numbers:",
       "errors": {
         "needConsent": "Accept the notice below first.",
@@ -1578,7 +1583,9 @@
       "webCaution": "Figures found on the web can be wrong or out of date. Check the source before acting.",
       "startersNote": "Questions asked by readers in Burkina Faso (LeFaso.net).",
       "source": "Source: {{title}} — {{publisher}}",
-      "followUps": "Questions to continue"
+      "followUps": "Questions to continue",
+      "reminder": "WiseLearn is an AI and can make mistakes.",
+      "consentDetails": "Your question is processed by Google to write the answer, and Google may keep it to improve its services. Leave personal details out."
     },
     "history": {
       "open": "History",
@@ -1625,5 +1632,9 @@
     },
     "active": "It works once copied, downloaded or written down. With this device, it opens your space.",
     "copy": "Copy the key"
+  },
+  "aiNotice": {
+    "details": "Details",
+    "ok": "OK"
   }
 }

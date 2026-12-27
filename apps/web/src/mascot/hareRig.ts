@@ -32,6 +32,9 @@ const KEYS = Object.keys(REST) as (keyof HarePose)[];
 const SPRING: Partial<Record<keyof HarePose, readonly [number, number]>> = { el: [130, 9], er: [130, 9], px: [420, 34], py: [420, 34], happy: [380, 34], mo: [380, 34] };
 const BODY_SPRING = [190, 17] as const;
 
+/** Sleeve and its edge: the woven tunic, the green jacket of WiseLearn, the white coat of WiseHelp. */
+const SLEEVES: Record<HareOutfit, readonly [string, string]> = { "": ["url(#lv-dan)", "#0a2740"], learn: ["#1f5a4c", "#0f2f27"], help: ["#f7fafc", "#b9cad6"] };
+
 const GRAVITY = 1150;
 const FLOOR_Y = 235;
 const GAZE_MEMORY_MS = 2500;
@@ -144,10 +147,10 @@ export class HareRig {
 
   wear(outfit: HareOutfit) {
     this.element.querySelectorAll<SVGElement>("[data-w]").forEach((part) => { part.style.display = part.dataset["w"] === outfit ? "" : "none"; });
-    const jacket = outfit === "learn";
+    const [cloth, edge] = SLEEVES[outfit];
     for (const side of ["L", "R"]) {
-      this.set(`${side}d`, "stroke", jacket ? "#1f5a4c" : "url(#lv-dan)");
-      this.set(`${side}c`, "stroke", jacket ? "#0f2f27" : "#0a2740");
+      this.set(`${side}d`, "stroke", cloth);
+      this.set(`${side}c`, "stroke", edge);
     }
   }
 

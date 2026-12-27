@@ -2,13 +2,16 @@ import Hare from "./Hare.tsx";
 import type { HareMood, HareOutfit } from "./hareRig.ts";
 
 const SIZES = {
-  sm: { box: "h-10 w-10 pt-0.5", hare: "h-16" },
+  sm: { box: "h-11 w-11 pt-0.5", hare: "h-14" },
   md: { box: "h-18 w-18 pt-1.5", hare: "h-28" },
+  /** Down to the chest, so the jacket or the coat shows. */
+  bust: { box: "h-18 w-18 pt-1.5", hare: "h-20" },
+  portrait: { box: "h-28 w-28 pt-2", hare: "h-32" },
 } as const;
 
 type HareHeadProps = {
   mood?: HareMood;
-  /** What it wears: glasses to teach (WiseLearn), its helper's outfit in WiseHelp. */
+  /** What it wears: glasses and a jacket to teach (WiseLearn), a white coat and a headset in WiseHelp. */
   outfit?: HareOutfit;
   size?: keyof typeof SIZES;
   className?: string;

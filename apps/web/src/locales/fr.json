@@ -452,7 +452,13 @@
       "view": "Voir",
       "add": "Ajouter"
     },
-    "spentIn": "{{amount}} dépensés en {{month}}"
+    "spentIn": "{{amount}} dépensés en {{month}}",
+    "tip": {
+      "label": "Conseil du jour",
+      "source": "D’après {{source}}",
+      "more": "En savoir plus",
+      "hide": "Masquer le conseil jusqu’à demain"
+    }
   },
   "operations": {
     "title": "Activité",
@@ -1473,13 +1479,13 @@
       "imageError": "Choisissez une image valide de moins de 10 Mo.",
       "consent": {
         "title": "Avant d’utiliser WiseHelp",
-        "google": "Votre question et l’image facultative sont envoyées à Google pour générer la réponse.",
+        "google": "Votre question et l’image facultative sont traitées par Google pour écrire la réponse, et Google peut les garder pour améliorer ses services.",
         "scope": "WiseHelp explique WiseMoney et ne peut accéder ni au coffre, ni aux comptes, ni aux transactions, ni à l’écran.",
         "sensitive": "N’incluez aucune information personnelle ou financière dans un message ou une image.",
         "review": "Relire les informations de WiseHelp",
-        "line": "Les questions vont chez Google. Rien de votre coffre.",
-        "ok": "OK",
-        "hide": "Masquer les informations de WiseHelp"
+        "line": "WiseHelp utilise l’IA et peut se tromper. Vos comptes et vos montants restent sur votre appareil.",
+        "hide": "Masquer les informations de WiseHelp",
+        "reminder": "WiseHelp est une IA et peut se tromper."
       },
       "status": {
         "ready": "Prêt",
@@ -1567,8 +1573,7 @@
       "suggestions": "Questions pour commencer",
       "writing": "Rédaction…",
       "sources": "Sources",
-      "consent": "Les réponses du tuteur passent par Google. Rien de votre coffre.",
-      "ok": "OK",
+      "consent": "WiseLearn utilise l’IA et peut se tromper. Vos comptes et vos montants restent sur votre appareil.",
       "personal": "Pour des questions sur vos propres chiffres :",
       "errors": {
         "needConsent": "Acceptez d’abord la mention ci-dessous.",
@@ -1578,7 +1583,9 @@
       "webCaution": "Les chiffres trouvés sur le web peuvent être faux ou dépassés. Vérifiez la source avant d’agir.",
       "startersNote": "Questions posées par des lecteurs au Burkina Faso (LeFaso.net).",
       "source": "Source : {{title}} — {{publisher}}",
-      "followUps": "Questions pour continuer"
+      "followUps": "Questions pour continuer",
+      "reminder": "WiseLearn est une IA et peut se tromper.",
+      "consentDetails": "Votre question est traitée par Google pour écrire la réponse, et Google peut la garder pour améliorer ses services. N’y mettez rien de personnel."
     },
     "history": {
       "open": "Historique",
@@ -1625,5 +1632,9 @@
     },
     "active": "Elle marche une fois copiée, téléchargée ou notée. Avec cet appareil, elle ouvre votre espace.",
     "copy": "Copier la clé"
+  },
+  "aiNotice": {
+    "details": "Détails",
+    "ok": "OK"
   }
 }

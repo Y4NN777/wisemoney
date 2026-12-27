@@ -53,6 +53,7 @@ import { FirstTransactionDashboard } from "./FirstTransactionDashboard.tsx";
 import { DashboardPeriodHeader } from "./DashboardPeriodHeader.tsx";
 import { type PeriodComparisonSummary, MonthActivity } from "./HomeSummary.tsx";
 import BalanceHero from "./BalanceHero.tsx";
+import HareTip from "./HareTip.tsx";
 import HareNudge, { isSpoken } from "./HareNudge.tsx";
 
 // ── Spending breakdown bar ─────────────────────────────────────────────
@@ -486,6 +487,7 @@ function DashboardContent({
       <BalanceHero header={header} snapshot={overviewSnapshot} isCurrentPeriod={canMutate} accountName={selectedAccount?.name ?? null} />
       {lead}
       {layout.aboveFold.map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}
+      {!guiding && <DeviceUnlockOffer />}
       <HomeFold>
         {layout.belowFold.map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}
       </HomeFold>
@@ -654,7 +656,7 @@ export default function Dashboard() {
         lead={(
           <>
             {/* One thing asks for attention at a time. */}
-            {startGuide ?? (isSpoken(nudge) ? <HareNudge nudge={nudge} /> : <DeviceUnlockOffer />)}
+            {startGuide ?? (isSpoken(nudge) ? <HareNudge nudge={nudge} /> : isCurrent && <HareTip snapshot={currentQuery.data} />)}
           </>
         )}
         guiding={startGuide != null}

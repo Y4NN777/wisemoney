@@ -23,11 +23,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (copy it, download it or write it down; Settings can make or replace it). With
   neither, the opening screen offers to try again, or to erase what is on the
   device and start over, then restore a backup if there is one (ADR-0019).
+- **Tip of the day** — when nothing is due, the hare thinks of one short tip on
+  Home, taken from a WiseLearn lesson and naming its source. It follows your own
+  figures when they call for one (a budget that runs over, a debt), all on the
+  device. "Learn more" opens WiseLearn with the question typed in.
 - **Language in one tap** — FR and EN sit side by side on the pages outside the
   app, instead of a list to open.
 
 ### Changed
 
+- **AI notice** — WiseLearn and WiseHelp say they are AI and can make mistakes, and
+  that accounts and amounts stay on the device; who processes the question is
+  one tap away, before and after accepting. The line stays under the box.
+- **What the hare wears** — a jacket and glasses in WiseLearn, a white coat and a
+  headset in WiseHelp, now shown down to the chest.
 - **Arrival page** — one sentence, one button and the hare; the typed demo, the
   promises list and the install button are gone (Settings keeps the install).
 - **Creating a space** — one thing per screen: the currency, then a private

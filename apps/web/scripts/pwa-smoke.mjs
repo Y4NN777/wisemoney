@@ -188,7 +188,7 @@ try {
       assert.ok(wiseBotBox.width <= 410, "desktop: WiseHelp exceeded its floating-panel width");
     }
     await page.screenshot({ path: `${outputDir}/${device.name}-wisebot.png`, fullPage: true });
-    await page.getByText("Questions go to Google. Nothing from your vault.", { exact: true }).waitFor();
+    await page.getByText("WiseHelp uses AI and can make mistakes. Your accounts and amounts stay on your device.", { exact: true }).waitFor();
     const suggestedQuestions = page.getByRole("list", { name: "Suggested questions", exact: true }).getByRole("button");
     assert.equal(await suggestedQuestions.count(), 3, `${device.name}: WiseHelp offers no suggested questions`);
     const helpBox = page.getByRole("dialog", { name: "WiseHelp", exact: true }).locator("textarea");
@@ -197,7 +197,7 @@ try {
     await helpBox.fill("");
     await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByRole("menuitem", { name: "Review WiseHelp information", exact: true }).click();
-    await page.getByText("Your question and optional image are sent to Google to generate the answer.", { exact: true }).waitFor();
+    await page.getByText("Your question and optional image are processed by Google to write the answer, and Google may keep them to improve its services.", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Hide WiseHelp information", exact: true }).click();
     await page.getByRole("button", { name: "OK", exact: true }).click();
     // An empty box shows the dictation button where send sits (Chrome has the speech API), never an active send.
@@ -369,7 +369,7 @@ try {
   await starters.filter({ hasText: "Lending at 15%: is that allowed?" }).click();
   await appPage.getByText("Accept the notice below first.", { exact: true }).waitFor();
   assert.deepEqual(learnRequests, [], "a question left the browser before the tutor notice was accepted");
-  await appPage.getByText("Tutor answers go through Google. Nothing from your vault.", { exact: true }).waitFor();
+  await appPage.getByText("WiseLearn uses AI and can make mistakes. Your accounts and amounts stay on your device.", { exact: true }).waitFor();
   await appPage.getByRole("button", { name: "OK", exact: true }).click();
   // The preview has no server functions: the gateway is answered here with the event stream it sends.
   await appPage.route("**/api/learn/messages", (route) => route.fulfill({
