@@ -24,7 +24,7 @@ type StartGuideProps = {
   onClose: () => void;
 };
 
-/** « Pour commencer »: three things to do, the one to do now is a button, and the hare acts it out. */
+/** « Pour commencer »: three things to do, the one to do now is a button; on the first page the hare acts it out. */
 export default function StartGuide({ guide, snapshot, defaultAccountNames, lastStep, asPage, onClose }: StartGuideProps) {
   const { t } = useTranslation();
   const openCapture = useOpenCaptureSheet();
@@ -44,10 +44,13 @@ export default function StartGuide({ guide, snapshot, defaultAccountNames, lastS
   const start = (step: GuideStep) => { if (step === "movement") openCapture("transaction", "expense"); else setSheet(step); };
 
   return (
-    <section aria-labelledby="start-guide-title" data-coach-quiet="" className={asPage ? "grid gap-4 md:min-h-[min(36rem,calc(100dvh-8rem))] md:grid-cols-2 md:gap-8" : "grid gap-4 rounded-[18px] border border-border bg-card p-4 md:grid-cols-[1.2fr_1fr] md:gap-6"}>
-      <div className="woven-foot order-first flex h-40 justify-center overflow-hidden rounded-[18px] bg-hare-stage pb-3 pt-4 md:order-last md:h-auto md:items-center md:p-6">
-        <HareScene scene={SCENES[next ?? "plan"]} state={finished ? "bravo" : "calm"} className={asPage ? "h-full md:h-auto md:w-[min(100%,32rem)]" : "h-full md:h-52"} />
-      </div>
+    <section aria-labelledby="start-guide-title" data-coach-quiet="" className={asPage ? "grid gap-4 md:min-h-[min(36rem,calc(100dvh-8rem))] md:grid-cols-2 md:gap-8" : "grid gap-4 rounded-[18px] border border-border bg-card p-4"}>
+      {/* Once Home has numbers to show, they come first: the list stays, the scene goes. */}
+      {asPage && (
+        <div className="woven-foot order-first flex h-40 justify-center overflow-hidden rounded-[18px] bg-hare-stage pb-3 pt-4 md:order-last md:h-auto md:items-center md:p-6">
+          <HareScene scene={SCENES[next ?? "plan"]} state={finished ? "bravo" : "calm"} className="h-full md:h-auto md:w-[min(100%,32rem)]" />
+        </div>
+      )}
       <div className="md:self-center">
         <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
           <Title ref={heading} id="start-guide-title" tabIndex={-1} className={`text-balance font-bold tracking-tight outline-none ${asPage ? "text-[1.75rem] leading-tight md:text-4xl" : "text-lg"}`}>

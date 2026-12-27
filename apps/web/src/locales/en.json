@@ -271,9 +271,9 @@
   "nav": {
     "mainAria": "Main navigation",
     "primaryAria": "Primary navigation",
-    "dashboard": "Dashboard",
-    "dashboardShort": "Home",
-    "capture": "Capture",
+    "home": "Home",
+    "capture": "Add",
+    "captureAria": "Add a movement",
     "settings": "Settings",
     "activity": "Activity",
     "plan": "Plan"
@@ -699,8 +699,8 @@
         "updateFailed": "The account changes weren’t saved. Try again; if it keeps happening, reload the app.",
         "archiveFailed": "The account wasn’t archived. Try again; if it keeps happening, reload the app.",
         "archiveBlockedTitle": "This account can’t be archived yet",
-        "archiveBlockedPositive": "“{{name}}” still holds {{amount}} and has movements. First transfer the money to another account (+ (Capture) button, Transfer tab), then archive it.",
-        "archiveBlockedNegative": "“{{name}}” is at {{amount}} and has movements. First bring its balance back to 0, for example with a transfer from another account (+ (Capture) button, Transfer tab), then archive it."
+        "archiveBlockedPositive": "“{{name}}” still holds {{amount}} and has movements. First transfer the money to another account (+ (Add) button, Transfer tab), then archive it.",
+        "archiveBlockedNegative": "“{{name}}” is at {{amount}} and has movements. First bring its balance back to 0, for example with a transfer from another account (+ (Add) button, Transfer tab), then archive it."
       }
     },
     "plannedExpenses": {

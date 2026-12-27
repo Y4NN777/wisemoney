@@ -428,7 +428,7 @@ function PassphraseUnlock({ onRecoveryKey, onBack, onForgot, onUnlock, error, se
   };
 
   return (
-    <AuthFrame label={t("keyUnlock.unlock.aria")} title={t("keyUnlock.unlock.title")} scene="open" state={error != null ? "wrong" : "calm"} onBack={onBack}>
+    <AuthFrame label={t("keyUnlock.unlock.aria")} title={t("keyUnlock.unlock.title")} state={error != null ? "wrong" : "calm"} onBack={onBack}>
       <form onSubmit={handleSubmit} noValidate>
         <Label htmlFor="unlock-passphrase">{t("keyUnlock.unlock.passphrase")}</Label>
         <div className="mb-4 mt-2">
@@ -496,7 +496,7 @@ function WebAuthnUnlock({ onBack, onUsePassphrase, onUnlock, error, setError }: 
   };
 
   return (
-    <AuthFrame label={t("keyUnlock.unlock.aria")} title={t("keyUnlock.unlock.title")} why={t("keyUnlock.unlock.deviceUnlockHint")} scene="device" state={error != null ? "wrong" : "calm"} onBack={onBack}>
+    <AuthFrame label={t("keyUnlock.unlock.aria")} title={t("keyUnlock.unlock.title")} why={t("keyUnlock.unlock.deviceUnlockHint")} state={error != null ? "wrong" : "calm"} onBack={onBack}>
       {error != null && <p role="alert" className="mb-3 font-semibold text-destructive">{error}</p>}
       <Button type="button" variant="relief" size="lg" onClick={handleUnlock} disabled={submitting} className="w-full">
         <LockOpen className="h-4 w-4" />

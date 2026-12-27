@@ -15,8 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   word: it says an expense, fills its budgets, fixes the one that runs over, then
   learns. A tap drops it a coin, a tap on the phone moves on, and a button pauses
   it. One still picture under reduced motion.
-- **A scene per step** — the hare acts out each screen of the setup, the opening
-  and the ways back in: it juggles currencies, writes the four words, puts the
+- **A scene per step** — the hare acts out each screen of the setup and of
+  the ways back in: it juggles currencies, writes the four words, puts the
   key away in a clay pot. Each scene plays once and replays on a tap or a choice.
 - **Forgotten passphrase** — two ways to choose a new one without losing anything:
   the device's screen lock, or a recovery key given when the space is created
@@ -37,12 +37,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   recovery key pasted there is recognised and leads to choosing a new passphrase.
 - **To get started** — after the setup, Home asks for three things, one at a time:
   where your money is (cash, mobile money, bank: one tap each, the amount if you
-  know it), a first expense, a first budget. The hare acts each one out. It
+  know it), a first expense, a first budget. The hare acts each one out until the first movement;
+  then the numbers come first and only the list stays. It
   replaces the currency check, the plan form and the two optional pages about the
   voice and the assistant, which stay in Settings. No tip pops up meanwhile. A backup keeps where you were.
-- **Opening and restoring** — same look as the setup, with the hare; the restore
-  screen keeps only its form. On a computer, these screens and the setup use the
-  whole window: the form on the left, the hare on the right.
+- **Opening and restoring** — same look as the setup; the restore screen keeps
+  only its form. On a computer, the setup and the ways back in use the whole
+  window: the form on the left, the hare on the right. Opening, seen every day,
+  shows only the head of the hare above the field.
+- **Navigation** — the bar takes the new look: plain tabs, the current one in
+  bold blue, and one raised button to add a movement, at the end of the bar on a
+  phone and in the header on a computer. The same words everywhere: Home,
+  Activity, Plan, Add.
 
 ## [1.3.1] - 2026-10-30
 

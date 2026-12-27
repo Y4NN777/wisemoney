@@ -24,10 +24,11 @@ describe("localization resources", () => {
     expect(leafValues(fr).every((value) => value.trim().length > 0)).toBe(true);
   });
 
-  it("keeps the dashboard label compact in the bottom navigation", () => {
-    expect(fr.nav.dashboardShort).toBe("Accueil");
-    expect(fr.nav.dashboardShort.length).toBeLessThan(fr.nav.dashboard.length);
-    expect(en.nav.dashboardShort).toBe("Home");
+  it("names the tabs in one short word, the same on a phone and on a computer", () => {
+    const longest = "Activité".length;
+    for (const { nav } of [fr, en]) expect([nav.home, nav.activity, nav.plan, nav.capture].filter((name) => name.length > longest)).toEqual([]);
+    expect(fr.nav.home).toBe("Accueil");
+    expect(en.nav.home).toBe("Home");
   });
 
   it("ships the twelve month names used by the period stepper", () => {

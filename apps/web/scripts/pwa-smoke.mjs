@@ -351,7 +351,7 @@ try {
   await appPage.getByRole("link", { name: "Activity", exact: true }).click();
   await appPage.getByRole("heading", { name: "Activity", exact: true }).waitFor();
   await coachTip.waitFor({ state: "detached" });
-  await appPage.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await appPage.getByRole("link", { name: "Home", exact: true }).click();
   await appPage.getByText("Money available today", { exact: true }).first().waitFor();
   assert.equal(await coachTip.count(), 0, "coach tip came back after the user left its page");
   // WiseLearn: a conversation only. No lesson list on the phone; nothing leaves the
@@ -391,7 +391,7 @@ try {
   await appPage.unroute("**/api/learn/messages");
   assert.equal(await appPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "learn page has horizontal overflow");
   await appPage.screenshot({ path: `${outputDir}/learn.png`, fullPage: true });
-  await appPage.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await appPage.getByRole("link", { name: "Home", exact: true }).click();
   await appPage.getByRole("region", { name: "Your money at a glance", exact: true }).waitFor();
   // The header's help button opens the WiseHelp panel.
   assert.equal(await appPage.getByRole("banner").getByRole("combobox").count(), 0, "the app header still carries a language picker");
@@ -440,7 +440,7 @@ try {
   const bottomNav = syncPage.getByRole("navigation", { name: "Navigation principale", exact: true });
   assert.equal(await bottomNav.getByRole("link").count(), 3, "bottom navigation should hold exactly three destinations");
   assert.equal(await bottomNav.getByRole("button").count(), 1, "bottom navigation should hold exactly one capture button");
-  await syncPage.getByRole("button", { name: "Saisie", exact: true }).click();
+  await syncPage.getByRole("button", { name: "Ajouter un mouvement", exact: true }).click();
   await syncPage.getByRole("dialog").getByRole("tab", { name: "Transfert", exact: true }).waitFor();
   await syncPage.keyboard.press("Escape");
   await syncPage.getByRole("dialog").waitFor({ state: "detached" });
@@ -519,7 +519,7 @@ try {
   await appPage.getByRole("button", { name: "Archive Smoke subscription", exact: true }).click();
   await appPage.locator("main").getByText("Smoke subscription", { exact: true }).waitFor({ state: "detached" });
 
-  await appPage.getByRole("button", { name: "Capture", exact: true }).click();
+  await appPage.getByRole("button", { name: "Add a movement", exact: true }).click();
   await appPage.getByRole("dialog").getByLabel("Account", { exact: true }).click();
   await appPage.getByRole("option", { name: "Smoke Cash", exact: true }).click();
   await appPage.getByRole("dialog").getByLabel("Category", { exact: true }).click();
@@ -528,7 +528,7 @@ try {
   await appPage.getByRole("dialog").getByLabel("Note", { exact: true }).fill("Smoke transaction");
   await appPage.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click();
   await appPage.getByRole("dialog").waitFor({ state: "detached" });
-  await appPage.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await appPage.getByRole("link", { name: "Home", exact: true }).click();
   await appPage.getByText(/Smoke transaction/).waitFor();
   await appPage.getByRole("listitem").filter({ hasText: "Smoke transaction" }).getByRole("button", { name: /Edit transaction from/ }).click();
   await appPage.getByLabel(/^Amount \(F.CFA\)$/).fill("1500");
@@ -539,7 +539,7 @@ try {
   await appPage.getByRole("button", { name: "Delete", exact: true }).click();
   await appPage.getByText(/Smoke transaction updated/).waitFor({ state: "detached" });
 
-  await appPage.getByRole("button", { name: "Capture", exact: true }).click();
+  await appPage.getByRole("button", { name: "Add a movement", exact: true }).click();
   await appPage.getByRole("dialog").getByLabel("Account", { exact: true }).click();
   await appPage.getByRole("option", { name: "Smoke Cash", exact: true }).click();
   await appPage.getByRole("dialog").getByLabel("Category", { exact: true }).click();
@@ -548,7 +548,7 @@ try {
   await appPage.getByRole("dialog").getByLabel("Note", { exact: true }).fill("Smoke retained transaction");
   await appPage.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click();
   await appPage.getByRole("dialog").waitFor({ state: "detached" });
-  await appPage.getByRole("button", { name: "Capture", exact: true }).click();
+  await appPage.getByRole("button", { name: "Add a movement", exact: true }).click();
   await appPage.getByRole("dialog").getByRole("tab", { name: "Transfer", exact: true }).click();
   await appPage.getByRole("dialog").getByLabel("From Account", { exact: true }).click();
   await appPage.getByRole("option", { name: "Smoke Cash", exact: true }).click();
@@ -559,7 +559,7 @@ try {
   await appPage.getByRole("dialog").getByLabel("Note", { exact: true }).fill("Smoke transfer motive");
   await appPage.getByRole("dialog").getByRole("button", { name: "Move between my accounts", exact: true }).click();
   await appPage.getByRole("dialog").waitFor({ state: "detached" });
-  await appPage.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await appPage.getByRole("link", { name: "Home", exact: true }).click();
   await appPage.getByText("Smoke Cash → Smoke Savings", { exact: true }).waitFor();
   await appPage.getByText(/Smoke transfer motive/).waitFor();
   const financialOverview = appPage.getByRole("region", { name: "Your money at a glance", exact: true });
@@ -590,7 +590,7 @@ try {
   assert.ok(await activityXlsxDownload.path(), "activity XLSX download has no local path");
   await appPage.getByPlaceholder("Label, account, or category", { exact: true }).fill("Smoke retained transaction");
   await appPage.getByText("Smoke retained transaction", { exact: true }).waitFor();
-  await appPage.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await appPage.getByRole("link", { name: "Home", exact: true }).click();
   await appPage.getByRole("combobox", { name: "Account shown", exact: true }).click();
   await appPage.getByRole("option", { name: "Smoke Cash", exact: true }).click();
   await appPage.getByRole("region", { name: "Your money at a glance", exact: true }).getByText("Smoke Cash", { exact: true }).waitFor();
@@ -611,7 +611,7 @@ try {
   await appPage.getByRole("button", { name: "Save", exact: true }).click();
   await appPage.getByText("Transaction updated.", { exact: true }).waitFor();
   await appPage.getByText(/Edited from activity/).first().waitFor();
-  await appPage.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await appPage.getByRole("link", { name: "Home", exact: true }).click();
   await appPage.getByRole("region", { name: "Your money at a glance", exact: true }).waitFor();
   // The full guide is one tap inside the WiseHelp panel.
   await appPage.getByRole("banner").getByRole("button", { name: "Open WiseHelp", exact: true }).click();
@@ -687,7 +687,7 @@ try {
   appPage.removeAllListeners("dialog");
   await appPage.setViewportSize({ width: 1280, height: 900 });
   // Two purchases on one quick line are saved one after the other; the sheet stays open between them.
-  await appPage.getByRole("button", { name: "Capture", exact: true }).click();
+  await appPage.getByRole("button", { name: "Add a movement", exact: true }).click();
   const chainLine = appPage.getByRole("dialog").getByLabel("Quick entry", { exact: true });
   await chainLine.fill("bread 250 and taxi 300");
   await appPage.getByRole("dialog").getByText(/Then: taxi/).waitFor();
@@ -702,7 +702,7 @@ try {
   await appPage.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click();
   await appPage.getByRole("dialog").waitFor({ state: "detached" });
   // The same note again: its category comes back from history, marked as suggested.
-  await appPage.getByRole("button", { name: "Capture", exact: true }).click();
+  await appPage.getByRole("button", { name: "Add a movement", exact: true }).click();
   // The user's frequent purchases are one tap away, and the line's example is one of theirs.
   await appPage.getByRole("dialog").getByRole("group", { name: "Your frequent purchases" }).getByRole("button").first().waitFor({ timeout: 30_000 });
   assert.match(await appPage.getByRole("dialog").getByLabel("Quick entry", { exact: true }).getAttribute("placeholder"), /^E\.g\. /, "the quick line has no example");
@@ -763,7 +763,7 @@ try {
   await appPage.setViewportSize({ width: 1280, height: 900 });
   await appPage.getByRole("banner").getByRole("link", { name: "Settings", exact: true }).click();
   await appPage.getByRole("radio", { name: "Light", exact: true }).click();
-  await appPage.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await appPage.getByRole("link", { name: "Home", exact: true }).click();
   await appPage.getByText("Smoke Cash → Smoke Savings", { exact: true }).waitFor();
 
   await appPage.getByRole("banner").getByRole("link", { name: "Settings", exact: true }).click();
@@ -806,7 +806,7 @@ try {
   await appPage.getByText("Smoke cycle 2026", { exact: true }).waitFor({ timeout: 90_000 });
   await appPage.getByText("Cycle actions", { exact: true }).locator("..").getByText("0", { exact: true }).waitFor();
   await appPage.screenshot({ path: `${outputDir}/cycle-archive-history.png`, fullPage: true });
-  await appPage.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await appPage.getByRole("link", { name: "Home", exact: true }).click();
   await appPage.getByRole("heading", { name: "Your space is ready", exact: true }).waitFor({ timeout: 90_000 });
 
   assert.deepEqual(appErrors, [], `app runtime errors:\n${appErrors.join("\n")}`);

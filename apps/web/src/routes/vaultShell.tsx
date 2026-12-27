@@ -1,11 +1,12 @@
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { CircleHelp, LayoutDashboard, ListOrdered, PlusCircle, ClipboardList, Settings as SettingsIcon } from "lucide-react";
+import { CircleHelp, House, List, Plus, Target, Settings as SettingsIcon } from "lucide-react";
 import CaptureSheet, { useOpenCaptureSheet } from "../components/CaptureSheet/index.tsx";
 import Logo from "../components/Logo.tsx";
+import { Button } from "../components/ui/button.tsx";
 import { Skeleton } from "../components/ui/skeleton.tsx";
 import { useHideWiseBotLauncher, useWiseBot } from "../help/WiseBotProvider.tsx";
 import { surfaceFromPathname } from "../help/context.ts";
-import { Fragment, Suspense } from "react";
+import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import ReminderCenter, { type ReminderViewModel } from "../components/ReminderCenter.tsx";
 import { ReminderProvider, useReminders } from "../reminders/ReminderProvider.tsx";
@@ -37,22 +38,21 @@ function reminderUrgency(type: ReminderViewModel["type"], dueAt: number, now = D
   return "upcoming";
 }
 
-/** The capture control: a raised centre button in the bottom bar, a plain button on desktop. */
+/** Adds a movement: a round key at the end of the bottom bar on a phone, a named one in the header on a wide screen. */
 function CaptureNavItem({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const openCapture = useOpenCaptureSheet();
   return (
-    <button
+    <Button
       type="button"
-      aria-label={t("nav.capture")}
+      variant="relief"
+      aria-label={t("nav.captureAria")}
       onClick={() => openCapture("transaction")}
-      className={compact
-        ? "flex h-14 w-14 -translate-y-4 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform duration-200 active:scale-95"
-        : "interactive-surface flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"}
+      className={compact ? "mb-1 h-12 w-12 justify-self-center rounded-full p-0 [&_svg]:size-6" : "mb-1 mr-2 hidden px-4 text-[0.9375rem] lg:inline-flex [&_svg]:size-5"}
     >
-      <PlusCircle className={compact ? "h-7 w-7" : "h-4 w-4"} />
+      <Plus aria-hidden="true" />
       <span className={compact ? "sr-only" : ""}>{t("nav.capture")}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -84,27 +84,28 @@ function RootLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <header className="sticky top-0 z-40 shrink-0 border-b border-border bg-background/88 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 shrink-0 border-b border-border bg-background">
         <div className="mx-auto flex min-h-14 w-full max-w-7xl flex-wrap items-center justify-between gap-1 px-2 py-2 sm:px-5">
           <Link to="/" className="flex min-h-11 items-center gap-3">
             <Logo variant="icon" className="h-9 w-9" />
           </Link>
-          <nav aria-label={t("nav.mainAria")} className="hidden items-center gap-1 lg:flex">
+          <nav aria-label={t("nav.mainAria")} className="ml-3 hidden items-center gap-1 lg:flex">
             {navItems.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
                 activeOptions={{ exact: item.exact }}
-                className="interactive-surface flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted-foreground"
-                activeProps={{ className: "bg-ocean-wash/70 text-ocean-dark" }}
+                className={`${TAB} h-11 gap-2 px-3.5 text-[0.9375rem]`}
+                activeProps={TAB_CURRENT}
+                inactiveProps={TAB_OTHER}
               >
-                <item.icon className="h-4 w-4" />
+                <item.icon className="h-5 w-5" aria-hidden="true" />
                 {t(item.labelKey)}
               </Link>
             ))}
-            <CaptureNavItem />
           </nav>
           <div className="ml-auto flex items-center justify-end gap-1">
+            <CaptureNavItem />
             <ReminderCenter
               reminders={reminderViews}
               onMarkRead={markRead}
@@ -146,37 +147,37 @@ function RootLayout() {
       {/* Mobile bottom nav */}
       <nav
         aria-label={t("nav.primaryAria")}
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/94 shadow-[0_-8px_24px_rgba(16,24,32,0.08)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background lg:hidden"
         style={{ paddingBottom: "var(--safe-area-bottom)" }}
       >
-        <div className="mx-auto flex h-16 max-w-lg items-center justify-around">
-          {navItems.map((item, index) => (
-            <Fragment key={item.to}>
-              {index === CAPTURE_SLOT_INDEX && <CaptureNavItem compact />}
-              <Link
-                to={item.to}
-                activeOptions={{ exact: item.exact }}
-                className="flex h-full min-w-16 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-muted-foreground transition-[background-color,color,transform] duration-200 active:scale-95"
-                activeProps={{ className: "text-ocean-dark bg-ocean-wash/60" }}
-              >
-                <item.icon className="h-5 w-5" />
-                <span className="text-xs leading-tight font-medium">
-                  {t(item.compactLabelKey)}
-                </span>
-              </Link>
-            </Fragment>
+        <div className="mx-auto grid h-16 max-w-lg grid-cols-[repeat(3,1fr)_4.5rem] items-center gap-1 px-2">
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              activeOptions={{ exact: item.exact }}
+              className={`${TAB} h-13 flex-col justify-center gap-0.5 text-xs`}
+              activeProps={TAB_CURRENT}
+              inactiveProps={TAB_OTHER}
+            >
+              <item.icon className="h-[1.375rem] w-[1.375rem]" aria-hidden="true" />
+              {t(item.labelKey)}
+            </Link>
           ))}
+          <CaptureNavItem compact />
         </div>
       </nav>
     </div>
   );
 }
 
-// Three destinations (ux-simplification decision 1); capture is a button, not a route,
-// rendered in the bottom bar before the item at CAPTURE_SLOT_INDEX. Settings lives in the header.
+const TAB = "flex items-center rounded-xl transition-colors duration-150";
+const TAB_CURRENT = { className: "font-bold text-ocean-dark" };
+const TAB_OTHER = { className: "font-medium text-muted-foreground hover:text-foreground" };
+
+// Three destinations (ux-simplification decision 1); adding is a button, not a route. Settings lives in the header.
 const navItems = [
-  { to: "/", labelKey: "nav.dashboard", compactLabelKey: "nav.dashboardShort", icon: LayoutDashboard, exact: true },
-  { to: "/operations", labelKey: "nav.activity", compactLabelKey: "nav.activity", icon: ListOrdered, exact: false },
-  { to: "/planning", labelKey: "nav.plan", compactLabelKey: "nav.plan", icon: ClipboardList, exact: false },
+  { to: "/", labelKey: "nav.home", icon: House, exact: true },
+  { to: "/operations", labelKey: "nav.activity", icon: List, exact: false },
+  { to: "/planning", labelKey: "nav.plan", icon: Target, exact: false },
 ] as const;
-const CAPTURE_SLOT_INDEX = 2;

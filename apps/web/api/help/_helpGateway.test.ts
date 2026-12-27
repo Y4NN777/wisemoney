@@ -83,7 +83,7 @@ describe("stateless Gemini help gateway", () => {
     };
     const instruction = providerBody.systemInstruction.parts[0]?.text ?? "";
     expect(instruction).toContain("[virements] Transférer entre deux comptes et suivre le transfert");
-    expect(instruction).toContain("Touchez le bouton + (Saisie), puis l’onglet Transfert.");
+    expect(instruction).toContain("Touchez le bouton + (Ajouter), puis l’onglet Transfert.");
     expect(instruction).toContain("ouvrez Activité");
     expect(instruction).not.toContain("[demarrage]");
     expect(instruction).not.toContain("[sauvegarde]");

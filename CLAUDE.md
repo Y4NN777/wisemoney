@@ -49,7 +49,7 @@
 ### Current Implementation Snapshot
 
 - **Web app:** React 18 + TypeScript PWA. Three-tab IA (Home · Activity · Plan) with a
-  centre capture button that opens an amount-first sheet; Settings in the header;
+  raised add button (end of the bar on a phone, header on a computer) that opens an amount-first sheet; Settings in the header;
   Assistant reached from Settings and a Home card once a provider is usable. The header holds
   reminders, help (opens WiseBot) and Settings. Routes:
   `/`, `/operations`, `/planning` (+ `/budgets`, `/goals`, `/planned-expenses`,

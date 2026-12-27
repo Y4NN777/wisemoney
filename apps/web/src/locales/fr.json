@@ -271,9 +271,9 @@
   "nav": {
     "mainAria": "Navigation principale",
     "primaryAria": "Navigation principale",
-    "dashboard": "Tableau de bord",
-    "dashboardShort": "Accueil",
-    "capture": "Saisie",
+    "home": "Accueil",
+    "capture": "Ajouter",
+    "captureAria": "Ajouter un mouvement",
     "settings": "Paramètres",
     "activity": "Activité",
     "plan": "Plan"
@@ -699,8 +699,8 @@
         "updateFailed": "Les modifications du compte n’ont pas été enregistrées. Réessayez ; si cela continue, rechargez l’application.",
         "archiveFailed": "Le compte n’a pas été archivé. Réessayez ; si cela continue, rechargez l’application.",
         "archiveBlockedTitle": "Ce compte ne peut pas encore être archivé",
-        "archiveBlockedPositive": "« {{name}} » a encore {{amount}} et des mouvements. Transférez d’abord l’argent vers un autre compte (bouton + (Saisie), onglet Transfert), puis archivez-le.",
-        "archiveBlockedNegative": "« {{name}} » est à {{amount}} et a des mouvements. Ramenez d’abord son solde à 0, par exemple avec un transfert depuis un autre compte (bouton + (Saisie), onglet Transfert), puis archivez-le."
+        "archiveBlockedPositive": "« {{name}} » a encore {{amount}} et des mouvements. Transférez d’abord l’argent vers un autre compte (bouton + (Ajouter), onglet Transfert), puis archivez-le.",
+        "archiveBlockedNegative": "« {{name}} » est à {{amount}} et a des mouvements. Ramenez d’abord son solde à 0, par exemple avec un transfert depuis un autre compte (bouton + (Ajouter), onglet Transfert), puis archivez-le."
       }
     },
     "plannedExpenses": {
