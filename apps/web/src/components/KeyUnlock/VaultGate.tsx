@@ -1,7 +1,5 @@
 import { useState, useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import {
-  openWithPassphrase,
-  recoveryKeyOpens,
   setupMasterKey,
   unwrapMasterKeyWithWebAuthn,
 } from "../../crypto/keyManagement.ts";
@@ -13,8 +11,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { MasterKeyContext, VaultActionsContext } from "../../lib/masterKeyContext.ts";
 import { clearCachedMasterKey, getCachedMasterKey, setCachedMasterKey } from "../../lib/vaultUnlocked.ts";
 import { createSpace } from "../../lib/createSpace.ts";
-import { readRecoveryCode } from "../../crypto/recoveryCode.ts";
-import { isPhraseStrongEnough, phraseCandidates, tidyPhrase } from "../../lib/privatePhrase.ts";
+import { readOpening } from "../../lib/readOpening.ts";
+import { isPhraseStrongEnough, tidyPhrase } from "../../lib/privatePhrase.ts";
 import { recordPassphraseUnlock } from "../../lib/deviceUnlockOffer.ts";
 import { isStandaloneDisplayMode } from "../../lib/displayMode.ts";
 import { eraseSpace } from "../../lib/eraseSpace.ts";
@@ -404,21 +402,12 @@ function PassphraseUnlock({ onRecoveryKey, onBack, onForgot, onUnlock, error, se
     setSubmitting(true);
     void (async () => {
       try {
-        // The key is copied right after the phrase at setup, so it is often what gets pasted here.
-        if (await readRecoveryCode(passphrase) != null) {
-          if (await recoveryKeyOpens(passphrase)) onRecoveryKey(passphrase);
-          else setError(t("keyUnlock.unlock.errors.otherRecoveryKey"));
-          return;
-        }
-        let masterKey: MasterKey | null = null;
-        for (const candidate of phraseCandidates(passphrase)) masterKey ??= await openWithPassphrase(candidate);
-        if (masterKey == null) {
-          setError(t("keyUnlock.unlock.errors.incorrectPassphrase"));
-          setSubmitting(false);
-          return;
-        }
-        recordPassphraseUnlock();
-        await onUnlock(masterKey);
+        const opening = await readOpening(passphrase);
+        if (opening.kind === "open") {
+          recordPassphraseUnlock();
+          await onUnlock(opening.masterKey);
+        } else if (opening.kind === "recoveryKey") onRecoveryKey(passphrase);
+        else setError(t(opening.kind === "otherRecoveryKey" ? "keyUnlock.unlock.errors.otherRecoveryKey" : "keyUnlock.unlock.errors.incorrectPassphrase"));
       } catch {
         setError(t("keyUnlock.unlock.errors.unlockFailed"));
       } finally {
