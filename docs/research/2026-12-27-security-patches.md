@@ -23,5 +23,5 @@ No new package enters the tree, none has an install script, and each keeps its p
   ESLint packages ask for 10.
 
 Both run at build and lint time only, on patterns written in this repository. Their exceptions in
-`osv-scanner.toml` ended on 2026-11-20, so the scan stays red until they are renewed or the parent
-packages move.
+`osv-scanner.toml` ended on 2026-11-20 and were renewed on 2026-12-27, until 2027-02-28: by then the
+parent packages have moved, or each one is judged again.
