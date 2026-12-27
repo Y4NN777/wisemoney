@@ -3,6 +3,7 @@ import { Archive, type LucideIcon } from "lucide-react";
 import { Button } from "./ui/button.tsx";
 import { Card, CardContent } from "./ui/card.tsx";
 import { Progress } from "./ui/progress.tsx";
+import IconTile from "./IconTile.tsx";
 
 const BARS = { calm: "", near: "[&>div]:bg-attention", over: "[&>div]:bg-negative" } as const;
 
@@ -23,12 +24,12 @@ type ProgressItemProps = {
 };
 
 /** Something that fills up: a budget, a goal. */
-export default function ProgressItem({ icon: Icon, title, detail, headline, measure, percentage, tone = "calm", archiveLabel, archiving, onArchive, children }: ProgressItemProps) {
+export default function ProgressItem({ icon, title, detail, headline, measure, percentage, tone = "calm", archiveLabel, archiving, onArchive, children }: ProgressItemProps) {
   return (
     <Card>
       <CardContent className="p-4">
         <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-attention-wash text-attention"><Icon className="h-5 w-5" /></span>
+          <IconTile icon={icon} />
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-semibold">{title}</h3>
             {detail != null && <p className="truncate text-sm text-muted-foreground">{detail}</p>}

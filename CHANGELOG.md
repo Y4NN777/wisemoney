@@ -55,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the note, the amount. Tapping it opens the detail, where it can be edited or deleted.
 - **Plan** — one card per section with its first lines; a budget says first what
   is left, a goal what is saved. The information box on Budgets is gone.
+- **Planned expenses, recurring, debts** — a card per item with one main action;
+  empty priority groups are hidden, and what is owed to you or by you reads as a
+  total above each list. The priority of a planned expense changes from Edit.
 - **Buttons** — one raised look for the main action everywhere, with larger text.
 
 ### Fixed

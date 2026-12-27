@@ -20,6 +20,7 @@ import { useFinancialState } from "../../hooks/useFinancialState.ts";
 import { ManagementSections } from "../Capture/ManagementSections.tsx";
 import type { ManageSection } from "../../routes/capture.tsx";
 import { Route as SettingsRoute, parseSettingsSearch, type SettingsPanelId } from "../../routes/settings.tsx";
+import IconTile from "../../components/IconTile.tsx";
 
 function AccountsCategoriesSection({ initialSection = "accounts" }: { initialSection?: ManageSection }) {
   const { t } = useTranslation();
@@ -149,7 +150,7 @@ export default function Settings() {
   if (panel != null) {
     const section = SECTIONS.find((candidate) => candidate.id === (panel === "categories" ? "accounts" : panel))!;
     return (
-      <main aria-label={t(section.titleKey)} className="app-page max-w-4xl">
+      <main aria-label={t(section.titleKey)} className="app-page">
         <Link to="/settings" search={{}} className="interactive-surface -ml-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-medium text-muted-foreground">
           <ArrowLeft className="h-4 w-4" />
           {t("settings.title")}
@@ -163,7 +164,7 @@ export default function Settings() {
   }
 
   return (
-    <main aria-label={t("settings.title")} className="app-page max-w-4xl">
+    <main aria-label={t("settings.title")} className="app-page">
       <div className="page-head">
         <div>
           <h1 className="page-title">{t("settings.title")}</h1>
@@ -172,13 +173,11 @@ export default function Settings() {
 
       <section aria-label={t("settings.language.title")} className="motion-enter rounded-lg border border-border bg-card p-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-ocean-wash text-ocean-primary">
-              <Languages className="h-5 w-5" />
-            </span>
+          <div className="flex items-center gap-3">
+            <IconTile icon={Languages} />
             <div>
-              <h2 className="text-sm font-semibold">{t("settings.language.title")}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t("settings.language.description")}</p>
+              <h2 className="font-semibold">{t("settings.language.title")}</h2>
+              <p className="text-sm text-muted-foreground">{t("settings.language.description")}</p>
             </div>
           </div>
           <LanguageSwitcher />
@@ -187,13 +186,11 @@ export default function Settings() {
 
       <section aria-label={t("settings.appearance.title")} className="motion-enter rounded-lg border border-border bg-card p-4">
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)] sm:items-center">
-          <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-ocean-wash text-ocean-primary">
-              <SunMoon className="h-5 w-5" />
-            </span>
+          <div className="flex items-center gap-3">
+            <IconTile icon={SunMoon} />
             <div>
-              <h2 className="text-sm font-semibold">{t("settings.appearance.title")}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t("settings.appearance.description")}</p>
+              <h2 className="font-semibold">{t("settings.appearance.title")}</h2>
+              <p className="text-sm text-muted-foreground">{t("settings.appearance.description")}</p>
             </div>
           </div>
           <ThemeSettings />
@@ -204,11 +201,9 @@ export default function Settings() {
         <ul className="divide-y divide-border">
           {SECTIONS.map((section) => (
             <li key={section.id}>
-              <Link to="/settings" search={{ panel: section.id }} className="interactive-surface flex min-h-14 items-center gap-3 px-4 py-2">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-ocean-wash text-ocean-primary">
-                  <section.icon className="h-5 w-5" />
-                </span>
-                <span className="min-w-0 flex-1 text-sm font-semibold">{t(section.titleKey)}</span>
+              <Link to="/settings" search={{ panel: section.id }} className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/60">
+                <IconTile icon={section.icon} />
+                <span className="min-w-0 flex-1 font-semibold">{t(section.titleKey)}</span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
               </Link>
             </li>

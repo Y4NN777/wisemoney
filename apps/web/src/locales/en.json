@@ -714,8 +714,6 @@
       "completeTitle": "Mark as completed",
       "completeWarning": "This action will create a transaction and update your balances and budgets.",
       "noDueDate": "No due date",
-      "emptyPriority": "No pending expense at this priority.",
-      "quickPriority": "Change the priority of {{label}}",
       "unknownCategory": "Unknown category",
       "unknownAccount": "Unknown account",
       "confirmCancel": "Cancel the planned expense “{{label}}”? No transaction will be created.",
@@ -763,7 +761,6 @@
       "success": {
         "created": "Planned expense added",
         "updated": "Planned expense updated",
-        "priorityUpdated": "Priority updated",
         "cancelled": "Planned expense cancelled",
         "completed": "Transaction created and planned expense completed",
         "cancelledBody": "“{{label}}” moved to History. No transaction was created.",
@@ -783,13 +780,13 @@
       },
       "history": {
         "title": "History",
-        "empty": "No completed or cancelled planned expenses.",
         "estimated": "Estimated",
         "actual": "Actual",
         "account": "Account used",
         "completedAt": "Completed on",
         "cancelledAt": "Cancelled on"
-      }
+      },
+      "empty": "Nothing planned. Note a coming purchase to keep it in mind."
     }
   },
   "assistant": {
@@ -1173,15 +1170,6 @@
     "noDueDateHint": "Leave blank when there is no deadline.",
     "saveDueDate": "Save",
     "addToCalendar": "Add to calendar",
-    "metrics": {
-      "unsettledReceivables": "Unsettled receivables",
-      "unsettledDebts": "Unsettled debts",
-      "reminders": "Reminders",
-      "overview": "Overview"
-    },
-    "reminders": {
-      "title": "Reminders for unsettled receivables"
-    },
     "sections": {
       "receivables": "Receivables",
       "debts": "Debts"
@@ -1207,7 +1195,8 @@
       "createFailed": "The item wasn’t added. Try again; if it keeps happening, reload the app.",
       "statusUpdateFailed": "The status wasn’t changed. Try again; if it keeps happening, reload the app.",
       "dueDateUpdateFailed": "The due date wasn’t changed. Try again; if it keeps happening, reload the app."
-    }
+    },
+    "dueBy": "Due by {{date}}"
   },
   "reminders": {
     "types": {

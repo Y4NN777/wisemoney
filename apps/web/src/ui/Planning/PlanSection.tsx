@@ -3,6 +3,7 @@ import { ChevronRight, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatMoney } from "../../types/money.ts";
 import type { PlanRow, PlanSection as PlanSectionModel } from "./planSections.ts";
+import IconTile from "../../components/IconTile.tsx";
 
 /**
  * One Plan section: a header row that is also the link into the full page (its accessible
@@ -13,7 +14,7 @@ export default function PlanSection({
   section,
   label,
   status,
-  icon: Icon,
+  icon,
 }: {
   section: PlanSectionModel;
   label: string;
@@ -32,9 +33,7 @@ export default function PlanSection({
   return (
     <section aria-labelledby={labelId} className="overflow-hidden rounded-lg border border-border bg-card">
       <Link to={section.to} className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/60">
-        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-attention-wash text-attention">
-          <Icon className="h-5 w-5" />
-        </span>
+        <IconTile icon={icon} />
         <span className="min-w-0 flex-1">
           <span id={labelId} className="block font-semibold">{label}</span>
           <span className="block text-sm text-muted-foreground">{status}</span>

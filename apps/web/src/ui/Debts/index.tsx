@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Bell, CalendarDays, CalendarPlus, CheckCircle2, Clock3, HandCoins, Plus, RefreshCw } from "lucide-react";
+import { CalendarDays, CalendarPlus, ChevronDown, Plus } from "lucide-react";
 import { useCreateDebtCredit, useFinancialState, useUpdateDebtCreditDueDate, useUpdateDebtCreditStatus } from "../../hooks/useFinancialState.ts";
 import type { DebtCreditKind, DebtCreditState, DebtCreditStatus } from "../../domain/financialState.ts";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card.tsx";
-import { CollapsibleCard } from "../../components/ui/collapsible-card.tsx";
+import { Card, CardContent } from "../../components/ui/card.tsx";
 import { Button } from "../../components/ui/button.tsx";
-import { Badge } from "../../components/ui/badge.tsx";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../../components/ui/dialog.tsx";
 import { Input } from "../../components/ui/input.tsx";
 import { Label } from "../../components/ui/label.tsx";
@@ -19,7 +17,7 @@ import { actionFailureMessage } from "../../lib/actionFailure.ts";
 import { createReminderCalendar, downloadCalendarExport, type CalendarExport, type CalendarLocale } from "../../calendar/ics.ts";
 import { useReminders } from "../../reminders/ReminderProvider.tsx";
 
-const STATUS_BADGE_CLASS: Record<DebtCreditStatus, string> = {
+const STATUS_CLASS: Record<DebtCreditStatus, string> = {
   pending: "border-attention/40 bg-attention-wash text-attention",
   partial: "border-ocean-primary bg-ocean-wash text-ocean-dark",
   settled: "border-positive/40 bg-positive-wash text-positive",
@@ -34,7 +32,7 @@ function todayInputValue(): string {
 }
 
 function displayDate(timestamp: number, language: string): string {
-  return new Date(timestamp).toLocaleDateString(language);
+  return new Date(timestamp).toLocaleDateString(language, { day: "numeric", month: "long", year: "numeric" });
 }
 
 export function parseOptionalDueDate(value: string): number | null | undefined {
@@ -129,12 +127,6 @@ function DueDateEditor({ item, label, noDueDate, saveLabel, invalidDate, addToCa
   );
 }
 
-function statusIcon(status: DebtCreditStatus) {
-  if (status === "settled") return <CheckCircle2 className="h-4 w-4 text-positive" />;
-  if (status === "partial") return <RefreshCw className="h-4 w-4 text-ocean-primary" />;
-  return <Clock3 className="h-4 w-4 text-attention" />;
-}
-
 function totalsByCurrency(items: DebtCreditState[]): Array<{ minorUnits: number; currency: string }> {
   const totals = new Map<string, number>();
   for (const item of items) {
@@ -149,17 +141,15 @@ function totalsByCurrency(items: DebtCreditState[]): Array<{ minorUnits: number;
 type DebtCreditColumnProps = {
   title: string;
   emptyText: string;
-  partyLabel: string;
-  motiveLabel: string;
-  amountLabel: string;
-  dateLabel: string;
   dueDateLabel: string;
   noDueDate: string;
   saveDueDateLabel: string;
   invalidDueDate: string;
   addToCalendarLabel: string;
   alarmMinutesBefore: number[];
-  statusAriaLabel: string;
+  statusAriaLabel: (partyName: string) => string;
+  dueBy: (date: string) => string;
+  total: string;
   statusLabels: Record<DebtCreditStatus, string>;
   items: DebtCreditState[];
   onStatusChange: (id: string, status: DebtCreditStatus, label: string) => void;
@@ -171,10 +161,6 @@ type DebtCreditColumnProps = {
 function DebtCreditColumn({
   title,
   emptyText,
-  partyLabel,
-  motiveLabel,
-  amountLabel,
-  dateLabel,
   dueDateLabel,
   noDueDate,
   saveDueDateLabel,
@@ -182,6 +168,8 @@ function DebtCreditColumn({
   addToCalendarLabel,
   alarmMinutesBefore,
   statusAriaLabel,
+  dueBy,
+  total,
   statusLabels,
   items,
   onStatusChange,
@@ -194,11 +182,9 @@ function DebtCreditColumn({
 
   return (
     <section className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-muted-foreground">{title}</h2>
-        <Badge variant="outline" className="text-xs">
-          {items.length}
-        </Badge>
+      <div className="flex items-baseline justify-between gap-3 border-b border-border pb-2">
+        <h2 className="text-lg font-bold">{title}</h2>
+        <p className="text-right text-lg font-bold tabular-nums">{total}</p>
       </div>
 
       {items.length === 0 ? (
@@ -206,64 +192,48 @@ function DebtCreditColumn({
       ) : (
         <div className="grid gap-3">
           {items.map((item) => (
-            <Card key={item.id} className="interactive-surface">
+            <Card key={item.id} className={item.status === "settled" ? "opacity-70" : ""}>
               <CardContent className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs text-muted-foreground">{partyLabel}</p>
-                    <p className="truncate text-sm font-semibold">{item.partyName}</p>
+                    <h3 className="truncate font-semibold">{item.partyName}</h3>
+                    <p className="break-words text-sm text-muted-foreground">{item.motive}</p>
                   </div>
-                  <Badge variant="outline" className={`shrink-0 ${STATUS_BADGE_CLASS[item.status]}`}>
-                    {statusLabels[item.status]}
-                  </Badge>
+                  <p className="shrink-0 font-bold tabular-nums">{formatMoney(item.amount.minorUnits, item.amount.currency)}</p>
                 </div>
-
-                <div className="rounded-md border border-border bg-accent/45 p-3">
-                  <p className="text-xs text-muted-foreground">{motiveLabel}</p>
-                  <p className="mt-1 text-sm">{item.motive}</p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <p className="text-xs text-muted-foreground">{amountLabel}</p>
-                    <p className="font-semibold">{formatMoney(item.amount.minorUnits, item.amount.currency)}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">{dateLabel}</p>
-                    <p className="font-semibold">{displayDate(item.date, i18n.language)}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {statusIcon(item.status)}
-                  <Select
-                    value={item.status}
-                    onValueChange={(value) => onStatusChange(item.id, value as DebtCreditStatus, item.partyName)}
-                    disabled={updating}
-                  >
-                    <SelectTrigger aria-label={statusAriaLabel.replace("{{partyName}}", item.partyName)} className="h-9">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="pending">{statusLabels.pending}</SelectItem>
-                      <SelectItem value="partial">{statusLabels.partial}</SelectItem>
-                      <SelectItem value="settled">{statusLabels.settled}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <DueDateEditor
-                  item={item}
-                  label={dueDateLabel}
-                  noDueDate={noDueDate}
-                  saveLabel={saveDueDateLabel}
-                  invalidDate={invalidDueDate}
-                  addToCalendarLabel={addToCalendarLabel}
-                  locale={calendarLocale}
-                  alarmMinutesBefore={alarmMinutesBefore}
-                  updating={updatingDueDate}
-                  onSave={onDueDateChange}
-                />
+                <Select
+                  value={item.status}
+                  onValueChange={(value) => onStatusChange(item.id, value as DebtCreditStatus, item.partyName)}
+                  disabled={updating}
+                >
+                  <SelectTrigger aria-label={statusAriaLabel(item.partyName)} className={STATUS_CLASS[item.status]}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pending">{statusLabels.pending}</SelectItem>
+                    <SelectItem value="partial">{statusLabels.partial}</SelectItem>
+                    <SelectItem value="settled">{statusLabels.settled}</SelectItem>
+                  </SelectContent>
+                </Select>
+                <details className="group">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm text-muted-foreground">
+                    <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                    {item.dueDate == null ? noDueDate : dueBy(displayDate(item.dueDate, i18n.language))}
+                    <ChevronDown className="ml-auto h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <DueDateEditor
+                    item={item}
+                    label={dueDateLabel}
+                    noDueDate={noDueDate}
+                    saveLabel={saveDueDateLabel}
+                    invalidDate={invalidDueDate}
+                    addToCalendarLabel={addToCalendarLabel}
+                    locale={calendarLocale}
+                    alarmMinutesBefore={alarmMinutesBefore}
+                    updating={updatingDueDate}
+                    onSave={onDueDateChange}
+                  />
+                </details>
               </CardContent>
             </Card>
           ))}
@@ -274,7 +244,7 @@ function DebtCreditColumn({
 }
 
 export default function Debts() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { settings: reminderSettings } = useReminders();
   const debtAlarmMinutes = reminderSettings.types.debt_due.leadDays.map((day) => day * 24 * 60);
   const receivableAlarmMinutes = reminderSettings.types.receivable_due.leadDays.map((day) => day * 24 * 60);
@@ -299,11 +269,13 @@ export default function Debts() {
   );
   const receivables = debtCredits.filter((item) => item.kind === "receivable");
   const debts = debtCredits.filter((item) => item.kind === "debt");
-  const unsettledReceivables = receivables.filter((item) => item.status !== "settled");
 
   const currency = snapshot?.baseCurrency ?? "XOF";
   const receivableTotals = totalsByCurrency(receivables);
   const debtTotals = totalsByCurrency(debts);
+  const totalText = (totals: typeof debtTotals) => totals.length === 0
+    ? formatMoney(0, currency)
+    : totals.map((total) => formatMoney(total.minorUnits, total.currency)).join(" + ");
   const statusLabels: Record<DebtCreditStatus, string> = {
     pending: t("debts.status.pending"),
     partial: t("debts.status.partial"),
@@ -517,93 +489,19 @@ export default function Debts() {
         </Dialog>
       </div>
 
-      <CollapsibleCard defaultOpen title={t("debts.metrics.overview")} contentClassName="pt-0">
-        <div className="grid gap-3 sm:grid-cols-3">
-        <Card className="metric-surface">
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <HandCoins className="h-4 w-4 text-ocean-primary" />
-              {t("debts.metrics.unsettledReceivables")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {receivableTotals.length === 0 ? (
-              <p className="text-2xl font-semibold">{formatMoney(0, currency)}</p>
-            ) : receivableTotals.map((total) => (
-              <p key={total.currency} className="text-2xl font-semibold">{formatMoney(total.minorUnits, total.currency)}</p>
-            ))}
-          </CardContent>
-        </Card>
-        <Card className="metric-surface">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">{t("debts.metrics.unsettledDebts")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {debtTotals.length === 0 ? (
-              <p className="text-2xl font-semibold">{formatMoney(0, currency)}</p>
-            ) : debtTotals.map((total) => (
-              <p key={total.currency} className="text-2xl font-semibold">{formatMoney(total.minorUnits, total.currency)}</p>
-            ))}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <Bell className="h-4 w-4 text-attention" />
-              {t("debts.metrics.reminders")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-semibold">{unsettledReceivables.length}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{t("debts.metrics.unsettledReceivables")}</p>
-          </CardContent>
-        </Card>
-      </div>
-      </CollapsibleCard>
-
-      {unsettledReceivables.length > 0 && (
-        <section className="rounded-lg border border-attention/40 bg-attention-wash p-3">
-          <div className="mb-3 flex items-center gap-2">
-            <Bell className="h-4 w-4 text-attention" />
-            <h2 className="text-sm font-semibold">{t("debts.reminders.title")}</h2>
-          </div>
-          <div className="grid gap-2 md:grid-cols-2">
-            {unsettledReceivables.map((item) => (
-              <div key={item.id} className="rounded-md border border-border bg-card p-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{item.partyName}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{item.motive}</p>
-                    <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                      <CalendarDays className="h-3.5 w-3.5" />
-                      {item.dueDate == null ? t("debts.noDueDate") : displayDate(item.dueDate, i18n.language)}
-                    </p>
-                  </div>
-                  <p className="shrink-0 text-sm font-semibold">
-                    {formatMoney(item.amount.minorUnits, item.amount.currency)}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-8 lg:grid-cols-2">
         <DebtCreditColumn
           title={t("debts.sections.receivables")}
+          total={totalText(receivableTotals)}
           emptyText={t("debts.empty.receivables")}
-          partyLabel={t("debts.fields.debtorName")}
-          motiveLabel={t("debts.fields.motive")}
-          amountLabel={t("debts.fields.amountShort")}
-          dateLabel={t("debts.fields.date")}
           dueDateLabel={t("debts.fields.dueDate")}
           noDueDate={t("debts.noDueDate")}
           saveDueDateLabel={t("debts.saveDueDate")}
           invalidDueDate={t("debts.errors.invalidDueDate")}
           addToCalendarLabel={t("debts.addToCalendar")}
           alarmMinutesBefore={receivableAlarmMinutes}
-          statusAriaLabel={t("debts.statusAria")}
+          statusAriaLabel={(partyName) => t("debts.statusAria", { partyName })}
+          dueBy={(date) => t("debts.dueBy", { date })}
           statusLabels={statusLabels}
           items={receivables}
           onStatusChange={handleStatusChange}
@@ -613,18 +511,16 @@ export default function Debts() {
         />
         <DebtCreditColumn
           title={t("debts.sections.debts")}
+          total={totalText(debtTotals)}
           emptyText={t("debts.empty.debts")}
-          partyLabel={t("debts.fields.creditorName")}
-          motiveLabel={t("debts.fields.motive")}
-          amountLabel={t("debts.fields.amountShort")}
-          dateLabel={t("debts.fields.date")}
           dueDateLabel={t("debts.fields.dueDate")}
           noDueDate={t("debts.noDueDate")}
           saveDueDateLabel={t("debts.saveDueDate")}
           invalidDueDate={t("debts.errors.invalidDueDate")}
           addToCalendarLabel={t("debts.addToCalendar")}
           alarmMinutesBefore={debtAlarmMinutes}
-          statusAriaLabel={t("debts.statusAria")}
+          statusAriaLabel={(partyName) => t("debts.statusAria", { partyName })}
+          dueBy={(date) => t("debts.dueBy", { date })}
           statusLabels={statusLabels}
           items={debts}
           onStatusChange={handleStatusChange}

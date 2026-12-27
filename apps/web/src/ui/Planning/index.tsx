@@ -35,7 +35,7 @@ export default function Planning() {
       ) : error != null || snapshot == null ? (
         <AppFaultPanel faultCode={classifyAppError(error)} surfaceId="planning" onRetry={() => { void refetch(); }} />
       ) : (
-        <div className="grid items-start gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
           {sections.map((section) => (
             <PlanSection
               key={section.id}

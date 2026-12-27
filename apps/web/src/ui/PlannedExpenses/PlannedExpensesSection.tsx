@@ -1,11 +1,11 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { currencyDisplay } from "@/types/currencyNames.ts";
-import { CalendarDays, CalendarPlus, CheckCircle2, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarPlus, CheckCircle2, ListTodo, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import IconTile from "@/components/IconTile.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Card, CardContent, CardHeader } from "@/components/ui/card.tsx";
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog.tsx";
@@ -19,6 +19,7 @@ import {
   useCancelPlannedExpense, useCompletePlannedExpense, useCreatePlannedExpense,
   useUpdatePlannedExpense,
 } from "@/hooks/useFinancialState.ts";
+import { categoryIcon } from "@/lib/categoryIcon.ts";
 import { categoryDisplayName } from "@/lib/categoryName.ts";
 import { actionFailureMessage, hasValidationMessage } from "@/lib/actionFailure.ts";
 import { REFUSAL } from "@/pillars/state/index.ts";
@@ -28,11 +29,6 @@ import { createReminderCalendar, downloadCalendarExport } from "@/calendar/ics.t
 import { useReminders } from "@/reminders/ReminderProvider.tsx";
 
 const PRIORITIES: PlannedExpensePriority[] = ["high", "medium", "low"];
-const PRIORITY_NUMBER: Record<PlannedExpensePriority, string> = {
-  high: "01",
-  medium: "02",
-  low: "03",
-};
 const PRIORITY_RANK: Record<PlannedExpensePriority, number> = {
   high: 0,
   medium: 1,
@@ -301,22 +297,6 @@ export function PlannedExpensesSection({
     });
   };
 
-  const quickPriority = (item: PlannedExpenseState, priority: PlannedExpensePriority) => {
-    if (isWriting || priority === item.priority) return;
-    updateMutation.mutate({
-      plannedExpenseId: item.id,
-      label: item.label,
-      estimatedAmount: item.estimatedAmount,
-      categoryId: item.categoryId,
-      priority,
-      dueDate: item.dueDate,
-      note: item.note,
-    }, {
-      onSuccess: () => toast.success(t("capture.plannedExpenses.success.priorityUpdated")),
-      onError: (failure) => toast.error(plannedFailure(failure, "update", "capture.plannedExpenses.errors.updateFailed")),
-    });
-  };
-
   const cancel = (item: PlannedExpenseState) => {
     if (isWriting || !window.confirm(t("capture.plannedExpenses.confirmCancel", { label: item.label }))) return;
     cancelMutation.mutate({ plannedExpenseId: item.id }, {
@@ -366,72 +346,61 @@ export function PlannedExpensesSection({
   );
 
   return (
-    <Card className="overflow-hidden border-border bg-card shadow-none">
-      <CardHeader className="border-b border-border bg-muted">
-        <div className="flex justify-end">
-          <Button type="button" onClick={() => { setDraft(newDraft(snapshot)); setDraftErrors({}); setCreateOpen(true); }} disabled={isWriting}>
-            <Plus className="mr-2 h-4 w-4" />{t("capture.plannedExpenses.add")}
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="p-0">
-        {PRIORITIES.map((priority) => {
-          const items = activeItems.filter((item) => item.priority === priority);
-          return (
-            <section key={priority} className="grid border-b border-border last:border-b-0 lg:grid-cols-[8rem_minmax(0,1fr)]" aria-labelledby={`planned-${priority}`}>
-              <header className="border-b border-border bg-muted p-4 lg:border-b-0 lg:border-r">
-                <p aria-hidden="true" className="text-3xl font-semibold leading-none tabular-nums text-primary">{PRIORITY_NUMBER[priority]}</p>
-                <h2 id={`planned-${priority}`} className="mt-2 text-sm font-semibold">{t(`capture.plannedExpenses.priorityGroups.${priority}`)}</h2>
-              </header>
-              {items.length === 0 ? (
-                <p className="p-5 text-sm text-muted-foreground">{t("capture.plannedExpenses.emptyPriority")}</p>
-              ) : (
-                <ul className="grid gap-3 p-3 lg:block lg:divide-y lg:divide-border lg:p-0">{items.map((item) => (
-                  <li key={item.id} className="grid gap-4 rounded-lg border border-border bg-card p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-start lg:border-0">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <p className="font-semibold">{item.label}</p>
-                        <p className="font-semibold tabular-nums">{formatMoney(item.estimatedAmount)}</p>
-                      </div>
-                      <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-                        <div><dt className="sr-only">{t("capture.plannedExpenses.fields.category")}</dt><dd>{categoryName(item.categoryId)}</dd></div>
-                        <div className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4" /><dt className="sr-only">{t("capture.plannedExpenses.fields.dueDate")}</dt><dd>{item.dueDate == null ? t("capture.plannedExpenses.noDueDate") : date(item.dueDate)}</dd></div>
-                      </dl>
-                      {item.note && <p className="mt-2 text-sm text-foreground/80">{item.note}</p>}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 md:justify-end">
-                      {item.dueDate != null && (
-                        <Button type="button" size="sm" variant="outline" onClick={() => downloadCalendarExport(createReminderCalendar({
-                          id: `planned-expense-${item.id}`,
-                          label: item.label,
-                          startsAt: item.dueDate!,
-                          locale: i18n.language.toLowerCase().startsWith("fr") ? "fr" : "en",
-                          alarmMinutesBefore: reminderSettings.types.planned_expense.leadDays.map((day) => day * 24 * 60),
-                        }))}>
-                          <CalendarPlus className="mr-1.5 h-4 w-4" />{t("reminders.calendar.add")}
-                        </Button>
-                      )}
-                      <Select value={item.priority} onValueChange={(value) => quickPriority(item, value as PlannedExpensePriority)} disabled={isWriting}>
-                        <SelectTrigger className="h-9 w-32" aria-label={t("capture.plannedExpenses.quickPriority", { label: item.label })}><SelectValue /></SelectTrigger>
-                        <SelectContent>{PRIORITIES.map((candidate) => <SelectItem key={candidate} value={candidate}>{t(`capture.plannedExpenses.priorities.${candidate}`)}</SelectItem>)}</SelectContent>
-                      </Select>
-                      <Button type="button" size="sm" variant="outline" onClick={() => openEdit(item)} disabled={isWriting}><Pencil className="mr-1.5 h-4 w-4" />{t("capture.plannedExpenses.actions.edit")}</Button>
-                      <Button type="button" size="sm" onClick={() => openComplete(item)} disabled={isWriting}><CheckCircle2 className="mr-1.5 h-4 w-4" />{t("capture.plannedExpenses.actions.complete")}</Button>
-                      <Button type="button" size="sm" variant="outline" onClick={() => cancel(item)} disabled={isWriting}><Trash2 className="mr-1.5 h-4 w-4" />{t("capture.plannedExpenses.actions.cancel")}</Button>
-                    </div>
-                  </li>
-                ))}</ul>
-              )}
-            </section>
-          );
-        })}
+    <div className="space-y-6">
+      <Button type="button" className="w-full sm:w-auto" onClick={() => { setDraft(newDraft(snapshot)); setDraftErrors({}); setCreateOpen(true); }} disabled={isWriting}>
+        <Plus className="h-4 w-4" />{t("capture.plannedExpenses.add")}
+      </Button>
 
-        <details className="border-t border-border">
-          <summary className="cursor-pointer bg-muted px-4 py-3 text-sm font-semibold">
+      {activeItems.length === 0 && (
+        <div className="empty-state">
+          <ListTodo className="mx-auto mb-3 h-10 w-10 opacity-40" aria-hidden="true" />
+          <p>{t("capture.plannedExpenses.empty")}</p>
+        </div>
+      )}
+
+      {PRIORITIES.map((priority) => {
+        const items = activeItems.filter((item) => item.priority === priority);
+        if (items.length === 0) return null;
+        return (
+          <section key={priority} className="space-y-3" aria-labelledby={`planned-${priority}`}>
+            <h2 id={`planned-${priority}`} className="text-lg font-bold">{t(`capture.plannedExpenses.priorityGroups.${priority}`)}</h2>
+            <ul className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">{items.map((item) => (
+              <li key={item.id} className="rounded-lg border border-border bg-card p-4">
+                <div className="flex items-start gap-3">
+                  <IconTile icon={categoryIcon(snapshot.categories.find((candidate) => candidate.id === item.categoryId))} />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="break-words font-semibold">{item.label}</h3>
+                    <p className="text-sm text-muted-foreground">{categoryName(item.categoryId)} · {item.dueDate == null ? t("capture.plannedExpenses.noDueDate") : date(item.dueDate)}</p>
+                    {item.note && <p className="mt-1 break-words text-sm">{item.note}</p>}
+                  </div>
+                  <p className="shrink-0 font-bold tabular-nums">{formatMoney(item.estimatedAmount)}</p>
+                </div>
+                <div className="mt-3 flex items-center">
+                  <Button type="button" variant="outline" className="mr-auto px-3" onClick={() => openComplete(item)} disabled={isWriting}><CheckCircle2 className="h-4 w-4" />{t("capture.plannedExpenses.actions.complete")}</Button>
+                  {item.dueDate != null && (
+                    <Button type="button" size="icon" variant="ghost" aria-label={`${t("reminders.calendar.add")} : ${item.label}`} title={t("reminders.calendar.add")} onClick={() => downloadCalendarExport(createReminderCalendar({
+                      id: `planned-expense-${item.id}`,
+                      label: item.label,
+                      startsAt: item.dueDate!,
+                      locale: i18n.language.toLowerCase().startsWith("fr") ? "fr" : "en",
+                      alarmMinutesBefore: reminderSettings.types.planned_expense.leadDays.map((day) => day * 24 * 60),
+                    }))}><CalendarPlus className="h-4 w-4" /></Button>
+                  )}
+                  <Button type="button" size="icon" variant="ghost" aria-label={`${t("capture.plannedExpenses.actions.edit")} : ${item.label}`} title={t("capture.plannedExpenses.actions.edit")} onClick={() => openEdit(item)} disabled={isWriting}><Pencil className="h-4 w-4" /></Button>
+                  <Button type="button" size="icon" variant="ghost" aria-label={`${t("capture.plannedExpenses.actions.cancel")} : ${item.label}`} title={t("capture.plannedExpenses.actions.cancel")} onClick={() => cancel(item)} disabled={isWriting}><Trash2 className="h-4 w-4" /></Button>
+                </div>
+              </li>
+            ))}</ul>
+          </section>
+        );
+      })}
+
+      {history.length > 0 && (
+        <details className="overflow-hidden rounded-lg border border-border bg-card">
+          <summary className="flex min-h-11 cursor-pointer items-center gap-1 px-4 py-3 font-semibold">
             {t("capture.plannedExpenses.history.title")} <span className="font-normal tabular-nums text-muted-foreground">({history.length})</span>
           </summary>
-          {history.length === 0 ? <p className="p-5 text-sm text-muted-foreground">{t("capture.plannedExpenses.history.empty")}</p> : (
-            <ul className="divide-y divide-border">{history.map((item) => {
+            <ul className="divide-y divide-border border-t border-border">{history.map((item) => {
               const closedAt = item.completedAt ?? item.cancelledAt ?? item.updatedAt;
               return (
                 <li key={item.id} className="grid gap-3 p-4 md:grid-cols-[minmax(0,1fr)_auto]">
@@ -451,9 +420,8 @@ export function PlannedExpensesSection({
                 </li>
               );
             })}</ul>
-          )}
         </details>
-      </CardContent>
+      )}
 
       <Dialog open={createOpen} onOpenChange={(open) => { if (!isWriting) setCreateOpen(open); }}>
         <DialogContent className="sm:max-w-2xl">
@@ -512,6 +480,6 @@ export function PlannedExpensesSection({
           </form>}
         </DialogContent>
       </Dialog>
-    </Card>
+    </div>
   );
 }

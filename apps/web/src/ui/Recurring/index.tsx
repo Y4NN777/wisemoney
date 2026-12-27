@@ -12,6 +12,8 @@ import { toast } from "sonner";
 import { currencyInputStep, currencyLabel, formatMoney as formatMoneyValue, parseMajorUnits } from "../../types/money.ts";
 import { formatLocalDateInput, parseLocalDateInput } from "../../lib/localDate.ts";
 import { useTranslation } from "react-i18next";
+import IconTile from "../../components/IconTile.tsx";
+import { categoryIcon } from "../../lib/categoryIcon.ts";
 import { categoryDisplayName } from "../../lib/categoryName.ts";
 import { actionFailureMessage, hasValidationMessage } from "../../lib/actionFailure.ts";
 import { REFUSAL } from "../../pillars/state/index.ts";
@@ -26,6 +28,8 @@ function formatMoney(minorUnits: number, currency: string): string {
 function formatDate(ts: number): string {
   return new Date(ts).toLocaleDateString(document.documentElement.lang || undefined, { month: "short", day: "numeric", year: "numeric" });
 }
+
+const MINUS_SIGN = "−";
 
 export default function Recurring() {
   const { t, i18n } = useTranslation();
@@ -270,83 +274,82 @@ export default function Recurring() {
         </div>
       )}
 
-      <div className="panel-grid">
+      <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
         {recurringItems.map((item) => {
           const cat = allCategories.find((c) => c.id === item.categoryId);
           return (
-            <Card key={item.id} className="interactive-surface">
-              <CardContent className="pt-4 space-y-2">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium">{item.label}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {cat == null ? t("recurring.unknown") : categoryDisplayName(cat, t)} &middot; {t(`recurring.${item.frequency}`)}
+            <Card key={item.id}>
+              <CardContent className="p-4">
+                <div className="flex items-start gap-3">
+                  <IconTile icon={categoryIcon(cat)} />
+                  <div className="min-w-0 flex-1">
+                    <h2 className="break-words font-semibold">{item.label}</h2>
+                    <p className="text-sm text-muted-foreground">
+                      {cat == null ? t("recurring.unknown") : categoryDisplayName(cat, t)} · {t(`recurring.${item.frequency}`)}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {item.lastRealised == null ? `${t("recurring.started")} ${formatDate(item.startDate)}` : `${t("recurring.last")}: ${formatDate(item.lastRealised)}`}
                     </p>
                   </div>
-                  <span className={`text-sm font-medium ${item.direction === "income" ? "text-positive" : "text-negative"}`}>
-                    {item.direction === "income" ? "+" : "\u2212"}
+                  <p className={`shrink-0 font-bold tabular-nums ${item.direction === "income" ? "text-positive" : ""}`}>
+                    {item.direction === "income" ? "+" : MINUS_SIGN}
                     {formatMoney(item.amount.minorUnits, item.amount.currency)}
-                  </span>
+                  </p>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-                  <span>
-                    {t("recurring.started")} {formatDate(item.startDate)}
-                    {item.lastRealised != null && <span> &middot; {t("recurring.last")}: {formatDate(item.lastRealised)}</span>}
-                  </span>
-                  <div className="-ml-1 flex flex-wrap items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        const nextOccurrence = computeProjectedOccurrences([item], Date.now())[0];
-                        if (nextOccurrence == null) return;
-                        downloadCalendarExport(createReminderCalendar({
-                          id: `recurring-${item.id}`,
-                          label: item.label,
-                          startsAt: nextOccurrence.dueDate,
-                          locale: i18n.language.toLowerCase().startsWith("fr") ? "fr" : "en",
-                          recurrence: { frequency: item.frequency },
-                          alarmMinutesBefore: reminderSettings.types.recurring_item.leadDays.map((day) => day * 24 * 60),
-                        }));
-                      }}
-                    >
-                      <CalendarPlus className="h-3 w-3 mr-1" />
-                      {t("reminders.calendar.add")}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setRealiseDialog({
-                          itemId: item.id,
-                          categoryId: item.categoryId,
-                          label: item.label,
-                          amount: item.amount,
-                          direction: item.direction,
-                        });
-                        setRealiseAccountId(accounts[0]?.id ?? "");
-                      }}
-                    >
-                      <CheckCircle2 className="h-3 w-3 mr-1" />
-                      {t("recurring.realise")}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      title={t("recurring.archiveAria", { label: item.label })}
-                      aria-label={t("recurring.archiveAria", { label: item.label })}
-                      disabled={archiveItem.isPending}
-                      onClick={() => archiveItem.mutate(
-                        { itemId: item.id },
-                        {
-                          onSuccess: () => toast.success(t("recurring.archivedSuccess"), { description: item.label }),
-                          onError: (failure) => toast.error(actionFailureMessage(t, failure, "recurring.errors.archiveFailed")),
-                        }
-                      )}
-                    >
-                      <Archive className="h-4 w-4" />
-                    </Button>
-                  </div>
+                <div className="mt-3 flex items-center gap-1">
+                  <Button
+                    variant="outline"
+                    className="mr-auto"
+                    onClick={() => {
+                      setRealiseDialog({
+                        itemId: item.id,
+                        categoryId: item.categoryId,
+                        label: item.label,
+                        amount: item.amount,
+                        direction: item.direction,
+                      });
+                      setRealiseAccountId(accounts[0]?.id ?? "");
+                    }}
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    {t("recurring.realise")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title={t("reminders.calendar.add")}
+                    aria-label={`${t("reminders.calendar.add")} : ${item.label}`}
+                    onClick={() => {
+                      const nextOccurrence = computeProjectedOccurrences([item], Date.now())[0];
+                      if (nextOccurrence == null) return;
+                      downloadCalendarExport(createReminderCalendar({
+                        id: `recurring-${item.id}`,
+                        label: item.label,
+                        startsAt: nextOccurrence.dueDate,
+                        locale: i18n.language.toLowerCase().startsWith("fr") ? "fr" : "en",
+                        recurrence: { frequency: item.frequency },
+                        alarmMinutesBefore: reminderSettings.types.recurring_item.leadDays.map((day) => day * 24 * 60),
+                      }));
+                    }}
+                  >
+                    <CalendarPlus className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title={t("recurring.archiveAria", { label: item.label })}
+                    aria-label={t("recurring.archiveAria", { label: item.label })}
+                    disabled={archiveItem.isPending}
+                    onClick={() => archiveItem.mutate(
+                      { itemId: item.id },
+                      {
+                        onSuccess: () => toast.success(t("recurring.archivedSuccess"), { description: item.label }),
+                        onError: (failure) => toast.error(actionFailureMessage(t, failure, "recurring.errors.archiveFailed")),
+                      }
+                    )}
+                  >
+                    <Archive className="h-4 w-4" />
+                  </Button>
                 </div>
               </CardContent>
             </Card>

@@ -4,6 +4,7 @@ import type { FinancialOperation } from "../../domain/financialOperations.ts";
 import type { FinancialStateSnapshot } from "../../domain/financialState.ts";
 import { formatMoney } from "../../types/money.ts";
 import { operationIcon, operationTitle } from "./describe.ts";
+import IconTile from "../IconTile.tsx";
 
 export function MovementAmount({ operation, accountId, className = "" }: { operation: FinancialOperation; accountId: string | null; className?: string }) {
   const amount = operationAmountForAccount(operation, accountId);
@@ -33,7 +34,7 @@ export default function MovementRow({ operation, snapshot, accountId = null, det
   return (
     <li className="border-b border-border last:border-b-0">
       <button type="button" onClick={onOpen} className="flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-accent/60">
-        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-attention-wash text-attention"><Icon className="h-5 w-5" /></span>
+        <IconTile icon={Icon} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{operationTitle(operation, snapshot, t)}</span>
           <span className="block truncate text-sm text-muted-foreground">{detail}</span>

@@ -198,8 +198,8 @@ export default function Budgets() {
       )}
 
       {activeBudgets.length > 0 && (
-        <div className="panel-grid">
-          <h2 className="text-sm font-medium text-muted-foreground">{t("budgets.active")}</h2>
+        <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
+          <h2 className="sr-only">{t("budgets.active")}</h2>
           {activeBudgets.map((budget) => {
             const prog = snapshot?.budgetProgress[budget.id];
             const cat = allCategories.find((c) => c.id === budget.categoryId);

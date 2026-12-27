@@ -24,7 +24,7 @@ export default function ThemeSettings() {
             role="radio"
             aria-checked={selected}
             onClick={() => setPreference(option.value)}
-            className={`interactive-surface flex min-h-20 flex-col items-start justify-between border p-3 text-left ${selected ? "border-ocean-primary/50 bg-ocean-wash text-ocean-dark" : "border-border bg-card text-foreground"}`}
+            className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-md border px-2 py-2 transition-colors ${selected ? "border-ocean-primary bg-ocean-wash text-ocean-dark" : "border-input bg-card text-foreground hover:bg-accent/60"}`}
           >
             <Icon className="h-4 w-4" />
             <span className="text-sm font-semibold">{t(`settings.appearance.options.${option.value}`)}</span>

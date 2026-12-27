@@ -714,8 +714,6 @@
       "completeTitle": "Marquer comme faite",
       "completeWarning": "Cette action créera une transaction et mettra à jour vos soldes et budgets.",
       "noDueDate": "Sans échéance",
-      "emptyPriority": "Aucune dépense en attente à ce niveau de priorité.",
-      "quickPriority": "Modifier la priorité de {{label}}",
       "unknownCategory": "Catégorie inconnue",
       "unknownAccount": "Compte inconnu",
       "confirmCancel": "Annuler la dépense prévue « {{label}} » ? Aucune transaction ne sera créée.",
@@ -763,7 +761,6 @@
       "success": {
         "created": "Dépense prévue ajoutée",
         "updated": "Dépense prévue modifiée",
-        "priorityUpdated": "Priorité modifiée",
         "cancelled": "Dépense prévue annulée",
         "completed": "Transaction créée et dépense prévue réalisée",
         "cancelledBody": "« {{label}} » passe dans l’Historique. Aucune transaction n’a été créée.",
@@ -783,13 +780,13 @@
       },
       "history": {
         "title": "Historique",
-        "empty": "Aucune dépense prévue réalisée ou annulée.",
         "estimated": "Estimé",
         "actual": "Réel",
         "account": "Compte utilisé",
         "completedAt": "Réalisée le",
         "cancelledAt": "Annulée le"
-      }
+      },
+      "empty": "Rien de prévu. Notez un achat à venir pour y penser."
     }
   },
   "assistant": {
@@ -1173,15 +1170,6 @@
     "noDueDateHint": "Laissez vide si aucune date limite n’est prévue.",
     "saveDueDate": "Enregistrer",
     "addToCalendar": "Ajouter au calendrier",
-    "metrics": {
-      "unsettledReceivables": "Créances non soldées",
-      "unsettledDebts": "Dettes non soldées",
-      "reminders": "Rappels",
-      "overview": "Aperçu"
-    },
-    "reminders": {
-      "title": "Rappels sur créances non soldées"
-    },
     "sections": {
       "receivables": "Créances",
       "debts": "Dettes"
@@ -1207,7 +1195,8 @@
       "createFailed": "L’élément n’a pas été ajouté. Réessayez ; si cela continue, rechargez l’application.",
       "statusUpdateFailed": "Le statut n’a pas été modifié. Réessayez ; si cela continue, rechargez l’application.",
       "dueDateUpdateFailed": "L’échéance n’a pas été modifiée. Réessayez ; si cela continue, rechargez l’application."
-    }
+    },
+    "dueBy": "À rendre avant le {{date}}"
   },
   "reminders": {
     "types": {
