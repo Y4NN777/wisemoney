@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>WiseMoney, parcours</title>
+<style>
+:root{--z:.62;--blue:#0077b6}
+*{box-sizing:border-box}
+body{margin:0;background:#e9eef1;color:#101820;font:16px/1.4 "Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
+h1,h2,p,ol{margin:0;padding:0}ol{list-style:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+header{display:flex;align-items:center;gap:20px;padding:24px 40px}
+h1{font-size:30px;letter-spacing:-.02em;flex:1}
+.go{padding:0 20px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700}
+section{padding:20px 0 0}
+h2{font-size:21px;letter-spacing:-.01em;padding:0 40px 6px}
+.row{display:flex;flex-wrap:wrap;gap:22px 26px;padding:16px 40px 20px}
+.row.dark{background:#05070a;color:#c9d1d9}
+.row li{flex:none}
+.t{display:block;padding:0;text-align:left}
+.ph{display:block;width:calc(360px*var(--z));height:calc(740px*var(--z));overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 0 0 1px #c3ccd3,0 8px 24px rgba(16,24,32,.1)}
+.dark .ph{background:#111318;box-shadow:0 0 0 1px #3a414b}
+.ph iframe{width:360px;height:740px;border:0;transform:scale(var(--z));transform-origin:0 0;pointer-events:none}
+.n{display:block;padding:8px 2px 0;font-size:14px}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#d5dde2;color:#101820}
+dialog.dark{background:#05070a;color:#f2f4f6}
+.big{height:100%;display:grid;grid-template-rows:auto 1fr;justify-items:center}
+.tools{margin-bottom:12px;display:flex;gap:8px;align-items:center;justify-content:center;width:100%;padding:8px}
+.tools button{padding:0 14px;border-radius:10px;font-weight:600}
+.tools [aria-pressed=true]{background:var(--blue);color:#fff}
+#wrap{align-self:start;border-radius:30px;overflow:hidden;box-shadow:0 0 0 8px #101820}
+.dark #wrap{box-shadow:0 0 0 8px #2b323b}
+#live{display:block;width:360px;height:740px;border:0;transform-origin:0 0}
+@media(max-width:700px){:root{--z:.55}header{padding:16px 20px}h2{padding:0 20px 4px}.row{padding:12px 20px 16px;gap:16px}}
+</style>
+</head>
+<body>
+<header><h1>Parcours</h1><button class="go" type="button" id="try">Essayer du début</button></header>
+<main id="m"></main>
+<dialog id="d" aria-label="Prototype"><div class="big"><div class="tools"><button type="button" id="prev">Précédent</button><button type="button" id="next">Suivant</button><button type="button" id="cl">Clair</button><button type="button" id="so">Sombre</button><button type="button" id="x">Fermer</button></div><div id="wrap"><iframe id="live" title="Prototype"></iframe></div></div></dialog>
+<script>
+const J=[
+["Première fois",[["debut","Arrivée"],["monnaie","Devise"],["protection","Phrase privée"],["protection--verifier","Vérifier"]]],
+["Découvrir l’app",[["accueil--premier","Pour commencer"],["comptes--choisis","Vos comptes"],["accueil--comptes","Comptes prêts"],["ajouter--lu","Première dépense"],["accueil--note","Reste le budget"]]],
+["Noter une dépense",[["ajouter","Écrire"],["ajouter--plusieurs","Deux à la fois"],["ajouter--type","Pas clair"],["ajouter--transfert","Transfert"]]],
+["Suivre ses dépenses",[["accueil--mois","Accueil"],["activite--mois","Activité"],["activite--categorie","Une catégorie"],["modifier","Corriger"],["solde--un","Corriger un solde"]]],
+["Prévoir",[["plan--vide","Plan vide"],["plan--budget","Budget"],["plan--mois","Plan rempli"],["objectif","Objectif"],["a-venir","À venir"],["dette","Dette"],["rappels","Rappels"]]],
+["Revenir",[["verrou","Ouvrir"],["verrou--erreur","Erreur"],["restaurer","Restaurer"],["restaurer--pret","Sauvegarde choisie"]]],
+["Paramètres",[["parametres","Paramètres"],["liste-comptes","Comptes"],["categories","Catégories"],["devise","Devise"],["langue","Langue"],["apparence","Apparence"],["notifications","Rappels"],["voix","Voix"],["voix--phrase","Test de voix"],["securite","Verrouillage"],["sauvegarde","Sauvegarde"],["repartir","Repartir de zéro"],["assistant","Assistant"],["apropos","À propos"],["nouveautes","Nouveautés"]]],
+["Aide",[["aide","WiseHelp"],["aide--reflechit","Il réfléchit"],["aide--reponse","Il répond"],["wiselearn","WiseLearn"],["wiselearn--reponse","Il explique"],["lecon","S’entraîner"],["lecon--faux","Pas tout à fait"],["lecon--juste","Bien vu"],["lecon--fin","Terminé"]]]
+];
+const $=s=>document.querySelector(s),d=$("#d"),live=$("#live"),wrap=$("#wrap");
+const src=(id,t,mini)=>"app.html?ecran="+id+"&theme="+t+(mini?"&mini=1":"");
+$("#m").innerHTML=J.map(([name,l],j)=>`<section><h2>${j+1}. ${name}</h2>${["clair","sombre"].map(t=>`<ol class="row ${t==="sombre"?"dark":""}" aria-label="${name}, ${t}">${l.map(([id,c],i)=>`<li><button class="t" type="button" data-j="${j}" data-i="${i}" data-t="${t}" aria-label="Ouvrir ${j+1}.${i+1} ${c}, ${t}"><span class="ph"><iframe src="${src(id,t,1)}" title="${c}, ${t}" tabindex="-1" inert loading="lazy"></iframe></span><span class="n">${j+1}.${i+1} ${c}</span></button></li>`).join("")}</ol>`).join("")}</section>`).join("");
+let at={j:0,i:0,t:"clair"};
+function fit(){const h=innerHeight-72-24,s=Math.min(1,h/740,(innerWidth-20)/360);live.style.transform="scale("+s+")";wrap.style.width=360*s+"px";wrap.style.height=740*s+"px"}
+function look(){d.classList.toggle("dark",at.t==="sombre");$("#cl").setAttribute("aria-pressed",at.t==="clair");$("#so").setAttribute("aria-pressed",at.t==="sombre");$("#prev").disabled=!at.i;$("#next").disabled=at.i===J[at.j][1].length-1}
+function open(a){at={...at,...a};live.contentWindow.location.replace(src(J[at.j][1][at.i][0],at.t));look();fit();if(!d.open)d.showModal()}
+/* Changing the theme keeps what was typed. */
+function theme(t){at.t=t;live.contentDocument.documentElement.dataset.theme=t==="sombre"?"dark":"light";look()}
+$("#m").addEventListener("click",e=>{const b=e.target.closest(".t");if(b)open({j:+b.dataset.j,i:+b.dataset.i,t:b.dataset.t})});
+$("#try").onclick=()=>open({j:0,i:0});$("#prev").onclick=()=>open({i:at.i-1});$("#next").onclick=()=>open({i:at.i+1});$("#cl").onclick=()=>theme("clair");$("#so").onclick=()=>theme("sombre");$("#x").onclick=()=>d.close();
+addEventListener("resize",fit);
+</script>
+</body>
+</html>
