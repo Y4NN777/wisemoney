@@ -1,8 +1,9 @@
-# WiseBot knowledge and tutoring architecture
+# Tutor knowledge: the 2026-08 proposal
 
 | Field | Value |
 | --- | --- |
-| Status | Proposed, deferred until the current product-polish pass is complete |
+| Status | Superseded by [ADR-0013](../adr/0013-literacy-tutor-gateway-on-gemma.md). WiseLearn was built without Pinecone: 77 lessons on the server, found by embeddings. Kept for the source policy, the evaluation gates and the path to confirmed actions |
+| Quadrant | Explanation |
 | Date | 2026-08-30 |
 | Scope | Financial-education corpus, retrieval-augmented generation (RAG), web evidence, and the path to agentic actions |
 | Decision owner | Project maintainers |
@@ -659,8 +660,8 @@ implementation.
 
 ## Related WiseMoney documentation
 
-- [Architecture](./ARCHITECTURE.md)
-- [Privacy posture ADR](./adr/0001-privacy-posture-full-egress-user-consented.md)
-- [AI key modes ADR](./adr/0002-dual-ai-key-modes.md)
-- [AI provider strategy ADR](./adr/0011-mvp-ai-provider-strategy-managed-redacted-byo-key-full-egress.md)
-- [Threat model](./THREAT_MODEL.md)
+- [Architecture](../ARCHITECTURE.md)
+- [Privacy posture ADR](../adr/0001-privacy-posture-full-egress-user-consented.md)
+- [AI key modes ADR](../adr/0002-dual-ai-key-modes.md)
+- [AI provider strategy ADR](../adr/0011-mvp-ai-provider-strategy-managed-redacted-byo-key-full-egress.md)
+- [Threat model](../THREAT_MODEL.md)

@@ -1,6 +1,6 @@
 # UX Simplification — Target Design
 
-Status: PROPOSED · 2026-09-19 · Reference model: MyMoney (entry-first tracker)
+Status: IMPLEMENTED (2026-09-24) · 2026-09-19 · Explanation · Reference model: MyMoney (entry-first tracker)
 Problem: users get lost; the loop costs too much (walkthrough: first expense ≈ 12 interactions, 3 screens, plus a 4-slide setup preview).
 
 ## Decisions

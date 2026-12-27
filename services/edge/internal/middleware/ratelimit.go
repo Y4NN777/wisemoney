@@ -1,6 +1,6 @@
 package middleware
 
-// RateLimiter implements a per-user in-memory token bucket (Gate-4 #20).
+// RateLimiter implements a per-user in-memory token bucket.
 //
 // Design:
 //   - State is per-user, keyed exclusively on the JWT sub claim from context

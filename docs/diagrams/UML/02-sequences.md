@@ -6,9 +6,8 @@
 | Date    | 2026-06-02                                         |
 | Version | UML v0.1                                           |
 | Status  | Draft                                              |
-| Owner   | Nathan (software architecture)                     |
+| Owner   | Project maintainers |
 | Source  | CONTRACT v0.1; ARCHITECTURE v0.1; THREAT_MODEL v0.1 |
-| Sprint  | MODELING T-S0-01                                   |
 
 ---
 

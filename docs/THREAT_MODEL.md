@@ -6,7 +6,7 @@
 | Date    | 2026-06-02; amended 2026-06-05 (§7 residual risk added, §2.1 provider list updated); amended 2026-06-05 (§2.4 M-EGR-04 escalated to primary; §6 M-EGR-04/M-AUTH-05 extended — ADR-0012); amended 2026-06-05 (§7 two crypto-foundation residuals added — CWE-312 BYO key string, CWE-208 passphrase timing) |
 | Version | THREAT_MODEL v0.1 rev 2026-06-05c                                                  |
 | Status  | Draft                                                                              |
-| Owner   | Benaiah (DevSecOps / Mishmar)                                                      |
+| Owner   | Project maintainers |
 | Source  | PRD v0.1; SRS v0.1 Rev 2026-06-02; CONTRACT v0.1; ARCHITECTURE v0.1               |
 
 > This document is the adversarial-design layer for WiseMoney. It resolves
@@ -672,7 +672,7 @@ defining property (local-first, no cloud dependency). The invariant is correct
 for managed mode and must remain binding there. It is inapplicable as written
 to BYO-key mode.
 
-**Recommended amendment to CONTRACT INV-EGR-03 (exact text — for Zadok to apply):**
+**Recommended amendment to CONTRACT INV-EGR-03 (exact text, applied 2026-06-02):**
 
 > **INV-EGR-03 (amended)**
 >
@@ -699,8 +699,7 @@ to BYO-key mode.
 > gap. Managed mode carries the full server-enforcement burden; BYO-key mode
 > carries an explicit user-as-principal acceptance of client-only enforcement.
 
-Zadok should apply this amendment to CONTRACT §3 before implementation begins on
-the egress subsystem.
+CONTRACT §3 carries this amendment.
 
 ---
 
@@ -783,6 +782,5 @@ These are genuine decisions that cannot be resolved by analysis alone:
 
 ---
 
-*End of THREAT_MODEL v0.1. Authored by Benaiah (Mishmar). Resolves AQ-01 and
-AQ-02 from ARCHITECTURE v0.1. Contains the recommended INV-EGR-03 amendment for
-Zadok to apply to CONTRACT §3. Next in sequence: C4 diagrams (Meshullam).*
+*Resolves AQ-01 and AQ-02 from ARCHITECTURE. The INV-EGR-03 amendment above is in
+CONTRACT §3.*

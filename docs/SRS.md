@@ -5,15 +5,15 @@
 | **Title** | WiseMoney — Software Requirements Specification |
 | **Date** | 2026-06-02 |
 | **Version** | SRS v0.1 (derived from PRD v0.1) |
-| **Revision** | Rev 2026-06-02 — Gate-2: FR-AUTH added; multi-tenant proxy; multi-provider MVP; CSV/XLSX/JSON export; consent in localStorage. Rev 2026-06-05 — OQ-06 resolved (client auth token storage; see §15). Rev 2026-09-26 — §5.5 managed literacy gateway (FR-LRN-08…11); FR-LRN-02 scoped to the BYO path (ADR-0013). Rev 2026-10-06 — FR-LRN-08, -09, -11: server-side retrieval, no lessons on the device. |
+| **Revision** | Rev 2026-06-02 — Gate-2: FR-AUTH added; multi-tenant proxy; multi-provider MVP; CSV/XLSX/JSON export; consent in localStorage. Rev 2026-06-05 — OQ-06 resolved (client auth token storage; see §15). Rev 2026-09-26 — §5.5 managed literacy gateway (FR-LRN-08…11); FR-LRN-02 scoped to the BYO path (ADR-0013). Rev 2026-10-06 — FR-LRN-08, -09, -11: server-side retrieval, no lessons on the device. Rev 2026-12-27 — §1.1 names the surfaces as built. |
 | **Status** | Draft |
-| **Owner** | Nathan (software architecture) |
+| **Owner** | Project maintainers |
 | **Source** | `docs/PRD.md` v0.1; `docs/intake/intent-v0.1.md` v0.1 |
 
 > This document states **what** WiseMoney must do in enough detail to build
 > it, and what qualitative properties it must have. It owns the requirements
 > boundary; it does not specify storage schemas, API signatures, or invariants —
-> those belong to the CONTRACT (Zadok). Tags `[MVP]` and `[Post-MVP]` mark
+> those belong to the CONTRACT. Tags `[MVP]` and `[Post-MVP]` mark
 > whether a requirement ships in the initial release or is deliberately deferred.
 
 ---
@@ -27,7 +27,8 @@ decision 5): someone who wants to know where their money is, needs capture to be
 near-frictionless, and values being told what to do rather than shown raw numbers.
 
 The MVP ships the three UX loops (Capture / Understand / Learn & Act) through
-three surfaces (Capture, Dashboard, Assistant) backed by:
+three surfaces (Capture, Dashboard, Assistant; in the app: the add sheet, Home with
+Activity and Plan, the Assistant and WiseLearn) backed by:
 
 - A complete Financial State layer (accounts, transactions, categories, budgets,
   goals, recurring items, timeline).
@@ -428,7 +429,7 @@ distinct from the encrypted financial store (Gate-2 decision 9).
 > **SECURITY NOTE:** localStorage is unencrypted and user-clearable. Because
 > consent state gates egress, egress enforcement must not rely solely on this
 > client-side flag. Enforcement design — including any server-side or secondary
-> check — is owned by the THREAT_MODEL (Benaiah). This SRS records the requirement
+> check — is owned by the THREAT_MODEL. This SRS records the requirement
 > and flags the gap; it does not resolve it.
 
 **FR-CONSENT-04** `[MVP]` Consent must be revocable at any time. Revoking consent
@@ -683,7 +684,7 @@ or telemetry.
 
 **NFR-SEC-04** `[MVP]` The full-egress vs local-first tension (PRD §12.1) is held
 deliberately and is not resolved in this SRS. Resolution — via consent + redacted-
-egress-by-default + clear disclosure — is owned by the THREAT_MODEL (Benaiah).
+egress-by-default + clear disclosure — is owned by the THREAT_MODEL.
 This SRS encodes the consent and redaction requirements; the threat model encodes
 the adversarial analysis.
 
@@ -771,8 +772,8 @@ exists outside the PRD's boundaries.
 
 **OQ-01 — RESOLVED (Gate-2 decision 12).** CONTRACT specifies only the invariant
 ("no raw transactions in redacted-egress context") plus the FR-CONSENT-07 minimum
-set. Per-feature redaction shapes are build-time implementation decisions owned by
-Bezalel; they are not contract clauses. Keeps the CONTRACT lean.
+set. Per-feature redaction shapes are build-time implementation decisions;
+they are not contract clauses. Keeps the CONTRACT lean.
 
 **OQ-02 — RESOLVED (Gate-2 decision 11).** Export formats are JSON (lossless,
 restore-capable primary), CSV, and XLSX (human-readable secondaries, may be lossy).
@@ -813,5 +814,5 @@ storage).
 ---
 
 *End of SRS v0.1 Rev 2026-06-05. This document owns WHAT/qualitative-HOW-MUCH.
-Schemas, invariants, and API guarantees belong to CONTRACT (Zadok). All open
+Schemas, invariants, and API guarantees belong to CONTRACT. All open
 questions in §15 are resolved.*

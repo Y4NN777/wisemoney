@@ -5,7 +5,7 @@
 | Status   | Accepted (Y4NN, 2026-10-03, with the amendments in §Amendments at acceptance) |
 | Date     | 2026-09-26 proposed · 2026-10-03 accepted |
 | Diátaxis | Explanation |
-| Source   | Y4NN 2026-09-26 ("wire the learning AI to also gemma with another api key … knowledge related more to international and local financial literacy"); research log `docs/research/2026-09-26-literacy-gemma.md`; plan `docs/plans/first-session-wisebot-literacy.md` Track 3; `docs/WISEBOT_KNOWLEDGE_ARCHITECTURE.md` (2026-08-30, deferred); ADR-0001, ADR-0002, ADR-0011; CONTRACT INV-EGR-01/02/03 |
+| Source   | Y4NN 2026-09-26 ("wire the learning AI to also gemma with another api key … knowledge related more to international and local financial literacy"); research log `docs/research/2026-09-26-literacy-gemma.md`; plan `docs/plans/first-session-wisebot-literacy.md` Track 3; `docs/designs/tutor-knowledge-proposal.md` (2026-08-30, deferred); ADR-0001, ADR-0002, ADR-0011; CONTRACT INV-EGR-01/02/03 |
 | Binds    | `apps/web/api/learn/*` (new gateway); `apps/web/src/pillars/literacy`; `apps/web/src/consent/consentStore.ts` (new feature key); literacy corpus v0 (`docs/literacy/corpus-v0.md`); Vercel env `LITERACY_GEMINI_API_KEY` |
 
 ## Context
@@ -52,7 +52,7 @@ configured").
    (`docs/literacy/corpus-v0.md`) ship as data next to the help corpus, retrieved
    lexically like product-help tasks, sent to the model as trusted context, and
    readable offline. Pinecone and the full architecture in
-   `WISEBOT_KNOWLEDGE_ARCHITECTURE.md` stay deferred until the corpus outgrows
+   `docs/designs/tutor-knowledge-proposal.md` stay deferred until the corpus outgrows
    lexical retrieval, per that document's own boundary.
 5. **Its own consent and disclosure.** A separate per-feature consent key
    (INV-EGR-02) with the same one-line pattern as help ("Questions go to Google.

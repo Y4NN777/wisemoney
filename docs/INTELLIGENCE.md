@@ -1,6 +1,6 @@
 # How intelligence works in WiseMoney
 
-2026-10-31 · Diátaxis: Explanation · Owner: Y4NN · Update this file when any layer below changes.
+2026-10-31, updated 2026-12-27 · Diátaxis: Explanation · Owner: Y4NN · Update this file when any layer below changes.
 
 WiseMoney uses "intelligence" in four places that share almost no code and have different
 availability. This page is the map: what each one is, where it runs, what it can see, who can use
@@ -14,7 +14,7 @@ section.
 | **Capture** | Turns one typed or spoken line into amount, direction, note, category | The phone | Yes, locally only | Everyone (typing); voice depends on the phone |
 | **Guidance** | Insights, recommendations, forecasts, pattern detection, assistant chat | The phone calls a provider | Redacted aggregates by default; raw only with BYO key and consent | Only people who saved a personal provider key |
 | **Learning** | WiseLearn tutor, WiseHelp in-app help | Vercel server functions | **Never** (closed request schema) | Everyone |
-| **Reminders** | Local alerts and the Home line | The phone | Yes, locally only | Everyone |
+| **Reminders and tips** | Due-date alerts, the Home line, the daily tip | The phone | Yes, locally only | Everyone |
 
 A layer is *perceived* only when the user can see its result. Capture and Learning are perceived
 today. Guidance is not, for most people (section 3).
@@ -100,8 +100,8 @@ Two modes decide availability in `getAICapability()`:
   redacted aggregates are sent. **The edge is not deployed** and `VITE_EDGE_BASE_URL` is not set on
   Vercel, so this mode is off for everyone.
 
-If neither applies, `available` is false: the Assistant tab shows a setup notice with disabled
-buttons and the Home insight card never appears. The features work; most people never see them.
+If neither applies, `available` is false: the Assistant (reached from Settings) shows a setup notice with
+disabled buttons and the Home insight card never appears. The features work; most people never see them.
 
 ## 4. Learning: the AI everyone already has
 
@@ -110,6 +110,9 @@ WiseLearn (`/learn`) and WiseHelp (in-app help) call Vercel functions in `apps/w
 retrieves from the 77 lessons by `gemini-embedding-001` vectors (keyword search as fallback) and
 cites its source. The request schema is closed: no vault data can be sent (ADR-0013).
 
+The tip of the day on Home is a sentence of a lesson made shorter. Which one appears depends on the
+person's own figures, and that choice is made on the phone.
+
 ## 5. What the user perceives, and what should be
 
 | Layer | Perceived today | Missing |
@@ -117,7 +120,7 @@ cites its source. The request schema is closed: no vault data can be sent (ADR-0
 | Capture | The "understood" line, the "Suggested" tag | Nothing says it saved effort; voice outcome differs per phone |
 | Guidance | Nothing for most users | A first layer that needs no key |
 | Learning | The tutor itself | None |
-| Reminders | The Home line, the bell | None |
+| Reminders and tips | The Home line, the bell, the hare's tip of the day | None |
 
 Direction (decided 2026-10-31):
 
@@ -136,11 +139,12 @@ Direction (decided 2026-10-31):
 |---------|------|
 | Voice engines and set-up | `apps/web/src/voice/` |
 | Quick-line reader and its test bank | `apps/web/src/capture/quickEntry.ts`, `quickEntry.bank.json` |
-| Category history suggestion | `apps/web/src/capture/`, CaptureSheet |
+| Category history suggestion | `apps/web/src/domain/categorySuggestion.ts`, `apps/web/src/ui/CaptureSheet/` |
 | Category model tools | `tools/categorize/` |
 | AI orchestration (BYO and managed) | `apps/web/src/ai/orchestration.ts` |
 | AI availability | `apps/web/src/lib/capabilities.ts` |
 | WiseLearn and WiseHelp gateways | `apps/web/api/learn/`, `apps/web/api/help/` |
+| Tips from the lessons, reminders | `apps/web/src/literacy/tips.ts`, `apps/web/src/reminders/` |
 | Managed edge (not deployed) | `services/edge/` |
 
 Related: ADR-0001, 0002, 0008, 0011, 0013, 0014, 0015; `docs/plans/2026-10-roadmap.md`;

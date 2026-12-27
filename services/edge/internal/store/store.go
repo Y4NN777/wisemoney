@@ -1,7 +1,7 @@
 // Package store provides the pgx connection pool and the two repository types
 // the edge persists: users and refresh_tokens.
 //
-// CRITICAL INVARIANT (INV-PROXY-01, Gate-4 decision 20):
+// CRITICAL INVARIANT (INV-PROXY-01):
 //
 //	This store contains NO financial data whatsoever.
 //	Permitted tables: users, refresh_tokens.
@@ -10,7 +10,7 @@
 //	FORBIDDEN in this package by architectural contract.
 //
 // Rate-limit state is held in process memory (middleware/ratelimit.go), NOT in
-// Postgres (Gate-4 decision 20, data-model.md §B.1).
+// Postgres (data-model.md §B.1).
 package store
 
 import (

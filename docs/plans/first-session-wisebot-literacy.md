@@ -1,6 +1,6 @@
 # First session · WiseBot UI · Literacy AI — plan
 
-Status: Tracks 1–3 DONE (Track 3 built 2026-10-03; key and web-search check pending on Vercel) · 2026-09-26 · From Y4NN's review of the guided first session ("the checklist must be forcefully executed — see TickTick"), the WiseBot panel and the learning AI.
+Status: DONE (tracks 1–3, live) · "WiseBot" is now WiseHelp · File paths are those of that date · 2026-09-26 · From Y4NN's review of the guided first session ("the checklist must be forcefully executed — see TickTick"), the WiseBot panel and the learning AI.
 
 ## Track 1 — First session as a required, task-shaped flow (TickTick pattern)
 
@@ -34,7 +34,7 @@ Measured today (375 px): header = 4 hard-bordered cells (back · title · shield
 
 ## Track 3 — Literacy AI on Gemma, with its own knowledge — research and planning first
 
-Facts: help WiseBot = `api/help/_helpGateway.ts`, Gemma via the Gemini API, server key, model allow-listed; learning chat = `pillars/literacy` → user's BYO provider. Knowledge design exists: `docs/WISEBOT_KNOWLEDGE_ARCHITECTURE.md` (proposed 2026-08-30, deferred; domains, source tiers, claim model, Pinecone, tutoring layer).
+Facts: help WiseBot = `api/help/_helpGateway.ts`, Gemma via the Gemini API, server key, model allow-listed; learning chat = `pillars/literacy` → user's BYO provider. Knowledge design exists: `docs/designs/tutor-knowledge-proposal.md` (proposed 2026-08-30, deferred; domains, source tiers, claim model, Pinecone, tutoring layer).
 
 1. **Research (pipeline, logged):** Gemma model availability and terms for a hosted gateway; corpus sources — international (OECD/INFE core competencies, World Bank/CGAP) and local (BCEAO/UEMOA financial-inclusion material, Burkina regulators, mobile-money practices) — with licence and freshness; what the deferred architecture assumed that has changed since August.
 2. **Planning artifacts:** ADR — *literacy gateway on Gemma with a dedicated key, separate from help*; SRS amendments for the literacy pillar (scope, egress level, offline behaviour); a corpus v0 inventory (20–40 units, EN/FR) chosen from the research; decision on retrieval (start with in-bundle curated units; Pinecone only when the corpus outgrows it — per the architecture doc's own boundary).

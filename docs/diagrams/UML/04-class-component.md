@@ -3,14 +3,16 @@
 | Field   | Value                                              |
 | ------- | -------------------------------------------------- |
 | Title   | WiseMoney — Class / Component Diagram          |
-| Date    | 2026-06-02                                         |
+| Date    | 2026-06-02; amended 2026-12-27 (literacy)          |
 | Version | UML v0.1                                           |
 | Status  | Draft                                              |
-| Owner   | Nathan (software architecture)                     |
+| Owner   | Project maintainers |
 | Source  | CONTRACT v0.1; ARCHITECTURE v0.1; THREAT_MODEL v0.1 |
-| Sprint  | MODELING T-S0-01                                   |
 
-Note: C4 Component diagram (Meshullam) covers container-level flows. This diagram
+The classes below are responsibilities, not TypeScript classes: the client is written as
+functions. The folder that holds each one is listed in `../C4/03-component.md`.
+
+Note: the C4 Component diagram covers container-level flows. This diagram
 adds method-level responsibility detail for the client modules and Go edge
 components. NFR-MOD module boundaries are encoded as dependency rules below.
 
@@ -72,11 +74,12 @@ classDiagram
     }
 
     class FinancialLiteracyModule {
-        <<domain pillar — conversational learning, concept library>>
-        +sendConversationMessage(featureId, message, snapshot) void
-        +loadConceptEntry(conceptId) ConceptEntry
+        <<domain pillar — tutor and conversation>>
+        +askTutor(question, locale, recentTurns) TutorAnswer
+        +sendConversationMessage(featureId, message, snapshot) AIResult
         --
-        Consumes FinancialState + Assistant surface
+        askTutor (WiseLearn), INV-EGR-04: no financial data in the request
+        sendConversationMessage (Assistant): shaped by consent
         NFR-MOD-01: failure must not affect FinancialStateModule
     }
 
@@ -153,9 +156,8 @@ classDiagram
     FinancialStateEngine <-- FinancialStateModule : reads/writes snapshot
     FinancialStateModule --> EventStore : append only
     FinancialIntelligenceModule --> FinancialStateEngine : reads snapshot
-    FinancialLiteracyModule --> FinancialStateEngine : reads snapshot
     FinancialIntelligenceModule --> AIContextBuilder : trigger context build
-    FinancialLiteracyModule --> AIContextBuilder : trigger context build
+    FinancialLiteracyModule --> AIContextBuilder : Assistant conversation only
     AIContextBuilder --> ConsentRedactionSubsystem : shape every egress context
     ConsentRedactionSubsystem --> AIOrchestrClient : consent-shaped context
     AIOrchestrClient --> CryptoKeyMgmtModule : decrypt BYO key in-memory

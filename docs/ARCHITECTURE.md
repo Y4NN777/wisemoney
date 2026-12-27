@@ -3,16 +3,17 @@
 | Field   | Value                                                        |
 | ------- | ------------------------------------------------------------ |
 | Title   | WiseMoney — Architecture                                 |
-| Date    | 2026-06-02; amended 2026-06-05 (provider strategy, §9)       |
-| Version | ARCHITECTURE v0.1 rev 2026-06-05                             |
-| Status  | Draft                                                        |
-| Owners  | Bezalel (CTO) · Nathan (software architecture)               |
+| Date    | 2026-06-02; amended 2026-06-05 (provider strategy, §9); 2026-12-27 (surfaces, server functions, updates, code map) |
+| Version | ARCHITECTURE v0.2                                            |
+| Status  | Current                                                      |
+| Quadrant | Explanation                                                 |
+| Owners  | Project maintainers |
 | Source  | PRD v0.1; SRS v0.1 Rev 2026-06-02; CONTRACT v0.1             |
 
 > This document states **how** WiseMoney is structured: components, data
 > flows, and the decisions that bind implementation. It does not own the
-> adversarial security analysis (THREAT_MODEL, Benaiah) nor the formal C4 diagrams
-> (Meshullam) — both follow this document. Where this architecture surfaces a
+> adversarial security analysis (THREAT_MODEL) nor the formal C4 diagrams
+> — both follow this document. Where this architecture surfaces a
 > security seam, it marks the seam and hands the resolution to the THREAT_MODEL.
 >
 > It honours every CONTRACT invariant. Where an approved Gate-4 stack choice meets
@@ -29,6 +30,9 @@ users, rate-limit them, and proxy AI requests to providers. The backend holds **
 financial or domain logic** (Gate-4 decision 16). Postgres stores users and
 hashed refresh-token records only — **never financial data**. Rate-limit state is
 process-local at the current scale.
+
+Since the first version, a second small server part exists: stateless Vercel functions
+for WiseHelp and WiseLearn (§2.3). They receive questions, never financial data.
 
 This split is the spine of the architecture and is what lets the product keep its
 local-first promise: the entire Financial State pillar — capture, snapshot
@@ -72,8 +76,11 @@ solely to hold provider keys the user has chosen not to hold themselves.
   - **Financial Intelligence** — insight, recommendation, prediction, behavioural
     pattern detection. Consumes State; produces guidance via the AI orchestration
     client. Decoupled — its failure degrades gracefully (INV-PROXY-04).
-  - **Financial Literacy** — conversational learning, contextual learning
-    injection, concept library. Consumes State + the Assistant surface.
+  - **Financial Literacy** — two separate paths. **WiseLearn** is a tutor that answers
+    from 77 sourced lessons kept on the server (ADR-0013); it reads nothing from State and
+    sends no financial data. A **conversation in the Assistant** may use State, through the
+    context builder and consent like any guidance request. The daily tip on Home is chosen
+    on the device.
 - **AI Context Builder** — transforms the snapshot + a time-windowed event slice
   into a structured context for AI submission (FR-DE-06/07). It **always** routes
   its output through the consent subsystem before any egress; it never emits a
@@ -89,8 +96,10 @@ solely to hold provider keys the user has chosen not to hold themselves.
 - **Export / Import Module** — versioned JSON (lossless journal, base currency,
   and custom FX rates; restore-capable, INV-PERS-03), CSV + XLSX (human-readable
   secondaries, never restore formats, INV-PERS-04).
-- **Three UI surfaces** — **Dashboard** (State snapshot), **Capture** (fast entry,
-  offline-first), **Assistant** (chat: guidance + learning).
+- **UI surfaces** — three tabs, **Home** (State snapshot), **Activity** (every movement)
+  and **Plan** (budgets, goals, planned, recurring, debts); an add sheet for **capture**
+  (offline-first); **WiseLearn**; **Assistant** (guidance, once a provider is usable);
+  Settings and WiseHelp. The code map is in `apps/web/README.md`.
 
 ### 2.2 Backend (the Go edge — thin, stateless, no domain logic)
 
@@ -115,23 +124,36 @@ solely to hold provider keys the user has chosen not to hold themselves.
 The edge persists **only** users and hashed refresh tokens in Postgres. It never persists
 transaction payloads, financial context, or AI responses (INV-PROXY-01).
 
+### 2.3 Server functions (Vercel, live)
+
+Stateless functions beside the web app, separate from the Go edge:
+
+- **WiseHelp** (`apps/web/api/help`) answers questions about the app from a versioned
+  catalogue of tasks.
+- **WiseLearn** (`apps/web/api/learn`) finds the closest lessons by embeddings (keyword
+  search as fallback) and grounds the answer in them, with its sources.
+- **Push trial** (`apps/web/api/push`) is off unless enabled for a test (ADR-0016).
+
+Each accepts a closed schema and rejects unknown fields, so financial data has no field to
+travel in (INV-EGR-04). Provider keys stay on the server. Nothing is stored.
+
 ---
 
 ## 3. Key data flows
 
-Prose + simple diagrams here; the formal C4 is Meshullam's next step.
+Prose and simple diagrams here; the formal views are in `diagrams/C4/`.
 
 **(a) Capture → event append → snapshot update (offline).**
 ```
 User → Capture surface → State module → Event Store (append, encrypted)
                                        → FinancialState Engine (update cached snapshot)
-                                       → Dashboard reflects new state
+                                       → Home shows the new state
 ```
 Entirely on-device. No network. Succeeds offline (INV-PERS-01, FR-UI-02).
 
-**(b) Dashboard read.**
+**(b) Home read.**
 ```
-Dashboard → FinancialState Engine → cached snapshot (fast path)
+Home → FinancialState Engine → cached snapshot (fast path)
                                    (replay from Event Store if cache absent/suspect)
 ```
 Read is local and offline-capable (INV-PERS-01). Cache divergence resolves to
@@ -156,6 +178,21 @@ Feature → AI Context Builder → Consent Subsystem (shape per consent)
 **The proxy is bypassed entirely.** No auth, no cloud dependency (INV-AUTH-05).
 The BYO key is decrypted in-memory, used for the call, never sent to the edge
 (INV-KEY-02). Note the egress-enforcement consequence in §11.
+
+**(e) A question to WiseLearn or WiseHelp.**
+```
+Question + language + recent turns → Vercel function → lessons or help tasks → Gemma → answer
+```
+No snapshot, no event and no context builder is involved.
+
+**(f) A new version of the app.**
+```
+Service worker downloads it → space closed and page untouched: installed at once
+                            → space open: offered, the user picks the moment
+                            → something being typed: silent
+```
+Installing reloads the page and so locks the space (INV-KEY-03). A new version put off is
+installed when the space is locked.
 
 ---
 
@@ -304,7 +341,7 @@ Refresh: short-lived access JWT + refresh token rotation (detail → THREAT_MODE
 > The auth **mechanism** is fixed (email+password → Argon2id → self-managed JWT,
 > Gate-3 decision 13, closing SRS OQ-06). Brute-force defenses, refresh-token
 > rotation policy, password-reset flow hardening, and JWT lifetime tuning are
-> adversarial-design detail **owned by the THREAT_MODEL (Benaiah)**.
+> adversarial-design detail **owned by the THREAT_MODEL**.
 
 ---
 
@@ -432,7 +469,7 @@ in managed mode and only at the client in BYO-key mode. INV-EGR-03's "server
 boundary" guarantee is satisfiable in managed mode and structurally unsatisfiable in
 BYO-key mode.
 
-> **OWNED BY THREAT_MODEL (Benaiah).** The adversarial analysis and the final
+> **OWNED BY THREAT_MODEL.** The adversarial analysis and the final
 > enforcement design — for managed mode (how the edge enforces shape without
 > trusting the client flag) and for BYO-key mode (what assurance is achievable when
 > the user is both the principal and the key-holder, and whether that residual
@@ -460,7 +497,8 @@ managed full-egress design requires a new ADR, implementation, and security revi
 
 **Target topology: two units + a datastore.** Current deployment status:
 
-- The PWA is live at `https://wisemoney.y7labs.studio/` on Vercel.
+- The PWA is live at `https://wisemoney.y7labs.studio/` on Vercel, with the WiseHelp and
+  WiseLearn functions (§2.3).
 - The Go edge and Postgres are not deployed yet; they run locally through Docker
   Compose for managed-mode development.
 
@@ -529,6 +567,11 @@ These rules enforce NFR-MOD and are binding on implementation:
    may represent a monetary amount as a float at any storage or transmission point.
 6. **The event log is append-only at the module boundary (INV-EVT-01).** Only the
    Event Store appends; no module mutates or deletes a committed event.
+7. **The core does not know the interface.** Domain, pillars, crypto, storage and capture
+   import nothing from screens, shared components or routes; shared components import
+   nothing from screens.
+
+Rules 1, 2 and 7 are checked by `apps/web/eslint.config.js`, run locally and in CI.
 
 ---
 
@@ -553,8 +596,5 @@ Genuine architecture-level questions only; nothing fabricated.
 
 ---
 
-*End of ARCHITECTURE v0.1. Co-owned by Bezalel (CTO) and Nathan (architecture).
-Next in sequence: THREAT_MODEL (Benaiah) — owns AQ-01 and AQ-02 and the full
-egress-enforcement design — then C4 (Meshullam). This document owns structure, data
-flows, and the decisions above; it does not own the adversarial security analysis
-or the formal C4 diagrams.*
+*This document owns structure, data flows and the decisions above. The adversarial
+analysis is in [THREAT_MODEL.md](./THREAT_MODEL.md), the diagrams in [diagrams/](./diagrams/).*

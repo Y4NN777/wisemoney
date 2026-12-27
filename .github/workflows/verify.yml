@@ -14,7 +14,7 @@
 #
 # This workflow was introduced to close the gap that allowed a tsc-breaking
 # commit to reach main undetected (no build gate existed; only osv-scan ran).
-# Created: 2026-06-05. Owned by Migdal (Eliashib / Meremoth).
+# Created: 2026-06-05.
 
 name: verify
 
@@ -24,7 +24,7 @@ on:
   push:
     branches: ["main"]
 
-# Least-privilege permissions (Migdal rule). Read-only access to repo contents;
+# Least-privilege permissions. Read-only access to repo contents;
 # nothing else. Declared at workflow level so every job inherits it.
 permissions:
   contents: read
@@ -141,6 +141,6 @@ jobs:
 
       - name: Test
         # Unit tests only. No DB dependency — handler integration tests that need
-        # Postgres/testcontainers are deferred (tracked in T-S0-08 carry-forward).
+        # Postgres/testcontainers are deferred.
         # -count=1 disables the test cache so CI always executes tests fresh.
         run: go test -count=1 ./...

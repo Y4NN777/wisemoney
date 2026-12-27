@@ -372,10 +372,6 @@ async function deriveMasterKeyWithRaw(
  * authenticator, the error surfaces to the caller — setup is NOT aborted
  * (passphrase path remains usable; webAuthnHandle/wrappedKey/wrappedIv stay null).
  *
- * CONTRACT ADDITION: this function is needed because verifyPassphrase reads
- * keyMeta but nothing in the original stub contract wrote it. Flagged to
- * Zadok/Nathan for ratification before the feature lands.
- *
  * Writes:
  *   keyMeta["primary"] = {
  *     id, argon2idSalt, argon2idParams,

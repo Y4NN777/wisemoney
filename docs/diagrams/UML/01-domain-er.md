@@ -4,9 +4,9 @@
 | ------- | ------------------------------ |
 | Title   | Domain / ER Model              |
 | Date    | 2026-06-02                     |
-| Version | MODELING T-S0-01 v0.1          |
+| Version | v0.1                           |
 | Status  | Draft                          |
-| Owner   | Shallum (databases)            |
+| Owner   | Project maintainers |
 | Source  | CONTRACT v0.1; SRS v0.1 Rev 2026-06-02; ARCHITECTURE v0.1; intake/intent-v0.1.md |
 
 > This document is a design artifact only. No DDL, no migration execution.
@@ -242,7 +242,7 @@ Notes:
   runtime environment value injected via SOPS/age; it is never stored in this
   schema.
 - `REFRESH_TOKEN` enables JWT rotation. Rotation policy lifetime, single-use
-  semantics, and family invalidation are owned by the THREAT_MODEL (Benaiah).
+  semantics, and family invalidation are owned by the THREAT_MODEL.
 - **`RATE_LIMIT_BUCKET` is NOT a Postgres table at MVP.** Gate-4 decision 20
   specifies in-memory token-bucket (Go process-level map). Redis is the
   documented scale-out path (ARCHITECTURE §11). The `RATE_LIMIT_BUCKET` entity
@@ -316,6 +316,4 @@ log until the user explicitly realises one as a Transaction (INV-EVT-05).
 
 ---
 
-*End of MODELING T-S0-01 v0.1. Next in sequence: Alembic migration design for the
-edge Postgres schema (separate task, not executed here). Client IndexedDB Dexie
-table definitions follow implementation sequencing.*
+*The stores themselves are in [data-model.md](../../modeling/data-model.md).*

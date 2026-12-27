@@ -30,8 +30,9 @@
 - `docs/CONTRACT.md` — invariants + guarantees (INV-EGR-03 mode-split amended)
 - `docs/ARCHITECTURE.md` — system architecture
 - `docs/THREAT_MODEL.md` — STRIDE security threat model
-- `docs/diagrams/C4/` — C4 diagrams (Context / Container / Component)
-- `docs/adr/` — architecture decision records (ADR-0001…0013)
+- `docs/diagrams/C4/` — C4 diagrams (Context / Container / Component; the last maps components to folders)
+- `apps/web/README.md` — **where the code lives and its conventions; read it before adding a file**
+- `docs/adr/` — architecture decision records (ADR-0001…0019)
 - `docs/literacy/course-v1.md` — literacy course: 77 lessons and their sources; `evidence-v1.md`
   traces each claim; research logs in `docs/research/2026-10-03-*.md`
 - `docs/api/learn.openapi.yaml` — literacy tutor gateway contract
@@ -51,11 +52,12 @@
 - **Web app:** React 18 + TypeScript PWA. Three-tab IA (Home · Activity · Plan) with a
   raised add button (end of the bar on a phone, header on a computer) that opens an amount-first sheet; Settings in the header;
   Assistant reached from Settings and a Home card once a provider is usable. The header holds
-  reminders, help (opens WiseBot) and Settings. Routes:
+  reminders, help (opens WiseHelp) and Settings. One folder per screen in `src/ui/`; shared pieces in `src/components/`;
+  the core never imports the interface (eslint). Routes:
   `/`, `/operations`, `/planning` (+ `/budgets`, `/goals`, `/planned-expenses`,
   `/recurring`, `/debts`), `/assistant`, `/learn`, `/settings`, `/help`, `/updates`, all app
-  routes under the pathless `_vault` layout. Home shows one viewport (summary, one
-  attention card, five recent movements) with the rest under a fold. Local
+  routes under the pathless `_vault` layout. The hare (`src/mascot/`) guides setup, gives a daily tip on Home and wears
+  an outfit in WiseLearn and WiseHelp; it stays out of Activity, Plan and Settings. Local
   financial-state flows are event-sourced and covered by domain/pillar tests.
 - **Forgotten passphrase:** replaced with device unlock or a recovery key, offered at setup and in
   Settings › Security; the master key never changes, only its wraps (ADR-0019).
@@ -72,22 +74,19 @@
   sources) are its knowledge base on the server, retrieved by `gemini-embedding-001` vectors
   (`tools/literacy/embed.mjs`, measured on 55 labelled questions in `api/learn/_retrievalEval.ts`); keyword
   search is the fallback. No lessons on the phone: the tutor needs a connection.
-- **AI orchestration:** Managed path attaches Bearer auth, `X-Egress-Level`,
-  `X-Feature`, and full-consent assertions when available; assertion failures
-  downgrade to redacted payloads. The BYO direct-provider path is implemented
-  (`src/ai/orchestration.ts`); it is the only AI-guidance route available today, so most users never
-  see insights. Map of every intelligence layer: `docs/INTELLIGENCE.md`.
+- **AI orchestration:** Two routes in `src/ai/orchestration.ts`: the user's own key (direct to the provider, full
+  context only with per-feature consent) and the managed edge (redacted aggregates only, not deployed). The first is the
+  only one available today, so most users never see insights. Map of every intelligence layer: `docs/INTELLIGENCE.md`.
 - **Capture:** one quick line (typed or dictated) is read on the device by a rule-based reader
   (362-phrase bank in CI); category comes from the user's own history. Voice engines A (browser
   on-device) and B (keyboard microphone) are tested in Settings › Voice; the Whisper voice pack (C)
   is built but switched off (`PACK_OFFERED = false`) until the real-phone test
   (`docs/plans/2026-10-w3-voice-real-phone-test.md`). The category model (ADR-0015) is designed, not built.
 - **Edge:** Go 1.26.12 service with auth register/login/refresh, Argon2id PHC
-  password hashing, HS256 JWTs, refresh-token rotation/reuse detection, consent
-  assertion endpoint, managed proxy gate, payload caps, middleware, provider router,
-  and Postgres migrations.
-- **PWA/UI:** Updates download in the background; installed at once while the space is closed and untouched, offered with one tap (« Mettre à jour ») when it is open, never over a passphrase being typed (`src/pwa/appUpdate.ts`), refreshed app icons, localized action
-  feedback, responsive account form fixes, and stabilized dropdowns in dialogs.
+  password hashing, HS256 JWTs, refresh-token rotation/reuse detection, aggregate-only
+  payload cap, middleware, provider router, and Postgres migrations.
+- **PWA/UI:** Updates download in the background; installed at once while the space is closed and untouched, offered with one tap (« Mettre à jour ») when it is open, never over a passphrase being typed
+  (`src/pwa/appUpdate.ts`, checked by `pnpm --filter @wisemoney/web test:update`).
 - **CI:** `.github/workflows/verify.yml` runs web typecheck/lint/test and edge
   build/vet/test. `.github/workflows/security-scan.yml` runs pinned osv-scanner
   manifest scans; its binary scan activates when a compiled `dist/edge` artifact is
@@ -98,6 +97,8 @@
 
 ### Recently Closed
 
+- 1.4.0, « Un nouveau visage » (2026-12-27): new look, step-by-step setup, recovery key, updates that install when the space is
+  closed; then a code pass (one folder per screen, one file per subject, layer rules) and a documentation pass.
 - S0 design baseline and ADRs through ADR-0012.
 - Dependency audit baseline and GitHub Actions security scan.
 - Client crypto foundation and auth-session module.
@@ -108,12 +109,12 @@
   unification, instant capture sheet, one-step onboarding, three-tab IA, Home first
   viewport, Plan sections, radius scale, vocabulary sweep, import-boundary lint
   (`docs/plans/ux-simplification-implementation.md`).
-- Required first session with a locale-guessed currency step, WiseBot panel rework
+- Required first session with a locale-guessed currency step, help panel rework
   (2026-09-26, `docs/plans/first-session-wisebot-literacy.md` Tracks 1–2).
 - UX audit 2026-10, blocks A and B (2026-10-05, `docs/designs/ux-audit-2026-10.md`): landing
   download 375 → 169 KB, first run 20 → 11 taps, coach tip bound to its page, balance as the
   Home hero, one money format, one focus ring, AA field borders, help topics rewritten.
-  Block C the same day: three header controls with WiseBot behind the help button, Settings as
+  Block C the same day: three header controls with WiseHelp behind the help button, Settings as
   a list with one screen per section (`?panel=<id>`), titles on the page, Plan as one list,
   edit and delete from Activity, restore link on the landing page, lessons in a sheet and
   linked from Plan (`/learn?unit=<id>`).

@@ -4,7 +4,7 @@
 | ---------- | ---------------------------------------------- |
 | Owner      | Project maintainers                            |
 | Format     | MADR-style (lightweight)                        |
-| Started    | 2026-06-02 (Sprint S0, `/mishkan-init`)        |
+| Started    | 2026-06-02        |
 | Source     | `docs/intake/intent-v0.1.md` + spec set        |
 
 > An Architecture Decision Record (ADR) captures a single consequential decision,

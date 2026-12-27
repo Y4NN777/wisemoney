@@ -1,6 +1,6 @@
 # UX Audit 2026-10 — Findings, Decisions, Open Items
 
-Explanation · 2026-10-05 · Status: blocks A and B live (`44db447`); block C committed locally the same day.
+Explanation · 2026-10-05 · Status: done, all three blocks live. File paths are those of that date.
 Method: 66 screenshots at phone size (EN, FR, dark), per-screen measurements, five specialist reviews
 (published guidance, WCAG 2.2 AA, performance, cognitive UX, visual craft), each claim checked against the code.
 Published guidance read on 2026-10-03: `research-sources/notes/UX-1-published-guidance.md` (git-ignored, 53 sources).

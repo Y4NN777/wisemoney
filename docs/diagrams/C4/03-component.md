@@ -1,7 +1,7 @@
 # C4 Level 3 — Component
 
 **Source:** ARCHITECTURE v0.1 · THREAT_MODEL v0.1 · CONTRACT v0.1
-**Date:** 2026-06-02
+**Date:** 2026-06-02; amended 2026-12-27 (surfaces, literacy pillar, folders) · Reference
 
 This level decomposes the two non-trivial containers: the PWA client and the Go
 managed edge. The PWA client contains all financial domain modules and the AI
@@ -29,7 +29,7 @@ C4Component
 
     Component(intelligence_pillar, "Financial Intelligence Pillar", "TypeScript module", "Insight engine, recommendation system, predictive engine, behavioural pattern detection. Consumes State; produces guidance via the AI orchestration client. Decoupled — failure degrades gracefully without breaking State (INV-PROXY-04).")
 
-    Component(literacy_pillar, "Financial Literacy Pillar", "TypeScript module", "Conversational learning, contextual learning injection, concept library. Consumes State and the Assistant surface. Talks to AI through the AI orchestration client.")
+    Component(literacy_pillar, "Financial Literacy Pillar", "TypeScript module", "Two paths. WiseLearn: a question to the learning function, no financial data (INV-EGR-04). Conversation in the Assistant: consumes State through the AI Context Builder and consent.")
 
     Component(ai_context_builder, "AI Context Builder", "TypeScript", "Transforms the State snapshot plus a time-windowed event slice into a structured context for AI submission (FR-DE-06/07). Always routes output through the Consent & Redaction Subsystem before any egress. Has no direct path to a transport.")
 
@@ -41,11 +41,11 @@ C4Component
 
     Component(export_import, "Export / Import Module", "TypeScript", "JSON export (lossless, restore-capable, INV-PERS-03). CSV + XLSX export (human-readable, not restore formats, INV-PERS-04). Plaintext warning at export time. Optional passphrase-encrypted JSON export (Gate-5 decision 26).")
 
-    Component(dashboard_ui, "Dashboard UI Surface", "React", "Reads the State snapshot from FinancialState Engine. No AI dependency. Fully offline-capable (INV-PERS-01).")
+    Component(dashboard_ui, "Home, Activity and Plan", "React", "Read the State snapshot from FinancialState Engine. No AI dependency. Fully offline-capable (INV-PERS-01).")
 
-    Component(capture_ui, "Capture UI Surface", "React", "Fast transaction entry, offline-first. Writes to the Event Store via the State module. No AI dependency (INV-PROXY-04).")
+    Component(capture_ui, "Add sheet (capture)", "React", "Fast transaction entry, offline-first. Writes to the Event Store via the State module. No AI dependency (INV-PROXY-04).")
 
-    Component(assistant_ui, "Assistant UI Surface", "React", "Chat: guidance (Intelligence) and learning (Literacy). Calls only internal pillar interfaces; never calls provider SDKs directly (NFR-MOD-02).")
+    Component(assistant_ui, "Assistant and WiseLearn", "React", "Assistant: guidance (Intelligence) and conversation (Literacy), once a provider is usable. WiseLearn: the tutor (Literacy). Calls only internal pillar interfaces; never calls provider SDKs directly (NFR-MOD-02).")
   }
 
   Rel(dashboard_ui, fs_engine, "Reads current snapshot")
@@ -53,17 +53,32 @@ C4Component
   Rel(state_pillar, event_store, "Appends events; never mutates")
   Rel(fs_engine, event_store, "Replays log to derive snapshot")
   Rel(intelligence_pillar, fs_engine, "Reads snapshot and derived metrics")
-  Rel(literacy_pillar, fs_engine, "Reads snapshot for learning context")
+  Rel(literacy_pillar, ai_context_builder, "Requests AI context, Assistant conversation only")
   Rel(assistant_ui, intelligence_pillar, "Requests guidance")
   Rel(assistant_ui, literacy_pillar, "Requests learning content")
   Rel(intelligence_pillar, ai_context_builder, "Requests AI context")
-  Rel(literacy_pillar, ai_context_builder, "Requests AI context")
   Rel(ai_context_builder, consent_redaction, "All egress context routed through consent gate")
   Rel(consent_redaction, ai_orch_client, "Delivers shaped egress context (redacted or full)")
   Rel(ai_orch_client, crypto_km, "Decrypts BYO key in-memory for BYO-key calls")
   Rel(export_import, event_store, "Reads full event log for export; writes on import")
   Rel(crypto_km, event_store, "Encrypts/decrypts the IndexedDB store")
 ```
+
+---
+
+### Where each component lives
+
+| Component | Folder in `apps/web/src` |
+|---|---|
+| Event Store, FinancialState Engine | `domain/` (`eventStore`, `eventReducer`, `snapshot`, `financialState`), `db/` |
+| Financial State Pillar | `pillars/state/` |
+| Financial Intelligence Pillar | `pillars/intelligence/` |
+| Financial Literacy Pillar | `pillars/literacy/`, `literacy/` |
+| AI Context Builder, AI Orchestration Client | `ai/` |
+| Consent & Redaction | `consent/` |
+| Crypto / Key Management | `crypto/`, `vault/` |
+| Export / Import | `exportImport/` |
+| Home, Activity, Plan, add sheet, Assistant, WiseLearn | `ui/Home`, `ui/Activity`, `ui/Plan`, `ui/CaptureSheet`, `ui/Assistant`, `ui/Learn` |
 
 ---
 

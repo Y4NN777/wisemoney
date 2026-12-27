@@ -1,6 +1,6 @@
 // Package config loads edge configuration from environment variables.
 // All secrets (JWT signing key, provider keys, DB credentials) are injected at
-// runtime — never committed to version control (MISHKAN standard, SOPS/age).
+// runtime — never committed to version control (SOPS/age).
 package config
 
 import (
@@ -19,7 +19,7 @@ type Config struct {
 
 	// DatabaseURL is the pgx DSN pointing to the auth-only Postgres instance.
 	// The edge Postgres holds ONLY users + refresh_tokens — NO financial data
-	// (INV-PROXY-01, Gate-4 decision 20).
+	// (INV-PROXY-01).
 	DatabaseURL string
 
 	// JWT parameters (INV-AUTH-03).
@@ -34,7 +34,7 @@ type Config struct {
 	Argon2Iterations  uint32
 	Argon2Parallelism uint8
 
-	// Rate-limit token bucket (in-memory, Gate-4 #20).
+	// Rate-limit token bucket (in-memory).
 	// Redis is the documented scale-out path (ARCHITECTURE §11).
 	RateLimitRPS   float64
 	RateLimitBurst int
@@ -151,7 +151,7 @@ func Load() (*Config, error) {
 	}, nil
 }
 
-// -- helpers ------------------------------------------------------------------
+// helpers
 
 func envOr(key, def string) string {
 	if v := os.Getenv(key); v != "" {

@@ -1,5 +1,7 @@
 # WiseMoney UX and localization audit
 
+2026-08-09 · Explanation · Status: done; followed by [ux-audit-2026-10.md](./ux-audit-2026-10.md).
+
 ## Scope
 
 This audit covers the mobile-first web app, first-run experience, navigation,

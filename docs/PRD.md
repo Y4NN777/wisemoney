@@ -164,6 +164,9 @@ financial state:
 - **Capture** — fast, minimal-step transaction entry.
 - **Assistant** — the chat-based surface combining AI guidance and learning.
 
+*As built (2026-12-27): the Dashboard is **Home**, with **Activity** and **Plan** beside it; Capture is a
+sheet opened by the + button; learning has its own screen, **WiseLearn**; the Assistant carries guidance.*
+
 The loops and surfaces map directly: Capture loop → Capture surface; Understand
 loop → Dashboard surface; Learn & Act loop → Assistant surface (with action and
 learning outputs both surfaced to the user).
@@ -271,8 +274,8 @@ building them now:
   The product's "local-first" identity and Document B §7.2 ("local-first sensitive
   data handling") are in direct, deliberate tension with locked decision 1 (full,
   consented egress of raw financial detail to AI providers). This tension is **not
-  resolved in this PRD.** It is held intentionally and is owned by the THREAT_MODEL
-  (Benaiah), whose resolution direction is consent + redaction-by-default options +
+  resolved in this PRD.** It is held intentionally and is owned by the THREAT_MODEL,
+  whose resolution direction is consent + redaction-by-default options +
   clear data-egress disclosure — explicitly **not** silent reconciliation. Recorded
   here as the headline product risk so it stays visible through the spec sequence.
 - **12.2 Personas unvalidated (see §4).** Target users are inferred, not validated.
@@ -287,5 +290,5 @@ building them now:
 
 ---
 
-*End of PRD v0.1. Next in sequence: SRS (Nathan). This document is WHAT/WHY only;
+*This document is WHAT/WHY only;
 the SRS owns requirements detail and the HOW boundary begins there.*

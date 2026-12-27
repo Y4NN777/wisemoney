@@ -5,8 +5,7 @@
  *
  * This module is the SOLE place in the client that issues raw fetch() calls to
  * the edge. Components use the session store (src/auth/session.ts) which calls
- * these functions. This satisfies Panim's "no raw fetch in components" rule by
- * centralising all HTTP side-effects here.
+ * these functions. No component calls fetch itself.
  *
  * Base URL is read from import.meta.env.VITE_EDGE_BASE_URL at call time so that
  * tests can stub it without module-level side-effects.

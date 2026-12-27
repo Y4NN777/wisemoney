@@ -4,7 +4,7 @@
 | --------------- | -------------------------------------------------- |
 | Project         | WiseMoney                                      |
 | Current phase   | Active MVP implementation                          |
-| Date            | 2026-06-29                                         |
+| Date            | 2026-12-27                                         |
 | Doc owner       | Project maintainers                                |
 | Provenance      | `docs/intake/intent-v0.1.md`                       |
 
@@ -55,11 +55,11 @@ The specs were produced in order; each constrains the next. Read them in sequenc
 | Document | What it owns | Link |
 | -------- | ------------ | ---- |
 | **C4 diagrams** | Context / Container / Component views of the system (architectural). | [`diagrams/C4/`](./diagrams/C4/) |
-| **UML diagrams** | MODELING (T-S0-01): domain/ER model, sequence diagrams, state machines, class/component detail. | [`diagrams/UML/`](./diagrams/UML/) |
+| **UML diagrams** | domain/ER model, sequence diagrams, state machines, class/component detail. | [`diagrams/UML/`](./diagrams/UML/) |
 
 ---
 
-## Modeling (T-S0-01)
+## Modeling
 
 | Document | What it owns | Link |
 | -------- | ------------ | ---- |
@@ -67,11 +67,17 @@ The specs were produced in order; each constrains the next. Read them in sequenc
 
 ---
 
-## Future architecture
+## Working documents
 
-| Document | What it owns | Link |
-| -------- | ------------ | ---- |
-| **WiseBot knowledge and tutoring architecture** | Deferred direction for the reviewed financial-education corpus, Pinecone retrieval, live web evidence, offline pack, tutoring policy, and the path to confirmed agent actions. | [`WISEBOT_KNOWLEDGE_ARCHITECTURE.md`](./WISEBOT_KNOWLEDGE_ARCHITECTURE.md) |
+| Folder | What it holds |
+| ------ | ------------- |
+| [`designs/`](./designs/) | Design studies and audits. Each says its status at the top. |
+| [`plans/`](./plans/) | Work plans; [`2026-10-roadmap.md`](./plans/2026-10-roadmap.md) is the current one. |
+| [`literacy/`](./literacy/) | The course behind WiseLearn: lessons, sources, evidence. |
+| [`research/`](./research/) | Dated research and vetting logs, kept as written. |
+| [`api/`](./api/) | OpenAPI contracts of the server functions. |
+
+To find your way in the code, start with [`apps/web/README.md`](../apps/web/README.md).
 
 ---
 

@@ -1,15 +1,16 @@
 # C4 Level 2 — Container
 
 **Source:** ARCHITECTURE v0.1 · THREAT_MODEL v0.1 · CONTRACT v0.1
-**Date:** 2026-06-02
+**Date:** 2026-06-02; amended 2026-12-27 (server functions; the Go edge and Postgres are not deployed yet) · Reference
 
-There are three deployment units: the PWA static host (React/TypeScript,
+There are four deployment units: the PWA static host (React/TypeScript,
 served as a progressive web app), the Go managed edge (single static binary in a
-distroless container), and Postgres. The PWA client holds all financial domain
+distroless container), Postgres, and the stateless Vercel functions behind WiseHelp
+and WiseLearn. Only the first and the last are live. The PWA client holds all financial domain
 logic and the entire user data store; the Go edge is strictly an auth + proxy
 layer with no domain logic. The BYO-key bypass is shown explicitly: in that mode
-the client calls the AI provider directly and none of the three deployment units
-on the managed path are contacted. Postgres is accessible only from the Go edge
+the client calls the AI provider directly and neither the Go edge nor Postgres is
+contacted. Postgres is accessible only from the Go edge
 container on the internal Docker network.
 
 ```mermaid
@@ -27,9 +28,15 @@ C4Container
     ContainerDb(postgres, "Postgres", "PostgreSQL (pgx driver)", "Auth data only: Argon2id password hashes, email addresses, and refresh-token records. Financial data and rate-limit state are structurally absent.")
   }
 
+  Container(functions, "WiseHelp and WiseLearn functions", "TypeScript, Vercel", "Stateless. Check a closed request schema, find the lessons or help tasks that match, ask Gemma with a server-held key, stream the answer.")
+
+  System_Ext(gemma, "Gemma", "Google Gemini API.")
   System_Ext(ai_providers, "Managed AI Providers", "OpenRouter Free / Gemini 3.6 Flash / optional DeepSeek V4 Flash.")
 
-  Rel(user, pwa_client, "Captures transactions, views state, chats with assistant", "HTTPS / browser TB-01")
+  Rel(user, pwa_client, "Records movements, sees the state of their money, asks questions", "HTTPS / browser TB-01")
+
+  Rel(pwa_client, functions, "Question, language, recent turns", "HTTPS — no financial field exists in the schema.")
+  Rel(functions, gemma, "Question grounded in lessons or help tasks", "HTTPS")
 
   Rel(pwa_client, go_edge, "Managed mode: JWT-authenticated aggregate-only AI request", "HTTPS TB-02 — redacted context plus optional user prompt.")
   Rel(go_edge, ai_providers, "Managed mode: routes normalised AI request to provider using server-held API key", "HTTPS TB-03 — no financial data retained by edge after response.")
@@ -45,6 +52,7 @@ C4Container
 | PWA client → Go edge (managed) | No | Managed requests contain aggregates only (INV-EGR-01). The edge rejects full-only fields regardless of client claims. |
 | Go edge → AI provider (managed) | Same condition as above | Edge never retains payload after response cycle (INV-PROXY-01). |
 | PWA client → AI provider (BYO) | Conditionally — client-side consent enforcement only | No server boundary; client consent subsystem is the sole gate (INV-EGR-03b, AQ-02 accepted). |
+| PWA client → functions → Gemma | Never | The schema is closed; unknown fields are rejected (INV-EGR-04). |
 | Go edge → Postgres | Never | Postgres schema has no financial data columns. |
 | Any → Postgres | Never | Hard architectural invariant (Gate-4 decision 20). |
 

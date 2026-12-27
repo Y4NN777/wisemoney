@@ -39,7 +39,7 @@ version: `fix:`, `feat:`, and `feat!:` (or a `BREAKING CHANGE:` footer).
 1. Merge the reviewed v1 release pull request into `main`.
 2. Open the resulting Vercel deployment without promoting it.
 3. Verify phone and desktop layouts, vault creation/unlock, `/help`, `/updates`,
-   WiseBot, offline reopening, and updating from the preceding deployed build.
+   WiseHelp, offline reopening, and updating from the preceding deployed build.
 4. Promote that exact Vercel deployment to the production domain.
 5. Run the same essential smoke checks against the production domain.
 6. Create an annotated tag on the promoted commit and push it:

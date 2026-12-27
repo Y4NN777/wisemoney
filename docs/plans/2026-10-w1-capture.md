@@ -1,6 +1,6 @@
 # W1 · Fast, reliable capture
 
-2026-10-16 · Diátaxis: Explanation · Part of `2026-10-roadmap.md` · Status: plan, awaiting Y4NN's decisions D1–D4.
+2026-10-16 · Diátaxis: Explanation · Part of `2026-10-roadmap.md` · Status: steps 1–3 done (2026-10-17); what remains is in the roadmap.
 
 ## Why
 

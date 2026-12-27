@@ -51,15 +51,15 @@ const minPasswordLen = 12
 
 // maxPasswordLen caps the password accepted by HandleRegister before Argon2id
 // derivation. Without an upper bound an attacker can submit a multi-MiB string
-// and drive Argon2id memory/CPU costs to exhaustion (HIGH-03, CWE-400).
+// and drive Argon2id memory/CPU costs to exhaustion (CWE-400).
 // 128 bytes is well above any real-world password while closing the DoS vector.
-// The MED-01 body-size cap (8 KiB in the router) is the first line of defence;
+// The body-size cap (8 KiB in the router) is the first line of defence;
 // this explicit check is the targeted, defence-in-depth control.
 const maxPasswordLen = 128
 
 // maxEmailLen is the RFC 5321 maximum total length of an email address (local +
 // @ + domain). Enforced to prevent a trivially large email field from reaching
-// DB queries or being stored (HIGH-03 / defence-in-depth alongside MED-01).
+// DB queries or being stored (defence in depth).
 const maxEmailLen = 254
 
 // Service handles auth HTTP endpoints.
@@ -74,7 +74,7 @@ type Service struct {
 	// It is hashed with the SAME cfg params (m/t/p) as real passwords — the
 	// previous package-level var used t=1/m=64KiB (far cheaper than production
 	// m>=64MiB/t>=3), making the not-found path ~100x faster and timing-
-	// distinguishable (Joab finding, M-AUTH-03). Using cfg params closes the gap.
+	// distinguishable (M-AUTH-03). Using cfg params closes the gap.
 	//
 	// Computed once at construction via hashPassword so the cost is paid at
 	// startup, not per-request. hashPassword only errors on rand.Read failure,
@@ -103,7 +103,7 @@ func NewService(cfg *config.Config, users *store.UserRepository, tokens *store.R
 	}
 }
 
-// -- Credential length validation (HIGH-03, CWE-400) -------------------------
+// Credential length validation (CWE-400)
 
 // validateCredentialLengths checks email and password against their upper bounds
 // before any expensive operation (Argon2id derivation). Returns a non-nil error
@@ -123,11 +123,11 @@ func validateCredentialLengths(email, password string) error {
 	return nil
 }
 
-// -- HTTP handlers ------------------------------------------------------------
+// HTTP handlers
 
 // HandleRegister handles POST /v1/auth/register.
 //
-// Security note — register enumeration (M-AUTH-03 / Joab flag):
+// Security note — register enumeration (M-AUTH-03):
 // Registration inherently leaks account existence: a 409 on duplicate email
 // tells a probing attacker that the address is registered. This is an accepted
 // trade-off documented in THREAT_MODEL §2.3 — the generic error message
@@ -146,7 +146,7 @@ func (s *Service) HandleRegister(w http.ResponseWriter, r *http.Request) {
 		Password string `json:"password"`
 	}
 	if err := httpjson.DecodeObject(r.Body, &body); err != nil {
-		// Distinguish body-too-large (MED-01 cap exceeded) from genuine malform.
+		// Distinguish body-too-large (cap exceeded) from genuine malform.
 		var maxErr *http.MaxBytesError
 		if errors.As(err, &maxErr) {
 			writeError(w, http.StatusRequestEntityTooLarge, "payload_too_large", "request body exceeds limit")
@@ -165,7 +165,7 @@ func (s *Service) HandleRegister(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_request", "password does not meet minimum requirements")
 		return
 	}
-	// Upper-bound checks before Argon2id derivation (HIGH-03, CWE-400).
+	// Upper-bound checks before Argon2id derivation (CWE-400).
 	// validateCredentialLengths returns a generic error — map to a generic 400
 	// to avoid revealing which field failed (M-AUTH-03).
 	if err := validateCredentialLengths(body.Email, body.Password); err != nil {
@@ -388,7 +388,7 @@ func (s *Service) HandleRefresh(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// -- JWT helpers --------------------------------------------------------------
+// JWT helpers
 
 type claims struct {
 	jwt.RegisteredClaims
@@ -410,7 +410,7 @@ func (s *Service) issueAccessJWT(userID string) (string, error) {
 	return token.SignedString([]byte(s.cfg.JWTSigningKey))
 }
 
-// -- Argon2id helpers (INV-AUTH-02) -------------------------------------------
+// Argon2id helpers (INV-AUTH-02)
 
 // hashPassword produces the Argon2id PHC string for storage.
 //
@@ -549,7 +549,7 @@ func parseArgon2Params(params string) (memKiB, iters uint32, par uint8, err erro
 	return memKiB, iters, par, nil
 }
 
-// -- Refresh token helpers ----------------------------------------------------
+// Refresh token helpers
 
 // generateRefreshToken produces a cryptographically random token and its SHA-256
 // hash for storage (M-AUTH-04: 128-bit random, single-use). Only the hash is
@@ -571,7 +571,7 @@ func hashRefreshToken(raw string) string {
 	return hex.EncodeToString(h[:])
 }
 
-// -- Response helpers ---------------------------------------------------------
+// Response helpers
 
 func writeError(w http.ResponseWriter, status int, code, message string) {
 	w.Header().Set("Content-Type", "application/json")

@@ -127,11 +127,10 @@ export type AppSettingRecord = EncryptedRecord & {
 // Dexie database class
 
 /**
- * WiseMoneyDB — current schema version: 6.
+ * WiseMoneyDB — current schema version: 7.
  *
  * Version 1 → 2: added `wrappedIv` to keyMeta (WebAuthn wrap IV, parallel to
  * wrappedKey). data-model.md §A.3 records the migration rationale.
- * Shallum documents this in data-model.md in parallel.
  *
  * Version 2 → 3: added `authSession` store (ADR-0012, INV-AUTH-06).
  * Additive only — no transform on existing records.
@@ -141,6 +140,10 @@ export type AppSettingRecord = EncryptedRecord & {
  *
  * Version 4 → 5: removed unused projection stores. The encrypted event journal
  * and cached snapshot remain the only financial persistence surfaces.
+ *
+ * Version 5 → 6: added `appSettings` (encrypted base currency and preferences).
+ *
+ * Version 6 → 7: added `learnConversations` (encrypted WiseLearn history).
  *
  * Version increments on every schema change per data-model.md §A.3 strategy.
  * Projection stores are clearable + replayable from financialEvents (INV-EVT-01/02).

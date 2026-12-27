@@ -1,7 +1,7 @@
 # WiseMoney — GitHub Actions Security Scan
 #
 # SCOPE: security gate only (manifest scan + optional binary scan).
-# This is the foundational security gate produced by the dep-audit (T-S0-04).
+# This is the foundational security gate.
 # Build-correctness gates live in verify.yml. Deployment is intentionally outside
 # this workflow.
 #
@@ -21,7 +21,7 @@ on:
   push:
     branches: ["main"]
 
-# Least-privilege permissions (Migdal rule). The scan jobs need read-only access
+# Least-privilege permissions. The scan jobs need read-only access
 # to repo contents; nothing else. Declared at workflow level so every job
 # inherits the restriction by default.
 permissions:
@@ -54,8 +54,8 @@ env:
 jobs:
   osv-scan:
     name: osv-scan
-    # Pinned to a specific ubuntu version — no ubuntu-latest (:latest rule,
-    # Migdal). Update alongside any major runner deprecation notice.
+    # Pinned to a specific ubuntu version — no ubuntu-latest (no :latest).
+    # Update alongside any major runner deprecation notice.
     runs-on: ubuntu-24.04
 
     steps:

@@ -3,7 +3,7 @@ package store
 // refresh_tokens.go — RefreshTokenRepository for the `refresh_tokens` table
 // (data-model.md §B.2).
 //
-// Schema (applied by Y4NN via golang-migrate — migrations/0001_init.up.sql):
+// Schema (applied with golang-migrate — migrations/0001_init.up.sql):
 //
 //	CREATE TABLE refresh_tokens (
 //	    id          UUID        NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,

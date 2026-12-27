@@ -1,6 +1,6 @@
 # UX Simplification — Implementation Plan
 
-Status: PROPOSED · 2026-09-19 · Design: `docs/designs/ux-simplification.md`
+Status: DONE (phases 0–4, 2026-09-24) · 2026-09-19 · File paths are those of that date · Design: `docs/designs/ux-simplification.md`
 
 ## Phase 0 — Foundations (no visible change) — DONE 2026-09-19
 - [x] `/help` and `/updates` are router routes under root; app routes nested in a pathless `_vault` layout that owns the gate + shell (`routes/_vault.tsx`); `App.tsx` renders `RouterProvider` once; window-event navigation deleted. Unlock state crosses navigation via a memory-only cached master key (`lib/vaultUnlocked.ts`); navigation helpers lazily import the router (no eval-time cycle).

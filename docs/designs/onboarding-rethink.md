@@ -1,6 +1,6 @@
 # Onboarding rethink — guided first session
 
-Status: APPROVED with amendments · 2026-09-25 (Y4NN: option "slides back, but softer" as the base) · Follows `ux-simplification.md` decision 6 (one-step onboarding), which Y4NN found confusing on first use ("moi déjà j'étais confus").
+Status: SUPERSEDED by the step-by-step setup of 1.4.0 (2026-12-27) · was: approved with amendments · 2026-09-25 (Y4NN: option "slides back, but softer" as the base) · Follows `ux-simplification.md` decision 6 (one-step onboarding), which Y4NN found confusing on first use ("moi déjà j'étais confus").
 
 ## Diagnosis
 

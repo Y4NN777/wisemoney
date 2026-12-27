@@ -12,7 +12,7 @@ package auth
 //   - Timing equalization for missing users (requires real FindByEmail path)
 //
 // Integration tests should use testcontainers-go (or a real DB fixture)
-// and are tracked as a follow-up task for Joab QA.
+// and are not written yet (CLAUDE.md, tracked follow-ups).
 
 import (
 	"strings"
@@ -42,7 +42,7 @@ func testCfgFast() *config.Config {
 	}
 }
 
-// -- hashPassword + verifyPassword round-trip ---------------------------------
+// hashPassword + verifyPassword round-trip
 
 func TestHashAndVerify_RoundTrip(t *testing.T) {
 	t.Parallel()
@@ -81,7 +81,7 @@ func TestHashAndVerify_WrongPassword(t *testing.T) {
 	}
 }
 
-// -- PHC string format assertions ---------------------------------------------
+// PHC string format assertions
 
 func TestHashPassword_PHCPrefix(t *testing.T) {
 	t.Parallel()
@@ -134,7 +134,7 @@ func TestHashPassword_PHCSixFields(t *testing.T) {
 	}
 }
 
-// -- Random salt: two hashes of the same password must differ -----------------
+// Random salt: two hashes of the same password must differ
 
 func TestHashPassword_RandomSalt(t *testing.T) {
 	t.Parallel()
@@ -155,7 +155,7 @@ func TestHashPassword_RandomSalt(t *testing.T) {
 	}
 }
 
-// -- Malformed PHC inputs to verifyPassword -----------------------------------
+// Malformed PHC inputs to verifyPassword
 
 func TestVerifyPassword_MalformedHash_ReturnsError(t *testing.T) {
 	t.Parallel()
@@ -188,7 +188,7 @@ func TestVerifyPassword_MalformedHash_ReturnsError(t *testing.T) {
 	}
 }
 
-// -- Service.dummyPHC: valid, parseable, and carries cfg params ----------------
+// Service.dummyPHC: valid, parseable, and carries cfg params
 
 func TestDummyPHC_Parses(t *testing.T) {
 	t.Parallel()
@@ -213,10 +213,10 @@ func TestDummyPHC_Parses(t *testing.T) {
 	}
 }
 
-// -- HIGH-03: Argon2 DoS upper-bound guards on password and email length ------
+// Argon2 DoS upper-bound guards on password and email length
 //
 // These tests verify the validation constants introduced to prevent driving
-// Argon2id with a pathologically long password (HIGH-03, CWE-400). Tests are
+// Argon2id with a pathologically long password (CWE-400). Tests are
 // pure unit tests (no DB, no HTTP) — they call validateCredentialLengths which
 // is extracted from HandleRegister so it can be tested directly.
 
@@ -263,7 +263,7 @@ func TestValidateCredentialLengths_ExactlyAtEmailBoundary(t *testing.T) {
 	}
 }
 
-// -- parseArgon2Params upper-bound guards (CWE-20) ----------------------------
+// parseArgon2Params upper-bound guards (CWE-20)
 
 func TestParseArgon2Params_RejectsOversizedMemory(t *testing.T) {
 	t.Parallel()

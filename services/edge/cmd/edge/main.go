@@ -1,6 +1,6 @@
 // Package main is the entry point for the WiseMoney managed edge.
 // The edge is a thin, stateless auth + AI-gateway proxy. It holds NO financial data
-// and NO domain logic (Gate-4 decision 16, INV-PROXY-01).
+// and NO domain logic (INV-PROXY-01).
 package main
 
 import (

@@ -91,5 +91,5 @@ The service runs at `http://localhost:8080`.
 
 - [Documentation index](./docs/README.md)
 - [How intelligence works](./docs/INTELLIGENCE.md)
-- [WiseHelp knowledge architecture](./docs/WISEBOT_KNOWLEDGE_ARCHITECTURE.md)
+- [Find your way in the web code](./apps/web/README.md)
 - [Security policy](./SECURITY.md)

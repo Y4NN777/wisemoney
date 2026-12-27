@@ -1,6 +1,6 @@
 # WiseMoney — managed edge Dockerfile
 # Multi-stage build: static Go binary → distroless runtime.
-# No :latest tags anywhere (MISHKAN standard, harness primitive).
+# No :latest tags anywhere.
 # Pinned image digests should be verified and updated via /dep-audit.
 
 # ---------------------------------------------------------------------------

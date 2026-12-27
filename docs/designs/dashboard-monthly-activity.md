@@ -3,7 +3,7 @@
 Généré le 2026-08-30
 Branche : `main`
 Dépôt : `Y4NN777/wisemoney`
-Statut : APPROVED
+Statut : IMPLEMENTED (1.0.0)
 Mode : produit existant, cadrage ciblé
 
 ## Problème

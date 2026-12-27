@@ -6,14 +6,14 @@
 | Date     | 2026-06-02; amended 2026-06-05 (§8 provider list + MVP scoping note); amended 2026-06-05 (§5 INV-AUTH-06/07 + reuse-detection obligation — OQ-06 resolved); amended 2026-06-05 (§4 INV-KEY-03 clarification — transient wrap memory) |
 | Version  | CONTRACT v0.1 rev 2026-06-05c              |
 | Status   | Draft                                      |
-| Owner    | Zadok (design-system / contract master)    |
+| Owner    | Project maintainers |
 | Source   | PRD v0.1; SRS v0.1 Rev 2026-06-02         |
 
 Rev 2026-06-02 — Gate-5: INV-EGR-03 amended to mode-split (managed = server-enforced; BYO-key = client-side, user-as-principal) per THREAT_MODEL §5.
 Rev 2026-06-05 — §8 provider list updated (NVIDIA hosted removed; OpenRouter added); MVP-scoping note added recording managed=redacted-only at MVP and deferred full-egress (ADR-0011).
 Rev 2026-06-05b — §5: INV-AUTH-06 (client token storage) and INV-AUTH-07 (session/lock coupling) added; refresh-token reuse-detection obligation noted; §8 "Must not change" list updated. OQ-06 resolved. (Y4NN decision 2026-06-05; ADR-0012.)
 Rev 2026-09-26 — §3: INV-EGR-04 added (managed literacy gateway carries no vault-derived data; ADR-0013, SRS §5.5).
-Rev 2026-06-05c — §4: INV-KEY-03 clarified to name the transient in-memory raw master-key bytes that wrapping for WebAuthn daily-unlock unavoidably requires; zeroing obligation made explicit; the persistent-storage prohibition restated unambiguously. Intent unchanged. (Mishmar review 2026-06-05; ADR-0012; ARCHITECTURE §7.)
+Rev 2026-06-05c — §4: INV-KEY-03 clarified to name the transient in-memory raw master-key bytes that wrapping for WebAuthn daily-unlock unavoidably requires; zeroing obligation made explicit; the persistent-storage prohibition restated unambiguously. Intent unchanged. (Review 2026-06-05; ADR-0012; ARCHITECTURE §7.)
 
 > This document states invariants and guarantees that must hold for the lifetime
 > of the system. They are small, precise, and binding. Implementation details
@@ -207,7 +207,7 @@ regardless of mode. The wrapping operation unavoidably requires a brief window o
 raw key bytes in memory; naming that window and mandating zeroing prevents an
 implementation from reading the invariant as prohibiting wrapping entirely, while
 preserving the core guarantee that no unwrapped key is ever persisted.
-(Mishmar ruling 2026-06-05; ADR-0012; ARCHITECTURE §7.)*
+(2026-06-05; ADR-0012; ARCHITECTURE §7.)*
 
 **INV-KEY-04** A mode switch (managed ↔ BYO-key) must not cause data loss. The
 user's financial data and event log must be fully intact after a mode change.
@@ -268,7 +268,7 @@ the token lifecycle.
 *Why: localStorage and sessionStorage are readable by any same-origin script,
 making tokens stored there trivially extractable via XSS. Auth tokens are live
 credentials with materially higher sensitivity than the consent flag already
-flagged as a Mishmar concern in INV-EGR-03(a). In-memory access tokens with
+flagged as a concern in INV-EGR-03(a). In-memory access tokens with
 encrypted-at-rest refresh tokens is the minimum acceptable posture against the
 XSS surface modelled in THREAT_MODEL T-CONSENT-02 / §2.4.*
 
@@ -437,7 +437,6 @@ event replay and FX conversion free of account-currency mutation branches
 
 ---
 
-*End of CONTRACT v0.1. Next in sequence: ARCHITECTURE (Bezalel). This document
-owns invariants and guarantees only; schemas, API signatures, FX-rate sourcing,
+*This document owns invariants and guarantees only; schemas, API signatures, FX-rate sourcing,
 auth flow detail, and threat mitigations begin with ARCHITECTURE and
 THREAT_MODEL respectively.*

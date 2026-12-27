@@ -13,7 +13,7 @@
 //     Additions to the aggregate-only schema require an edge deployment.
 //
 // This package does NOT interpret financial semantics — it enforces schema shape.
-// No domain logic lives on the edge (Gate-4 decision 16).
+// No domain logic lives on the edge.
 package egress
 
 import (

@@ -57,10 +57,10 @@ func newProxyHandler(router *provider.Router, validator *egress.Validator) http.
 			return
 		}
 
-		// -- Request body -------------------------------------------------------
+		// Request body
 		var req ProxyRequest
 		if err := httpjson.DecodeObject(r.Body, &req); err != nil {
-			// Distinguish body-too-large (MED-01 cap) from malformed JSON.
+			// Distinguish body-too-large (cap exceeded) from malformed JSON.
 			var maxErr *http.MaxBytesError
 			if errors.As(err, &maxErr) {
 				http.Error(w, `{"error":"payload_too_large","message":"request body exceeds limit"}`, http.StatusRequestEntityTooLarge)
@@ -74,7 +74,7 @@ func newProxyHandler(router *provider.Router, validator *egress.Validator) http.
 			return
 		}
 
-		// -- Structural payload cap (AQ-01, INV-EGR-03a) -----------------------
+		// Structural payload cap (AQ-01, INV-EGR-03a)
 		// Validate against the effective (possibly downgraded) egress level.
 		// A forced-redacted request carrying full-only fields is rejected 400.
 		if err := validator.Validate(req.Payload); err != nil {
@@ -94,7 +94,7 @@ func newProxyHandler(router *provider.Router, validator *egress.Validator) http.
 			return
 		}
 
-		// -- Provider dispatch --------------------------------------------------
+		// Provider dispatch
 		resp, err := router.Dispatch(r.Context(), userID, req.TaskType, providerPayload)
 		if err != nil {
 			if errors.Is(err, provider.ErrUnknownTaskType) {

@@ -46,7 +46,7 @@ govulncheck ./...
 
 - Listens on `:8080` (EDGE_PORT).
 - Postgres: `postgres:5432` (compose service name). Tables: `users`, `refresh_tokens` only.
-- Rate-limit: in-memory token bucket per user (Gate-4 #20). Redis is the scale-out path.
+- Rate-limit: in-memory token bucket per user. Redis is the scale-out path.
 - Authentication attempts: in-memory per-IP and per-account windows; use a shared
   limiter before horizontal scale-out. Set `TRUST_PROXY_HEADERS=true` only when
   the service is reachable exclusively through a trusted reverse proxy.

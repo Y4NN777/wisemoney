@@ -13,7 +13,7 @@
  * exact Table API surface used by these functions (get, put). This avoids an
  * unvetted transitive dependency at the cost of a more explicit mock.
  *
- * SURFACE to Zadok/Nathan: if fake-indexeddb is vetted and added, replace the
+ * If fake-indexeddb is ever vetted and added, replace the
  * vi.mock block below with:
  *   import "fake-indexeddb/auto";
  *   // and remove the vi.mock("../db/schema.ts") block entirely.

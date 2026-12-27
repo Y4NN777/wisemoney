@@ -3,8 +3,8 @@
 | Field   | Value                                                                   |
 | ------- | ----------------------------------------------------------------------- |
 | Title   | Data Model — IndexedDB (client) + PostgreSQL (edge)                     |
-| Date    | 2026-06-05                                                              |
-| Version | MODELING T-S0-01 v0.3                                                   |
+| Date    | 2026-06-05; amended 2026-12-27 (schema versions, recovery wrap)         |
+| Version | v0.4 · Reference                                                        |
 | Status  | Design baseline; implementation now lives in `apps/web/src/db/` and `services/edge/migrations/` |
 | Owner   | Project maintainers                                                     |
 | Source  | CONTRACT v0.1; ARCHITECTURE v0.1; diagrams/UML/01-domain-er.md v0.1    |
@@ -77,7 +77,7 @@ IndexedDB bytes learns: when the user was financially active, how often, across
 how many accounts and categories, and the period structure of their budget
 behaviour — without knowing any amounts, merchants, or notes.
 **This is an accepted, documented trade-off required to support offline-first
-querying.** Benaiah (THREAT_MODEL) must carry this as an open threat item.
+querying.**
 
 ### A.2 Object stores
 
@@ -206,8 +206,8 @@ keyMeta {
                                 //   (a nonce is not secret); null until the WebAuthn
                                 //   daily-unlock path is configured by the user.
                                 //   Required to unwrap wrappedKey — storing wrappedKey
-                                //   without this IV makes unwrap impossible (the bug
-                                //   surfaced by Joab/Oholiab, resolved 2026-06-05).
+                                //   without this IV makes unwrap impossible (a bug
+                                //   resolved 2026-06-05).
                                 //   Cross-ref: INV-KEY-03; ADR-0012; Dexie v2 migration.
   verificationToken : Uint8Array  // AES-GCM ciphertext of a known constant; decrypting
                                 //   it successfully with the derived key verifies the
@@ -522,6 +522,9 @@ migration design. Execution is always client-side and automatic on version bump.
 | 4       | 2026-07-26 | Added the system-default category index | categories (historical projection store) |
 | 5       | 2026-07-26 | Removed unused persisted projection stores; replay remains authoritative | accounts, transactions, categories, budgets, goals, goalContributions, recurringItems |
 | 6       | 2026-07-26 | Encrypted base-currency preference and legacy plaintext migration | appSettings (new), localStorage (removed after migration) |
+| 7       | 2026-10-08 | Encrypted WiseLearn history, no plaintext date | learnConversations (new) |
+
+The recovery key (ADR-0019, 2026-12-27) adds optional, unindexed fields to `keyMeta`; it needed no version bump.
 
 ---
 
@@ -529,8 +532,8 @@ migration design. Execution is always client-side and automatic on version bump.
 
 **Driver.** The WebAuthn-PRF daily-unlock path wraps the master key with AES-GCM.
 AES-GCM decryption requires the nonce (IV) that was used at wrap time. Version 1
-stored `wrappedKey` but not the paired nonce, making unwrap impossible. This is
-the bug surfaced by Joab/Oholiab; the fix is purely additive — a new nullable
+stored `wrappedKey` but not the paired nonce, making unwrap impossible. The
+fix is purely additive — a new nullable
 field `wrappedIv` on the `keyMeta` store.
 
 Cross-references: INV-KEY-03 (no raw master key at rest); ADR-0012 (auth +
@@ -759,6 +762,5 @@ entity. Redis remains the scale-out path.
 
 ---
 
-*End of MODELING T-S0-01 v0.3 — data-model.md. Owned by Shallum (databases).
-Current executable schema: Dexie v5 in `apps/web/src/db/schema.ts`. SQL migrations
+*Current executable schema: Dexie v7 in `apps/web/src/db/schema.ts`. SQL migrations
 for the optional edge remain under `services/edge/migrations/`.*

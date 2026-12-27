@@ -1,6 +1,6 @@
 # WiseMoney — managed-edge infrastructure (edge + Postgres).
 # The web PWA runs via `pnpm dev` locally; only the managed-mode backend is here.
-# Pinned image versions — no :latest (MISHKAN standard). Verify pins with /dep-audit.
+# Pinned image versions — no :latest. Verify pins with /dep-audit.
 services:
   postgres:
     image: postgres:16.8

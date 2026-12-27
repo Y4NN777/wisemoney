@@ -10,15 +10,16 @@
 - Every "Échec" message says what happened, why, what to do (8 screens).
 - Category tooling: ADR-0015 (accepted), dataset generator, sourced West African lexicon.
 
-## 2. Done, not pushed
+## 2. Since then (2026-12-27)
 
-- `ac0d566` past months keep a corrected opening balance; archive refused before the confirm.
+- Everything in section 1 and `ac0d566` are live, with the new look. Release 1.4.0 (« Un nouveau visage ») names it.
+- ADR-0019: a forgotten passphrase is replaced with this device or a recovery key.
+- Code and documentation reorganised; next in line is the voice work (ADR-0017, then ADR-0018).
 
 ## 3. Waiting on Y4NN
 
 | # | What | Why it blocks |
 |---|------|---------------|
-| Y1 | `git push origin main` | ships section 2 |
 | Y2 | Settings › Voix on the Android and the iPhone: run the test, report the result | calibrates the W3 thresholds |
 | Y3 | Trial run of the dataset generator, then the full run | feeds the category model (W2) |
 | Y4 | Confirm the labelling rules in `tools/categorize/labelingGuide.mjs` (airtime and mobile money fees → Factures; family support → Cadeaux; own sales → Travail indépendant; tontine payout → Autres revenus; transfers and savings → no category) | the dataset follows them |

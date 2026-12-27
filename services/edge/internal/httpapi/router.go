@@ -32,7 +32,7 @@ import (
 	"github.com/y4nn/wisemoney/services/edge/internal/store"
 )
 
-// Body-size ceilings (MED-01, CWE-400: request body DoS prevention).
+// Body-size ceilings (CWE-400: request body DoS prevention).
 // Limits are applied per-handler via withBodyLimit so each endpoint carries
 // only as much budget as its payload legitimately requires.
 const (
@@ -49,7 +49,7 @@ const (
 
 // withBodyLimit wraps h so that r.Body is capped at maxBytes before the handler
 // reads it. On exceed, json.Decode returns an error and the handler returns 413.
-// (MED-01, CWE-400)
+// (CWE-400)
 func withBodyLimit(maxBytes int64, h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
@@ -75,7 +75,7 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool) http.Handler {
 	authSvc := auth.NewService(cfg, userRepo, tokenRepo)
 
 	// bodySizeSmall applied to all auth endpoints: credentials + refresh token
-	// bodies are tiny; capping at 8 KiB prevents body-exhaustion DoS (MED-01).
+	// bodies are tiny; capping at 8 KiB prevents body-exhaustion DoS.
 	r.Post("/v1/auth/register", withBodyLimit(bodySizeSmall, authSvc.HandleRegister))
 	r.Post("/v1/auth/login", withBodyLimit(bodySizeSmall, authSvc.HandleLogin))
 	r.Post("/v1/auth/refresh", withBodyLimit(bodySizeSmall, authSvc.HandleRefresh))
@@ -92,7 +92,7 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool) http.Handler {
 		egressValidator := egress.NewValidator()
 
 		// bodySizeProxy (1 MiB) on /v1/ai/proxy: AI context payloads can be larger
-		// than credential bodies but must still be bounded (MED-01, CWE-400).
+		// than credential bodies but must still be bounded (CWE-400).
 		r.Post("/v1/ai/proxy", withBodyLimit(bodySizeProxy, newProxyHandler(providerRouter, egressValidator)))
 	})
 
