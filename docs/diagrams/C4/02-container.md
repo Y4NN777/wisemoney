@@ -35,7 +35,7 @@ C4Container
 
   Rel(user, pwa_client, "Records movements, sees the state of their money, asks questions", "HTTPS / browser TB-01")
 
-  Rel(pwa_client, functions, "Question, language, recent turns", "HTTPS — no financial field exists in the schema.")
+  Rel(pwa_client, functions, "Question, language, recent turns", "HTTPS — closed schema, nothing added from the space.")
   Rel(functions, gemma, "Question grounded in lessons or help tasks", "HTTPS")
 
   Rel(pwa_client, go_edge, "Managed mode: JWT-authenticated aggregate-only AI request", "HTTPS TB-02 — redacted context plus optional user prompt.")
@@ -52,7 +52,7 @@ C4Container
 | PWA client → Go edge (managed) | No | Managed requests contain aggregates only (INV-EGR-01). The edge rejects full-only fields regardless of client claims. |
 | Go edge → AI provider (managed) | Same condition as above | Edge never retains payload after response cycle (INV-PROXY-01). |
 | PWA client → AI provider (BYO) | Conditionally — client-side consent enforcement only | No server boundary; client consent subsystem is the sole gate (INV-EGR-03b, AQ-02 accepted). |
-| PWA client → functions → Gemma | Never | The schema is closed; unknown fields are rejected (INV-EGR-04). |
+| PWA client → functions → Gemma | Never added by the app | Closed schemas (INV-EGR-04 for WiseLearn). A person may attach a picture in WiseHelp; the screen asks them to leave financial information out. |
 | Go edge → Postgres | Never | Postgres schema has no financial data columns. |
 | Any → Postgres | Never | Hard architectural invariant (Gate-4 decision 20). |
 

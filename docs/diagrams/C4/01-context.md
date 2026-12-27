@@ -27,7 +27,7 @@ C4Context
     SystemDb(postgres, "Postgres", "Stores users and hashed refresh-token records only. Never holds financial data.")
   }
 
-  System(functions, "WiseHelp and WiseLearn functions", "Stateless Vercel functions. Receive a question, never financial data.")
+  System(functions, "WiseHelp and WiseLearn functions", "Stateless Vercel functions. Receive what the person types or attaches; the app adds no financial data.")
 
   System_Ext(managed_ai, "Managed AI providers", "OpenRouter Free, Gemini 3.6 Flash, and optional DeepSeek V4 Flash. Receive redacted aggregate context only.")
   System_Ext(gemma, "Gemma (Google Gemini API)", "Answers help and learning questions with a server-held key.")
@@ -51,7 +51,7 @@ C4Context
 |---|---|
 | Device | PWA, IndexedDB (encrypted), BYO key material (encrypted), consent state (localStorage) |
 | Edge | Go process, JWT signing key, managed provider API keys — never financial data |
-| Vercel functions | Lessons, help tasks, provider keys — never financial data, nothing stored |
+| Vercel functions | Lessons, help tasks, provider keys — the app adds no financial data, nothing stored |
 | Postgres | User credentials and hashed refresh tokens — never financial data |
 | AI providers | External; outside operator control once a request is sent |
 

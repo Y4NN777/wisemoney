@@ -6,7 +6,7 @@
 | Date     | 2026-10-16 |
 | Diátaxis | Explanation |
 | Source   | Y4NN 2026-10-16 ("need more intelligence and determinism with a lightweight layer of AI… resilient working feature, not prototype"); research below; ADR-0014 point 5; CONTRACT INV-EGR-01/02 |
-| Binds    | `apps/web/src/capture/`; `apps/web/src/components/CaptureSheet`; `tools/categorize/`; help topic `transactions` |
+| Binds    | `apps/web/src/capture/`; `apps/web/src/ui/CaptureSheet`; `tools/categorize/`; help topic `transactions` |
 
 ## Context
 

@@ -72,9 +72,10 @@ the journal → `hooks/useFinancialState.ts` → `ui/Home`.
 |---|---|---|
 | `api/help/messages` | WiseHelp: rebuilds trusted steps from `help/corpus.ts`, asks Gemma | `GEMINI_API_KEY` |
 | `api/learn/messages` | WiseLearn: finds the closest lessons, asks Gemma, cites them ([contract](../../docs/api/learn.openapi.yaml)) | `LITERACY_GEMINI_API_KEY` |
-| `api/push/*` | Delivery trial for ADR-0016, 403 unless `PUSH_TEST_ENABLED=1` | VAPID keys |
+| `api/push/test`, `api/push/key` | Delivery trial for ADR-0016: `test` answers 403 unless `PUSH_TEST_ENABLED=1`, `key` gives the public key | VAPID keys |
 
-They store nothing and refuse any field outside their schema, so no money data can reach them. Without the
+They store nothing and refuse any field outside their schema. The app never adds data from the space; what a
+person types is sent to Google, and so is a picture they attach in WiseHelp. Without the
 network or a key, WiseHelp falls back to the written steps; WiseLearn needs a connection. Options:
 `HELP_GEMMA_MODEL`, `LITERACY_WEB_SEARCH=on`. A key never takes the `VITE_` prefix. A phone-side limit keeps
 the free quota fair (`help/localAdmission.ts`, `VITE_HELP_DAILY_UNITS`, `VITE_HELP_LOCAL_CONCURRENCY`).

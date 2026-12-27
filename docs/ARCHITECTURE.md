@@ -32,7 +32,7 @@ hashed refresh-token records only — **never financial data**. Rate-limit state
 process-local at the current scale.
 
 Since the first version, a second small server part exists: stateless Vercel functions
-for WiseHelp and WiseLearn (§2.3). They receive questions, never financial data.
+for WiseHelp and WiseLearn (§2.3). They receive what the person types or attaches; the app adds no financial data.
 
 This split is the spine of the architecture and is what lets the product keep its
 local-first promise: the entire Financial State pillar — capture, snapshot
@@ -104,15 +104,16 @@ solely to hold provider keys the user has chosen not to hold themselves.
 ### 2.2 Backend (the Go edge — thin, stateless, no domain logic)
 
 - **Auth Service** — email+password registration/login, Argon2id password hashing
-  (INV-AUTH-02), JWT issuance/rotation/validation (INV-AUTH-03), password reset.
+  (INV-AUTH-02), JWT issuance/rotation/validation (INV-AUTH-03). Password reset is
+  specified but not built.
 - **Rate-Limiter** — per-user token-bucket, in-memory for the current scale
   (tens–hundreds); Redis is the documented scale-out path (§12). Enforces
   per-user isolation at the limiting layer (INV-AUTH-04).
 - **Request Router** — authenticates → rate-limits → selects provider/model for the
-  task type → dispatches. Owns concurrent fan-out and cross-provider fallback.
+  task type → dispatches. Tries the providers one after another, each a different one.
 - **Provider-Adapter Layer** — one adapter per provider, each translating the
   internal request into the provider's API and back. Adding a provider is adding
-  an adapter + routing config — no cross-cutting change (FR-AIORCH-01,
+  an adapter + routing table entry — no cross-cutting change (FR-AIORCH-01,
   INV-PROXY-03). **Managed-mode adapters: OpenRouter Free and Gemini 3.6 Flash,
   plus optional DeepSeek V4 Flash when an operator key and terms approval are
   present (all eligible only for redacted egress; see §9).** NVIDIA hosted API is **not** in the roster (terms
@@ -132,10 +133,13 @@ Stateless functions beside the web app, separate from the Go edge:
   catalogue of tasks.
 - **WiseLearn** (`apps/web/api/learn`) finds the closest lessons by embeddings (keyword
   search as fallback) and grounds the answer in them, with its sources.
-- **Push trial** (`apps/web/api/push`) is off unless enabled for a test (ADR-0016).
+- **Push trial** (`apps/web/api/push`) sends nothing unless enabled for a test (ADR-0016).
 
-Each accepts a closed schema and rejects unknown fields, so financial data has no field to
-travel in (INV-EGR-04). Provider keys stay on the server. Nothing is stored.
+Each accepts a closed schema and rejects unknown fields. The app never adds data from the
+space to a request (for WiseLearn this is INV-EGR-04). What a person types is sent, and so
+is a picture they attach in WiseHelp; the screen asks them to leave personal and financial
+information out. Provider keys stay on the server. The functions store nothing; Google may
+keep what it receives.
 
 ---
 
@@ -412,9 +416,9 @@ interaction is:
 
 ### 9c. Task-type routing and fallback
 
-- **Task-type routing.** Four task types map to provider/model choices via an
-  **operator-configurable routing config** (FR-AIORCH-03), no code change to
-  re-route:
+- **Task-type routing.** Four task types map to provider/model choices via a
+  routing table. *As built:* the order is fixed in `internal/provider/router.go` and an
+  operator only chooses which providers have a key; FR-AIORCH-03 asks for more:
   - *Reasoning* (recommendations, risk, projection) → strong-reasoning model.
   - *Classification* (categorization, pattern detection) → lightweight/fast model.
   - *Teaching* (learning chat, concept explanation) → strong instruction-following
@@ -424,7 +428,7 @@ interaction is:
   has a primary and an **ordered cross-provider fallback chain**. If the primary
   model fails/times out, the router retries with a model on a **different
   provider** before surfacing any error. Same-provider fallback does **not** satisfy
-  this. The router owns the ordering and the concurrent fan-out.
+  this. The router owns the ordering.
 - **Normalized internal response contract (INV-PROXY-03).** The Response Normalizer
   collapses every provider response into one internal shape before it reaches any
   consumer. Features depend on the internal shape only.

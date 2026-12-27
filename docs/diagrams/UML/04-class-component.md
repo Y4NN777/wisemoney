@@ -182,14 +182,12 @@ classDiagram
         +register(email, password) UserRecord
         +login(email, password) TokenPair
         +refreshTokens(refreshToken) TokenPair
-        +resetPasswordRequest(email) void
-        +resetPasswordConfirm(token, newPassword) void
         --
         INV-AUTH-02: Argon2id (memory ≥ 64MiB, iter ≥ 3, salt per user)
         INV-AUTH-03: JWT signed by server-only key; server key never transmitted
         M-AUTH-01: per-IP + per-account rate limit on /login + /register
         M-AUTH-03: constant-time compare; uniform error messages
-        M-AUTH-04: reset token 128-bit random, single-use, ≤15min TTL
+        Password reset (M-AUTH-04): not built
         M-AUTH-05: refresh token rotation on every use
     }
 
@@ -208,15 +206,14 @@ classDiagram
     class RequestRouter {
         <<authenticates → rate-limits → selects provider/model → dispatches>>
         +route(request, userId, taskType) ProviderResponse
-        +fanOut(taskType) []ProviderAdapter
         +crossProviderFallback(taskType, failedProvider) ProviderAdapter
         --
         INV-AUTH-01: no unauthenticated path to proxy functionality
         INV-AUTH-04: routing keyed on JWT sub; no client-supplied userId trusted
-        FR-AIORCH-03: operator-configurable routing config (provider/model by name)
+        Route order fixed in code; a provider without a key is skipped (FR-AIORCH-03 not met)
         FR-AIORCH-05: ordered cross-provider fallback chain; different provider required
         No domain / financial logic (Gate-4 decision 16)
-        Provider endpoints hardcoded; routing config selects by name not URL (M-PROXY-01)
+        Provider endpoints hardcoded; routing table selects by name not URL (M-PROXY-01)
     }
 
     class StructuralPayloadCap {
@@ -247,7 +244,7 @@ classDiagram
         +getProviderName() string
         --
         INV-PROXY-03: output always passed to Normalizer
-        Adding a provider = adding an adapter + routing config entry; no cross-cutting change
+        Adding a provider = adding an adapter + routing table entry; no cross-cutting change
         FR-AIORCH-01: OpenRouter / Gemini / optional DeepSeek managed adapters
         Provider endpoint URL hardcoded (M-PROXY-01 / M-KEY-03)
         TLS required on all provider calls (TB-03)

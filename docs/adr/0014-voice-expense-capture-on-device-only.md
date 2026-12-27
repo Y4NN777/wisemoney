@@ -6,7 +6,7 @@
 | Date     | 2026-10-16 |
 | Diátaxis | Explanation |
 | Source   | Y4NN 2026-10-16 ("mettre voice capture pour éviter d'écrire à chaque fois"; "search to design better this feature"); research below; CONTRACT INV-EGR-01/02; ADR-0003 |
-| Binds    | `apps/web/src/components/CaptureSheet`; `apps/web/src/voice/` (set-up in `voice/setup/`, pack in `voice/pack/`); `apps/web/src/sw.ts`; `apps/web/vite.config.ts`; help topic for capture |
+| Binds    | `apps/web/src/ui/CaptureSheet`; `apps/web/src/voice/` (set-up in `voice/setup/`, pack in `voice/pack/`); `apps/web/src/sw.ts`; `apps/web/vite.config.ts`; help topic for capture |
 
 ## Context
 

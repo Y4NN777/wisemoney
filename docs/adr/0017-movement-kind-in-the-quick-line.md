@@ -6,7 +6,7 @@
 | Date     | 2026-11-01 |
 | Diátaxis | Explanation |
 | Source   | Y4NN 2026-11-01 ("how the system is going to detect whether it's a transfer, an income or an expense"); probe run 2026-11-01 on `apps/web/src/capture/quickEntry.ts`; ADR-0014; CONTRACT INV-EGR-01/02 |
-| Binds    | `apps/web/src/capture/quickEntry.ts` and its bank; `apps/web/src/components/CaptureSheet`; `docs/plans/2026-10-w3-voice-real-phone-test.md` |
+| Binds    | `apps/web/src/capture/quickEntry.ts` and its bank; `apps/web/src/ui/CaptureSheet`; `docs/plans/2026-10-w3-voice-real-phone-test.md` |
 | Amends   | ADR-0014 (the reader's output and where the quick line sits) |
 
 ## Context

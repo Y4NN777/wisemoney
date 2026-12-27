@@ -9,10 +9,10 @@
 //   - INV-PROXY-04: if all providers for a task type fail, the router returns an
 //     error; it never fabricates a response.
 //   - M-PROXY-01: provider endpoint URLs are hardcoded — no user-configurable URL
-//     fields. Routing config selects by name, not URL (SSRF prevention).
+//     fields. The routing table selects by name, not URL (SSRF prevention).
 //
 // Adding a provider: implement the Provider interface + add an adapter in this
-// package + add an entry to the routing config in routing.go. No cross-cutting change.
+// package + add an entry to taskRouting in router.go. No cross-cutting change.
 package provider
 
 import (

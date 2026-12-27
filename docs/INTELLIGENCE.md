@@ -13,7 +13,7 @@ section.
 |-------|--------------|---------------|------------------|------------------|
 | **Capture** | Turns one typed or spoken line into amount, direction, note, category | The phone | Yes, locally only | Everyone (typing); voice depends on the phone |
 | **Guidance** | Insights, recommendations, forecasts, pattern detection, assistant chat | The phone calls a provider | Redacted aggregates by default; raw only with BYO key and consent | Only people who saved a personal provider key |
-| **Learning** | WiseLearn tutor, WiseHelp in-app help | Vercel server functions | **Never** (closed request schema) | Everyone |
+| **Learning** | WiseLearn tutor, WiseHelp in-app help | Vercel server functions | **Never** on its own (only what the person types, or a picture attached in WiseHelp) | Everyone |
 | **Reminders and tips** | Due-date alerts, the Home line, the daily tip | The phone | Yes, locally only | Everyone |
 
 A layer is *perceived* only when the user can see its result. Capture and Learning are perceived
@@ -100,15 +100,16 @@ Two modes decide availability in `getAICapability()`:
   redacted aggregates are sent. **The edge is not deployed** and `VITE_EDGE_BASE_URL` is not set on
   Vercel, so this mode is off for everyone.
 
-If neither applies, `available` is false: the Assistant (reached from Settings) shows a setup notice with
-disabled buttons and the Home insight card never appears. The features work; most people never see them.
+If neither applies, `available` is false: the Assistant (reached from Settings) shows one card
+that points to WiseLearn and to Settings, and the Home insight card never appears. The features work; most people never see them.
 
 ## 4. Learning: the AI everyone already has
 
 WiseLearn (`/learn`) and WiseHelp (in-app help) call Vercel functions in `apps/web/api/learn` and
 `apps/web/api/help`. The server holds the model key (`LITERACY_GEMINI_API_KEY`), answers with Gemma,
 retrieves from the 77 lessons by `gemini-embedding-001` vectors (keyword search as fallback) and
-cites its source. The request schema is closed: no vault data can be sent (ADR-0013).
+cites its source. The request schemas are closed and the app adds nothing from the vault (ADR-0013). WiseHelp
+also accepts a picture the person attaches; the screen asks them to leave financial information out.
 
 The tip of the day on Home is a sentence of a lesson made shorter. Which one appears depends on the
 person's own figures, and that choice is made on the phone.

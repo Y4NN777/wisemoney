@@ -17,7 +17,7 @@
 - **Stack:** React + TypeScript PWA (Vite · service worker · Dexie/IndexedDB · Web
   Crypto AES-GCM · client-side event-sourcing) — **all domain logic is client-side**.
   Thin **Go** managed edge (net/http+chi · golang-jwt · x/crypto/argon2) doing
-  auth → rate-limit → AI provider routing/fan-out/fallback → response normalization.
+  auth → rate-limit → AI provider routing/fallback → response normalization.
   **Postgres** (auth + rate-limit metadata only — never financial data). Docker
   Compose, pinned, distroless Go image. BYO-key mode bypasses the edge entirely.
 - **Cognee namespace:** wisemoney
@@ -126,7 +126,8 @@
 - Choose and deploy the Go edge/Postgres hosting target, then point Vercel
   `VITE_EDGE_BASE_URL` at the deployed edge.
 - Add production CORS/security headers and PWA CSP before staging/production.
-- Add auth-route rate limiting before login is exposed to real users.
+- Rate-limit `/v1/auth/refresh` (register and login already are) and build password reset before login is exposed
+  to real users; make the provider order configurable (FR-AIORCH-03).
 - Replace ad hoc logging with structured logging before production.
 - Implement transaction-backed refresh rotation to close the concurrent
   double-issuance race.
@@ -158,8 +159,8 @@
   egresses. Mitigated by per-feature consent + redacted-default + disclosure; residual
   accepted by design. (THREAT_MODEL headline; ADR-0001.)
 - **[Mishmar]** Consent state lives in localStorage (unencrypted, user-clearable);
-  egress enforcement must be server-boundary in managed mode (structural payload cap
-  + signed consent assertion, FR-AUTH-06) and is client-side/user-as-principal in
+  egress enforcement must be server-boundary in managed mode (structural payload cap,
+  FR-AUTH-06) and is client-side/user-as-principal in
   BYO-key mode (INV-EGR-03 amended). (ADR-0008.)
 - **[Mishmar — MODELING residual]** IndexedDB plaintext index keys (timestamps,
   event types, entity-ref counts, period structure) leak *activity timing and volume*

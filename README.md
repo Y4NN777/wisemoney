@@ -28,7 +28,7 @@ Live at [wisemoney.y7labs.studio](https://wisemoney.y7labs.studio/). Current ver
 - **Capture fast:** one line ("taxi 2000", "Awa m'a remboursé 12 500") typed or dictated fills the
   amount, direction and note; several purchases in one line are saved one after the other.
 - **Learn:** WiseLearn answers money questions from 77 sourced lessons; WiseHelp explains the app.
-  Both work for everyone and never receive your financial data.
+  Both work for everyone, and the app never sends them anything from your space.
 - **Back up:** encrypted export and import, and closing a period into an archive.
 - **Optional AI guidance:** insights, recommendations, forecasts and pattern detection. These need
   your own provider key today; the built-in version waits on the managed service.

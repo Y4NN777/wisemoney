@@ -90,11 +90,11 @@ C4Component
 
   Container_Boundary(go_edge, "Go Managed Edge") {
 
-    Component(auth_service, "Auth Service", "Go, x/crypto/argon2, golang-jwt", "Email + password registration and login. Argon2id password hashing (memory >= 64 MiB, 3+ iterations, INV-AUTH-02). JWT issuance (15-min access token) and rotating refresh token. Password reset (128-bit random token, single-use, 15-min TTL). All routing decisions keyed on JWT sub claim only (M-AUTH-06).")
+    Component(auth_service, "Auth Service", "Go, x/crypto/argon2, golang-jwt", "Email + password registration and login. Argon2id password hashing (memory >= 64 MiB, 3+ iterations, INV-AUTH-02). JWT issuance (15-min access token) and rotating refresh token. All routing decisions keyed on JWT sub claim only (M-AUTH-06).")
 
     Component(rate_limiter, "Rate-Limiter", "Go, sync.Map / mutex-guarded", "Per-user token-bucket keyed exclusively on JWT sub claim. In-memory at current scale (tens-hundreds of users). Enforces per-user isolation (INV-AUTH-04). Redis is the documented scale-out path when per-instance state must be shared.")
 
-    Component(request_router, "Request Router", "Go, chi", "Authenticates (validates JWT signature and expiry, INV-AUTH-03) -> rate-limits -> selects provider and model for the task type via operator-configurable routing config -> dispatches. Owns concurrent fan-out and cross-provider fallback ordering. No client-supplied user ID trusted.")
+    Component(request_router, "Request Router", "Go, chi", "Authenticates (validates JWT signature and expiry, INV-AUTH-03) -> rate-limits -> selects provider and model for the task type from a fixed routing table -> dispatches. Tries providers one after another, in order. No client-supplied user ID trusted.")
 
     Component(payload_cap, "Structural Payload Cap", "Go, strict JSON validation", "Applied to every managed AI request before dispatch. Validates the exact aggregate-only schema and rejects full-only or unknown fields with HTTP 400. Client headers cannot elevate the ceiling.")
 
@@ -109,7 +109,7 @@ C4Component
   System_Ext(ai_providers, "Managed AI Providers", "OpenRouter / Gemini / optional DeepSeek.")
   Person_Ext(pwa_client, "PWA Client", "Sends JWT-authenticated AI requests.")
 
-  Rel(pwa_client, auth_service, "Register / login / password-reset / refresh-token rotation", "HTTPS TB-02")
+  Rel(pwa_client, auth_service, "Register / login / refresh-token rotation", "HTTPS TB-02")
   Rel(pwa_client, request_router, "JWT-authenticated AI request with egress-level header", "HTTPS TB-02")
   Rel(auth_service, postgres, "Read/write auth rows (Argon2id hashes, refresh tokens)", "TB-05")
   Rel(request_router, rate_limiter, "Check and debit per-user token bucket (keyed on JWT sub)")
