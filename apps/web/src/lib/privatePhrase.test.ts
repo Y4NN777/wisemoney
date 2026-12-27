@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ENGLISH_WORDS } from "@/data/phraseWords.en.ts";
 import { FRENCH_WORDS } from "@/data/phraseWords.fr.ts";
-import { askOneWord, isPhraseStrongEnough, phraseCandidates, suggestPhrase, tidyPhrase } from "./privatePhrase.ts";
+import { askOneWord, isPhraseStrongEnough, matchingPhrase, phraseCandidates, suggestPhrase, tidyPhrase } from "./privatePhrase.ts";
 
 const MIN_BITS = 40;
 
@@ -36,10 +36,19 @@ describe("suggested private phrase", () => {
 
   it("accepts four different words or a generated password, and refuses weak phrases", () => {
     expect(isPhraseStrongEnough("mangue tambour soleil panier")).toBe(true);
+    expect(isPhraseStrongEnough("forêt été l’eau aujourd’hui")).toBe(true);
     expect(isPhraseStrongEnough("xk7@Qm2vLp9#RtzWbn4")).toBe(true);
-    for (const weak of ["", "mangue", "a b c d", "mangue mangue mangue mangue", "aaaaaaaaaaaaaaaaaaaa", "deux mots"]) {
+    for (const weak of ["", "mangue", "a b c d", "mangue mangue mangue mangue", "aaaaaaaaaaaaaaaaaaaa", "deux mots", "ma vie en or", "1 2 3 4 5 6 7 8", "a b c d e f g h", "password12345678", "azertyuiopqsdfgh", "1234567890azerty"]) {
       expect(isPhraseStrongEnough(weak)).toBe(false);
     }
+  });
+
+  it("finds the form that opens, and stops there", async () => {
+    const tried: string[] = [];
+    const verify = (phrase: string) => { tried.push(phrase); return Promise.resolve(phrase === "Mangue Tambour"); };
+    expect(await matchingPhrase("Mangue  Tambour", verify)).toBe("Mangue Tambour");
+    expect(tried).toEqual(["Mangue  Tambour", "Mangue Tambour"]);
+    expect(await matchingPhrase("autre", verify)).toBeNull();
   });
 
   it("forgives stray spaces and capitals, after trying exactly what was typed", () => {

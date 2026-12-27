@@ -14,10 +14,10 @@ export type FirstSessionState = { completed: boolean; planLater: boolean };
 export type FirstSessionStep = "accounts" | "movement" | "plan" | "done";
 
 export const FIRST_SESSION_STEPS: readonly Exclude<FirstSessionStep, "done">[] = ["accounts", "movement", "plan"];
-const SETTING_ID = "firstSession";
+export const FIRST_SESSION_SETTING_ID = "firstSession";
 
 export async function loadFirstSessionState(masterKey: MasterKey): Promise<FirstSessionState | null> {
-  const record = await db.appSettings.get(SETTING_ID);
+  const record = await db.appSettings.get(FIRST_SESSION_SETTING_ID);
   if (record == null) return null;
   const plaintext = await open({ ciphertext: record.ciphertext, iv: record.iv }, masterKey);
   try {
@@ -36,7 +36,7 @@ export async function saveFirstSessionState(state: FirstSessionState, masterKey:
   } finally {
     plaintext.fill(0);
   }
-  await db.appSettings.put({ id: SETTING_ID, ciphertext: envelope.ciphertext, iv: envelope.iv });
+  await db.appSettings.put({ id: FIRST_SESSION_SETTING_ID, ciphertext: envelope.ciphertext, iv: envelope.iv });
 }
 
 type SnapshotSlice = Pick<FinancialStateSnapshot, "accounts" | "budgets" | "goals" | "plannedExpenses" | "recurringItems" | "debtCredits">;

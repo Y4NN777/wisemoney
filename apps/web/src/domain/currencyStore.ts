@@ -5,7 +5,7 @@ import type { Money } from "@/types/money.ts";
 import { convertMoney } from "@/types/money.ts";
 
 const DEFAULT_CURRENCY_STORAGE_KEY = "wisemoney_default_currency";
-const BASE_CURRENCY_SETTING_ID = "baseCurrency";
+export const BASE_CURRENCY_SETTING_ID = "baseCurrency";
 
 /** Product default for new vaults (UEMOA/XOF persona, PRD §3). Single source — do not inline. */
 export const DEFAULT_BASE_CURRENCY = "XOF";

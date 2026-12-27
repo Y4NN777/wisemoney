@@ -192,9 +192,9 @@
       },
       "own": {
         "title": "Écrivez votre phrase privée",
-        "why": "Quatre mots au moins.",
+        "why": "Quatre mots différents, de trois lettres au moins.",
         "again": "Écrivez-la encore une fois",
-        "weak": "Trop facile à deviner. Mettez quatre mots différents.",
+        "weak": "Trop facile à deviner. Mettez quatre mots différents, de trois lettres au moins.",
         "different": "Ce n’est pas la même phrase.",
         "open": "Ouvrir",
         "suggest": "Proposer une phrase"

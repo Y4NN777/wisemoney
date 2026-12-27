@@ -14,9 +14,11 @@ import { toast } from "sonner";
 import {
   disableWebAuthnUnlock,
   enableWebAuthnUnlock,
+  verifyPassphrase,
   hasWebAuthnUnlock,
   isWebAuthnAvailable,
 } from "../../crypto/keyManagement.ts";
+import { matchingPhrase } from "@/lib/privatePhrase.ts";
 import { DEVICE_UNLOCK_QUERY_KEY } from "../../components/DeviceUnlockOffer/index.tsx";
 
 export default function DevicesSection() {
@@ -109,7 +111,7 @@ function DeviceUnlockRow() {
     setSubmitting(true);
     void (async () => {
       try {
-        await enableWebAuthnUnlock(passphrase);
+        await enableWebAuthnUnlock((await matchingPhrase(passphrase, verifyPassphrase)) ?? passphrase);
         setPassphrase("");
         setEnabling(false);
         toast.success(t("settings.devices.deviceUnlock.enabledToast"));

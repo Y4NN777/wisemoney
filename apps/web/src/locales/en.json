@@ -192,9 +192,9 @@
       },
       "own": {
         "title": "Write your private passphrase",
-        "why": "At least four words.",
+        "why": "Four different words, three letters or more.",
         "again": "Write it once more",
-        "weak": "Too easy to guess. Use four different words.",
+        "weak": "Too easy to guess. Use four different words of three letters or more.",
         "different": "That is not the same phrase.",
         "open": "Open",
         "suggest": "Suggest a phrase"

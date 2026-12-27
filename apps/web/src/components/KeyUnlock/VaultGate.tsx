@@ -12,13 +12,12 @@ import { importJSON } from "../../exportImport/index.ts";
 import { useQueryClient } from "@tanstack/react-query";
 import { MasterKeyContext, VaultActionsContext } from "../../lib/masterKeyContext.ts";
 import { clearCachedMasterKey, getCachedMasterKey, setCachedMasterKey } from "../../lib/vaultUnlocked.ts";
-import { phraseCandidates } from "../../lib/privatePhrase.ts";
+import { createSpace } from "../../lib/createSpace.ts";
+import { matchingPhrase } from "../../lib/privatePhrase.ts";
 import { recordPassphraseUnlock } from "../../lib/deviceUnlockOffer.ts";
 import { isStandaloneDisplayMode } from "../../lib/displayMode.ts";
 import { writeVaultHint } from "../../lib/vaultHint.ts";
-import { saveFirstSessionState } from "../../firstSession/firstSession.ts";
-import { createAccount, seedDefaultCategories } from "../../pillars/state/index.ts";
-import { setStoredBaseCurrency } from "../../domain/currencyStore.ts";
+import { seedDefaultCategories } from "../../pillars/state/index.ts";
 import { ArrowLeft, ArrowRight, LockOpen, Upload } from "lucide-react";
 import { Button } from "../../components/ui/button.tsx";
 import { Input } from "../../components/ui/input.tsx";
@@ -76,23 +75,6 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
     setMasterKey(mk);
     setCachedMasterKey(mk);
     setFlow("app");
-  };
-
-  const createSpace = async (passphrase: string, currency: string) => {
-    const mk = await setupMasterKey(passphrase);
-    // A fresh space starts with one account in the setup language, so Home never reads
-    // "0 accounts" and the first movement has somewhere to go (onboarding rethink, 2026-09-25).
-    await setStoredBaseCurrency(currency, mk);
-    await createAccount({
-      name: t("captureSheet.cashName"),
-      type: "cash",
-      initialBalance: { minorUnits: 0, currency },
-      masterKey: mk,
-    });
-    // A new space starts its guided first session; spaces without this record (created
-    // before it existed, or restored from an older backup) are never forced through it.
-    await saveFirstSessionState({ completed: false, planLater: false }, mk);
-    await openVault(mk);
   };
 
   const lockVault = () => {
@@ -180,7 +162,7 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
     );
   } else if (flow === "setup") {
     content = (
-      <SetupFlow onBack={() => setFlow("landing")} onCreate={createSpace} />
+      <SetupFlow onBack={() => setFlow("landing")} onCreate={(passphrase, currency) => createSpace({ passphrase, currency, accountName: t("captureSheet.cashName"), open: openVault })} />
     );
   } else if (flow === "unlock-passphrase") {
     content = (
@@ -449,10 +431,7 @@ function PassphraseUnlock({ onBack, onUnlock, error, setError }: PassphraseUnloc
     setSubmitting(true);
     void (async () => {
       try {
-        let opening: string | null = null;
-        for (const candidate of phraseCandidates(passphrase)) {
-          if (await verifyPassphrase(candidate)) { opening = candidate; break; }
-        }
+        const opening = await matchingPhrase(passphrase, verifyPassphrase);
         if (opening == null) {
           setError(t("keyUnlock.unlock.errors.incorrectPassphrase"));
           setSubmitting(false);

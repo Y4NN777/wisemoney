@@ -4,10 +4,12 @@ import { FRENCH_WORDS } from "@/data/phraseWords.fr.ts";
 /** Four words out of more than a thousand: over 40 bits, behind Argon2id. */
 export const PHRASE_WORD_COUNT = 4;
 const CHECK_CHOICES = 3;
-/** A phrase of one's own: four different words, or one long generated password. */
-const OWN_PHRASE_MIN_LENGTH = 14;
+/** A phrase of one's own: four different words of three letters or more, or a generated password. */
+const OWN_WORD = /^\p{L}[\p{L}’'-]{2,}$/u;
 const GENERATED_MIN_LENGTH = 16;
 const GENERATED_MIN_DISTINCT = 10;
+const CHARACTER_KINDS = [/\p{Ll}/u, /\p{Lu}/u, /\d/, /[^\p{L}\d\s]/u];
+const GENERATED_MIN_KINDS = 3;
 const UINT32_RANGE = 2 ** 32;
 
 /** A uniform integer below `max` from the browser's secure generator (values that would skew it are redrawn). */
@@ -52,13 +54,23 @@ export function tidyPhrase(typed: string): string {
 
 export function isPhraseStrongEnough(typed: string): boolean {
   const phrase = tidyPhrase(typed);
-  const words = new Set(phrase.toLowerCase().split(" "));
-  if (words.size >= PHRASE_WORD_COUNT && phrase.length >= OWN_PHRASE_MIN_LENGTH) return true;
-  return phrase.length >= GENERATED_MIN_LENGTH && new Set(phrase).size >= GENERATED_MIN_DISTINCT;
+  const words = new Set(phrase.toLowerCase().split(" ").filter((word) => OWN_WORD.test(word)));
+  if (words.size >= PHRASE_WORD_COUNT) return true;
+  return phrase.length >= GENERATED_MIN_LENGTH
+    && new Set(phrase).size >= GENERATED_MIN_DISTINCT
+    && CHARACTER_KINDS.filter((kind) => kind.test(phrase)).length >= GENERATED_MIN_KINDS;
 }
 
 /** What to try when opening: exactly what was typed, then without stray spaces, then without capitals. */
 export function phraseCandidates(typed: string): string[] {
   const tidy = tidyPhrase(typed);
   return [...new Set([typed, tidy, tidy.toLowerCase()])];
+}
+
+/** The form of the typed phrase that opens the space, or null when none does. */
+export async function matchingPhrase(typed: string, verify: (phrase: string) => Promise<boolean>): Promise<string | null> {
+  for (const candidate of phraseCandidates(typed)) {
+    if (await verify(candidate)) return candidate;
+  }
+  return null;
 }

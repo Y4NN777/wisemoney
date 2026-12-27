@@ -63,7 +63,8 @@ try {
   await page.getByRole("banner").getByRole("link", { name: "Settings", exact: true }).click();
   await page.getByText("Security and session", { exact: true }).click();
   await page.getByRole("button", { name: "Turn on device unlock", exact: true }).click();
-  await page.getByLabel("Private passphrase", { exact: true }).fill(passphrase);
+  // The space a phone keyboard adds after a word is forgiven here as on the unlock screen.
+  await page.getByLabel("Private passphrase", { exact: true }).fill(`${passphrase} `);
   await page.getByRole("button", { name: "Turn on", exact: true }).click();
   await page.getByRole("button", { name: "Turn off device unlock", exact: true }).waitFor({ timeout: 30_000 });
 

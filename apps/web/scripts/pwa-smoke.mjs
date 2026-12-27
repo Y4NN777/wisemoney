@@ -86,6 +86,17 @@ try {
   assert.equal(picture.running, 0, "reduced motion did not stop the demonstration");
   assert.deepEqual(await stillPicture(), picture, "the hare moves under reduced motion");
   assert.equal(await reducedMotionPage.getByRole("button", { name: "Pause the animation", exact: true }).count(), 0, "a still picture offers a pause button");
+  // Pages enter with an animation; it must not play when less motion is asked for.
+  const pageEntrance = async () => await reducedMotionPage.evaluate(() => {
+    const page = document.body.appendChild(document.createElement("div"));
+    page.className = "route-transition";
+    const name = getComputedStyle(page).animationName;
+    page.remove();
+    return name;
+  });
+  assert.equal(await pageEntrance(), "none", "reduced motion did not stop the entrance animation of pages");
+  await reducedMotionPage.emulateMedia({ reducedMotion: "no-preference" });
+  assert.notEqual(await pageEntrance(), "none", "the page entrance check no longer checks anything");
   await reducedMotionContext.close();
 
   for (const device of [
@@ -386,6 +397,7 @@ try {
   await appPage.getByRole("link", { name: "Dashboard", exact: true }).click();
   await appPage.getByRole("region", { name: "Your money at a glance", exact: true }).waitFor();
   // The header's help button opens the WiseHelp panel.
+  assert.equal(await appPage.getByRole("banner").getByRole("combobox").count(), 0, "the app header still carries a language picker");
   assert.equal(await appPage.getByRole("banner").getByRole("button", { name: /^(FR|EN), / }).count(), 0, "the app header still carries a language picker");
   assert.equal(await appPage.getByRole("banner").getByRole("button", { name: /Install/ }).count(), 0, "the app header still carries an install button");
   await appPage.getByRole("banner").getByRole("button", { name: "Open WiseHelp", exact: true }).click();
