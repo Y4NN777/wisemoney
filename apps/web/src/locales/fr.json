@@ -153,7 +153,8 @@
       "errors": {
         "passphraseRequired": "Écrivez votre phrase privée.",
         "incorrectPassphrase": "Ce n’est pas la bonne phrase.",
-        "unlockFailed": "Échec du déverrouillage"
+        "unlockFailed": "Échec du déverrouillage",
+        "otherRecoveryKey": "C’est une clé de secours, mais pas celle de cet espace."
       },
       "deviceUnlockHint": "Utilisez le déverrouillage de cet appareil.",
       "usePassphrase": "Utiliser ma phrase privée",
@@ -162,7 +163,8 @@
         "notConfigured": "Le déverrouillage de l’appareil n’est pas activé sur cet appareil",
         "failed": "Échec du déverrouillage de l'appareil"
       },
-      "alreadyHere": "Un espace existe déjà sur cet appareil. Ouvrez-le avec sa phrase."
+      "alreadyHere": "Un espace existe déjà sur cet appareil. Ouvrez-le avec sa phrase.",
+      "recoveryKeyPasted": "C’est votre clé de secours. Choisissez une nouvelle phrase."
     },
     "back": "Retour",
     "backToOverview": "Retour à la présentation",
@@ -181,7 +183,8 @@
         "why": "Elle ouvre WiseMoney. Notez-la ou copiez-la en lieu sûr.",
         "others": "D’autres mots",
         "own": "Écrire une phrase",
-        "noted": "C’est noté"
+        "noted": "C’est noté",
+        "copy": "Copier la phrase"
       },
       "check": {
         "first": "Quel est le premier mot ?",
@@ -1646,6 +1649,7 @@
       "create": "Créer une clé de secours",
       "replace": "Remplacer la clé"
     },
-    "active": "Elle marche une fois copiée, téléchargée ou notée. Avec cet appareil, elle ouvre votre espace."
+    "active": "Elle marche une fois copiée, téléchargée ou notée. Avec cet appareil, elle ouvre votre espace.",
+    "copy": "Copier la clé"
   }
 }

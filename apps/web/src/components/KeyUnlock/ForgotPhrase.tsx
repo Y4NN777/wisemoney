@@ -20,6 +20,8 @@ type Stage =
   | { name: "erase" };
 
 type ForgotPhraseProps = {
+  /** A recovery key already shown to open this space: only the new phrase is left to choose. */
+  recoveryCode?: string | undefined;
   onBack: () => void;
   onRetry: () => void;
   /** Opens the space once a new phrase is in place. */
@@ -31,9 +33,9 @@ type ForgotPhraseProps = {
 };
 
 /** The ways back in that exist on this device, then a new phrase; erasing stays the last resort. */
-export default function ForgotPhrase({ onBack, onRetry, onUnlock, onChangedOnly, onErase }: ForgotPhraseProps) {
+export default function ForgotPhrase({ recoveryCode, onBack, onRetry, onUnlock, onChangedOnly, onErase }: ForgotPhraseProps) {
   const { t } = useTranslation();
-  const [stage, setStage] = useState<Stage>({ name: "ways" });
+  const [stage, setStage] = useState<Stage>(recoveryCode == null ? { name: "ways" } : { name: "newPhrase", source: { kind: "recoveryKey", code: recoveryCode } });
   const [ways, setWays] = useState<{ device: boolean; recoveryKey: boolean } | "unreadable" | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);

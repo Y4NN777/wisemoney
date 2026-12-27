@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import {
   openWithPassphrase,
+  recoveryKeyOpens,
   setupMasterKey,
   unwrapMasterKeyWithWebAuthn,
 } from "../../crypto/keyManagement.ts";
@@ -12,6 +13,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { MasterKeyContext, VaultActionsContext } from "../../lib/masterKeyContext.ts";
 import { clearCachedMasterKey, getCachedMasterKey, setCachedMasterKey } from "../../lib/vaultUnlocked.ts";
 import { createSpace } from "../../lib/createSpace.ts";
+import { readRecoveryCode } from "../../crypto/recoveryCode.ts";
 import { isPhraseStrongEnough, phraseCandidates, tidyPhrase } from "../../lib/privatePhrase.ts";
 import { recordPassphraseUnlock } from "../../lib/deviceUnlockOffer.ts";
 import { isStandaloneDisplayMode } from "../../lib/displayMode.ts";
@@ -62,6 +64,8 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
   const [flow, setFlow] = useState<Flow>("loading");
   const [error, setError] = useState<string | null>(null);
   const [masterKey, setMasterKey] = useState<MasterKey | null>(null);
+  /** A recovery key pasted where the phrase goes. */
+  const [recoveryCode, setRecoveryCode] = useState<string | undefined>(undefined);
   const [vaultUnlockFlow, setVaultUnlockFlow] = useState<"setup" | "unlock-passphrase" | "unlock-webauthn">("setup");
 
   useEffect(() => {
@@ -168,7 +172,7 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
     }
   };
 
-  const forgot = () => { setError(null); setFlow("forgot"); };
+  const forgot = (code?: string) => { setError(null); setRecoveryCode(code); setFlow("forgot"); };
 
   const start = () => setFlow(vaultUnlockFlow);
   // Restore is for a device with no space; with one, the link is not shown and a stale request is ignored.
@@ -212,15 +216,16 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
   } else if (flow === "unlock-passphrase") {
     content = (
       <PassphraseUnlock
+        onRecoveryKey={(code) => { forgot(code); toast(t("keyUnlock.unlock.recoveryKeyPasted")); }}
         onBack={() => setFlow("landing")}
-        onForgot={forgot}
+        onForgot={() => forgot()}
         onUnlock={openVault}
         error={error}
         setError={setError}
       />
     );
   } else if (flow === "forgot") {
-    content = <ForgotPhrase onBack={() => setFlow("landing")} onRetry={() => setFlow(vaultUnlockFlow)} onUnlock={openVault} onChangedOnly={() => void goToExistingSpace(t("keyUnlock.forgot.changed"))} onErase={eraseAndStartOver} />;
+    content = <ForgotPhrase recoveryCode={recoveryCode} onBack={() => setFlow("landing")} onRetry={() => setFlow(vaultUnlockFlow)} onUnlock={openVault} onChangedOnly={() => void goToExistingSpace(t("keyUnlock.forgot.changed"))} onErase={eraseAndStartOver} />;
   } else if (flow === "unlock-webauthn") {
     content = (
       <WebAuthnUnlock
@@ -375,6 +380,8 @@ function AppShell({ masterKey, onLock, children }: AppShellProps) {
 }
 
 type PassphraseUnlockProps = {
+  /** The recovery key of this space was given instead of the phrase. */
+  onRecoveryKey: (code: string) => void;
   onBack: () => void;
   onForgot: () => void;
   onUnlock: (masterKey: MasterKey) => Promise<void>;
@@ -382,7 +389,7 @@ type PassphraseUnlockProps = {
   setError: (e: string | null) => void;
 };
 
-function PassphraseUnlock({ onBack, onForgot, onUnlock, error, setError }: PassphraseUnlockProps) {
+function PassphraseUnlock({ onRecoveryKey, onBack, onForgot, onUnlock, error, setError }: PassphraseUnlockProps) {
   const { t } = useTranslation();
   const [passphrase, setPassphrase] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -397,6 +404,12 @@ function PassphraseUnlock({ onBack, onForgot, onUnlock, error, setError }: Passp
     setSubmitting(true);
     void (async () => {
       try {
+        // The key is copied right after the phrase at setup, so it is often what gets pasted here.
+        if (await readRecoveryCode(passphrase) != null) {
+          if (await recoveryKeyOpens(passphrase)) onRecoveryKey(passphrase);
+          else setError(t("keyUnlock.unlock.errors.otherRecoveryKey"));
+          return;
+        }
         let masterKey: MasterKey | null = null;
         for (const candidate of phraseCandidates(passphrase)) masterKey ??= await openWithPassphrase(candidate);
         if (masterKey == null) {

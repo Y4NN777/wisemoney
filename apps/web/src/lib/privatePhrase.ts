@@ -61,10 +61,17 @@ export function isPhraseStrongEnough(typed: string): boolean {
     && CHARACTER_KINDS.filter((kind) => kind.test(phrase)).length >= GENERATED_MIN_KINDS;
 }
 
-/** What to try when opening: exactly what was typed, then without stray spaces, then without capitals. */
+const WORD = /\p{L}[\p{L}’'-]*/gu;
+
+/**
+ * What to try when opening: exactly what was typed, then without stray spaces, then without capitals,
+ * then only its words (a phrase copied with its numbers, or written with commas).
+ */
 export function phraseCandidates(typed: string): string[] {
   const tidy = tidyPhrase(typed);
-  return [...new Set([typed, tidy, tidy.toLowerCase()])];
+  const lower = tidy.toLowerCase();
+  const words = (lower.match(WORD) ?? []).join(" ");
+  return [...new Set([typed, tidy, lower, ...(words === "" ? [] : [words])])];
 }
 
 /** The form of the typed phrase that opens the space, or null when none does. */

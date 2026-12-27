@@ -153,7 +153,8 @@
       "errors": {
         "passphraseRequired": "Passphrase is required",
         "incorrectPassphrase": "Incorrect passphrase",
-        "unlockFailed": "Unlock failed"
+        "unlockFailed": "Unlock failed",
+        "otherRecoveryKey": "This is a recovery key, but not the one for this space."
       },
       "deviceUnlockHint": "Use this device’s screen lock.",
       "usePassphrase": "Use my private passphrase",
@@ -162,7 +163,8 @@
         "notConfigured": "Device unlock is not set up on this device",
         "failed": "Device unlock failed"
       },
-      "alreadyHere": "This device already has a space. Open it with its passphrase."
+      "alreadyHere": "This device already has a space. Open it with its passphrase.",
+      "recoveryKeyPasted": "This is your recovery key. Choose a new passphrase."
     },
     "back": "Back",
     "backToOverview": "Back to overview",
@@ -181,7 +183,8 @@
         "why": "It opens WiseMoney. Write it down or copy it somewhere safe.",
         "others": "Other words",
         "own": "Write my own",
-        "noted": "I wrote it down"
+        "noted": "I wrote it down",
+        "copy": "Copy the passphrase"
       },
       "check": {
         "first": "What is the first word?",
@@ -1646,6 +1649,7 @@
       "create": "Create a recovery key",
       "replace": "Replace the key"
     },
-    "active": "It works once copied, downloaded or written down. With this device, it opens your space."
+    "active": "It works once copied, downloaded or written down. With this device, it opens your space.",
+    "copy": "Copy the key"
   }
 }

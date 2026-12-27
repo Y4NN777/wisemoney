@@ -56,4 +56,8 @@ describe("suggested private phrase", () => {
     expect(phraseCandidates("Mangue  Tambour ")).toEqual(["Mangue  Tambour ", "Mangue Tambour", "mangue tambour"]);
     expect(phraseCandidates("mangue tambour")).toEqual(["mangue tambour"]);
   });
+
+  it.each(["1\nmangue\n2\ntambour", "1. Mangue 2. Tambour", "mangue, tambour", "« mangue tambour »"])("finds the words in %j", (pasted) => {
+    expect(phraseCandidates(pasted)).toContain("mangue tambour");
+  });
 });

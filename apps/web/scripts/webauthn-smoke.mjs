@@ -184,6 +184,13 @@ try {
   // Second way back: the recovery key, refused when wrong, read from its file.
   const thirdPhrase = "third window market candle";
   const passingPhrase = "passing garden silver bridge";
+  // Pasted where the phrase goes, the key is recognised and leads straight to a new phrase.
+  await page.goto(baseURL, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Use my private passphrase", exact: true }).click();
+  await page.getByLabel("Private passphrase", { exact: true }).fill(recoveryKey);
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByText("This is your recovery key. Choose a new passphrase.", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Write my own", exact: true }).waitFor();
   await toForgot();
   await page.getByRole("button", { name: "I have my recovery key", exact: true }).click();
   await page.getByLabel("Paste or type the key", { exact: true }).fill(recoveryKey.replace(/^./, (first) => (first === "2" ? "3" : "2")));

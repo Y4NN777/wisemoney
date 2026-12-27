@@ -47,7 +47,7 @@ export default function RecoveryKeyCard({ prepared, onDone, onLater }: RecoveryK
     <div>
       <div className="woven-foot mb-4 overflow-hidden rounded-[18px] bg-(--indigo) px-5 pb-4 pt-6 text-white">
         <p aria-label={t("recoveryKey.title")} className="mb-2 font-mono text-lg font-bold leading-relaxed tracking-wide [overflow-wrap:anywhere]">{prepared.code}</p>
-        <CopyButton text={prepared.code} onCopied={() => void keep()} />
+        <CopyButton text={prepared.code} label={t("recoveryKey.copy")} onCopied={() => void keep()} />
       </div>
       {failed && <p role="alert" className="mb-3 font-semibold text-destructive">{t("recoveryKey.failed")}</p>}
       {kept ? (

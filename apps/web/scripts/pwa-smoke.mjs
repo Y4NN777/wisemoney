@@ -286,7 +286,7 @@ try {
   assert.notDeepEqual(words, firstWords, "Other words kept the same phrase");
   const passphrase = words.join(" ");
   await appContext.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
-  await appPage.getByRole("button", { name: "Copy", exact: true }).click();
+  await appPage.getByRole("button", { name: "Copy the passphrase", exact: true }).click();
   await appPage.getByRole("button", { name: "Copied", exact: true }).waitFor();
   assert.equal(await appPage.evaluate(async () => await navigator.clipboard.readText()), passphrase, "Copy did not put the phrase on the clipboard");
   await appPage.screenshot({ path: `${outputDir}/setup-phrase.png`, fullPage: true });

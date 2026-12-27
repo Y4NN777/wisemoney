@@ -76,7 +76,7 @@ export default function PhraseSteps({ step, onBack, onChosen, failedMessage }: P
             <li key={word}><span aria-hidden="true" className="inline-block w-5 text-[13px] font-medium text-white/80">{index + 1}</span>{word}</li>
           ))}
         </ol>
-        <CopyButton text={words.join(" ")} />
+        <CopyButton text={words.join(" ")} label={t("keyUnlock.setup.phrase.copy")} />
         </div>
         <div className="mb-3 flex flex-wrap justify-between gap-x-4">
           <TextButton onClick={() => setWords(suggestPhrase(language))}>{t("keyUnlock.setup.phrase.others")}</TextButton>

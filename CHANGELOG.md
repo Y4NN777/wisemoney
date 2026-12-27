@@ -33,7 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Creating a space** — one thing per screen: the currency, then a private
   passphrase of four suggested words to write down, then one word to tap back.
   The four words can be copied.
-  Writing your own stays possible. Opening forgives stray spaces and capitals.
+  Writing your own stays possible. Opening forgives stray spaces, capitals, numbers and commas; a
+  recovery key pasted there is recognised and leads to choosing a new passphrase.
 - **To get started** — after the setup, Home asks for three things, one at a time:
   where your money is (cash, mobile money, bank: one tap each, the amount if you
   know it), a first expense, a first budget. The hare acts each one out. It
