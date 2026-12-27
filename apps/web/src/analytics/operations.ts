@@ -136,17 +136,6 @@ export function summarizeMonthlyActivity(input: MonthlyActivityInput): MonthlyAc
   };
 }
 
-export function operationCashTotals(operations: readonly FinancialOperation[], currency: string): { income: number; expenses: number; net: number } {
-  const summary = summarizeMonthlyActivity({
-    operations,
-    start: 0,
-    end: Number.MAX_SAFE_INTEGER,
-    accountId: null,
-    displayCurrency: currency,
-  });
-  return { income: summary.received.minorUnits, expenses: summary.spent.minorUnits, net: summary.difference.minorUnits };
-}
-
 export function groupOperationsByLocalDay(operations: readonly FinancialOperation[]): Array<{ day: string; operations: FinancialOperation[] }> {
   const groups = new Map<string, FinancialOperation[]>();
   for (const operation of operations) {

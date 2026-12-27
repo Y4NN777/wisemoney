@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { FinancialStateSnapshot, TransactionDisplay } from "../domain/financialState.ts";
+import type { FinancialStateSnapshot } from "../domain/financialState.ts";
 import {
   selectAccountDistribution,
   selectAccountOperations,
-  selectAccountTransactions,
   selectAvailableAfterCommitments,
   selectBalanceTimeline,
   selectCashFlowTimeline,
@@ -12,19 +11,6 @@ import {
   selectUpcomingCommitments,
 } from "./dashboard.ts";
 import type { FinancialOperation } from "../domain/financialOperations.ts";
-
-function transaction(overrides: Partial<TransactionDisplay> & Pick<TransactionDisplay, "id" | "timestamp" | "direction">): TransactionDisplay {
-  return {
-    accountId: "account",
-    categoryId: "category",
-    amount: { minorUnits: 100, currency: "XOF" },
-    displayAmount: { minorUnits: 100, currency: "XOF" },
-    note: "",
-    tags: [],
-    merchant: "",
-    ...overrides,
-  };
-}
 
 function snapshot(overrides: Partial<FinancialStateSnapshot> = {}): FinancialStateSnapshot {
   return {
@@ -119,17 +105,6 @@ describe("dashboard analytics", () => {
     ], { start: 1, end: 10 }, 2);
     expect(points[0]?.balance).toBe(5_000);
     expect(points.at(-1)?.balance).toBe(6_000);
-  });
-
-  it("scopes native transaction values to one account without mutating the source", () => {
-    const source = [
-      transaction({ id: "cash", timestamp: 1, direction: "expense", accountId: "cash", amount: { minorUnits: 500, currency: "XOF" }, displayAmount: { minorUnits: 1, currency: "EUR" } }),
-      transaction({ id: "bank", timestamp: 2, direction: "income", accountId: "bank" }),
-    ];
-    const result = selectAccountTransactions(source, "cash");
-    expect(result.map((item) => item.id)).toEqual(["cash"]);
-    expect(result[0]?.displayAmount).toEqual({ minorUnits: 500, currency: "XOF" });
-    expect(source[0]?.displayAmount).toEqual({ minorUnits: 1, currency: "EUR" });
   });
 
   it("keeps incoming and outgoing transfers in a selected account operation scope", () => {

@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   CURRENT_RELEASE,
-  getProductRelease,
   getReleaseContent,
   PRODUCT_RELEASES,
   PRODUCT_VERSION,
   resolveReleaseLocale,
 } from "./releaseNotes.ts";
-import { isUpdatesPath, releaseAnchor } from "./navigation.ts";
+import { releaseAnchor } from "./navigation.ts";
 
 const SEMVER = /^\d+\.\d+\.\d+$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -16,7 +15,6 @@ describe("product release notes", () => {
   it("keeps the current version as the first release", () => {
     expect(PRODUCT_RELEASES.length).toBeGreaterThan(0);
     expect(PRODUCT_VERSION).toBe(CURRENT_RELEASE.version);
-    expect(getProductRelease(PRODUCT_VERSION)).toBe(CURRENT_RELEASE);
   });
 
   it("uses unique semantic versions in newest-first order", () => {
@@ -36,7 +34,7 @@ describe("product release notes", () => {
       expect(french.title.trim()).not.toBe("");
       expect(english.title.trim()).not.toBe("");
       expect(french.highlights.map(({ id }) => id)).toEqual(english.highlights.map(({ id }) => id));
-      // The notes stay a short list of titles (Y4NN, 2026-10-05: "too much info, even I do not want to read").
+      // The notes stay a short list of titles a longer page was not read.
       expect(french.highlights.length).toBeLessThanOrEqual(6);
       for (const { title } of [...french.highlights, ...english.highlights]) {
         expect(title.trim().length).toBeGreaterThan(0);
@@ -51,10 +49,7 @@ describe("product release notes", () => {
     expect(resolveReleaseLocale("de-DE")).toBe("en");
   });
 
-  it("recognizes the public route and creates stable version anchors", () => {
-    expect(isUpdatesPath("/updates")).toBe(true);
-    expect(isUpdatesPath("/updates/")).toBe(true);
-    expect(isUpdatesPath("/help")).toBe(false);
+  it("creates stable version anchors", () => {
     expect(releaseAnchor("1.0.0")).toBe("v1.0.0");
   });
 });

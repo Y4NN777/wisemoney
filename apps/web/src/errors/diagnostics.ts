@@ -92,8 +92,3 @@ export function repeatedLocalFault(now = Date.now()): AppFaultCode | null {
   }
   return null;
 }
-
-export function resetLocalDiagnostics(storage: Pick<Storage, "setItem"> | null = typeof localStorage === "undefined" ? null : localStorage): void {
-  try { storage?.setItem(DIAGNOSTICS_KEY, "[]"); } catch { /* Local storage may be unavailable. */ }
-  if (typeof window !== "undefined") window.dispatchEvent(new Event(DIAGNOSTICS_CHANGED_EVENT));
-}

@@ -1,3 +1,9 @@
+/**
+ * Literacy course v1 (ADR-0013, research logs of 2026-10-03). Every lesson was written from cited
+ * sources, never from model knowledge: docs/literacy/course-v1.md lists them and
+ * docs/literacy/evidence-v1.md traces each claim. The lesson files, the path and the source
+ * registry are generated from content/literacy/area-*.json by tools/literacy/assemble.py.
+ */
 // Reached by the Vercel functions in api/: relative imports here must use .js specifiers (api/serverGraph.test.ts).
 import { LITERACY_UNITS_EN } from "./corpus.en.js";
 import { LITERACY_UNITS_FR } from "./corpus.fr.js";
@@ -5,14 +11,6 @@ import { LITERACY_PATH } from "./path.js";
 
 export { LITERACY_SOURCES, type LiteracySource } from "./sources.js";
 export { LITERACY_PATH };
-
-/**
- * Literacy course v1 (ADR-0013, research logs of 2026-10-03). Every lesson was written from cited
- * sources, never from model knowledge: docs/literacy/course-v1.md lists them and
- * docs/literacy/evidence-v1.md traces each claim. The lesson files, the path and the source
- * registry are generated from content/literacy/area-*.json by tools/literacy/assemble.py.
- */
-export const LITERACY_CORPUS_VERSION = "1.0.0-2026-10-03";
 
 export type LiteracyLocale = "en" | "fr";
 

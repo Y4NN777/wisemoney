@@ -1,4 +1,4 @@
-import type { FinancialStateSnapshot, MoneyDTO, TransactionDisplay } from "../domain/financialState.ts";
+import type { FinancialStateSnapshot, MoneyDTO } from "../domain/financialState.ts";
 import type { FinancialOperation } from "../domain/financialOperations.ts";
 import { operationAmountForAccount, operationEffect } from "./operations.ts";
 
@@ -64,30 +64,6 @@ function boundedRange(range: DateRange): DateRange {
 function percentage(part: number, total: number): number {
   if (total <= 0) return 0;
   return Math.round((part / total) * 10_000) / 100;
-}
-
-export function selectPeriodTransactions(
-  transactions: readonly TransactionDisplay[],
-  range: DateRange,
-): TransactionDisplay[] {
-  const validRange = boundedRange(range);
-  return transactions.filter(
-    (transaction) => transaction.timestamp >= validRange.start && transaction.timestamp <= validRange.end,
-  );
-}
-
-/**
- * Narrows the transaction projection to one account and presents native values
- * in that account's currency. The original projection remains untouched.
- */
-export function selectAccountTransactions(
-  transactions: readonly TransactionDisplay[],
-  accountId: string | null,
-): TransactionDisplay[] {
-  if (accountId == null) return [...transactions];
-  return transactions
-    .filter((transaction) => transaction.accountId === accountId)
-    .map((transaction) => ({ ...transaction, displayAmount: transaction.amount }));
 }
 
 /** Keeps both sides of internal transfers when an account is selected. */

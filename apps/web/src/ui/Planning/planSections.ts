@@ -104,7 +104,3 @@ export function selectPlanSections(snapshot: FinancialStateSnapshot, limit = PLA
   };
   return PLAN_SECTION_ORDER.map((id) => sections[id]);
 }
-
-export function isPlanSectionEmpty(section: PlanSection): boolean {
-  return section.count === 0;
-}

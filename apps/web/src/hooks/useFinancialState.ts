@@ -392,16 +392,6 @@ export function useTransactionsInRange(start: number, end: number) {
   });
 }
 
-export function useFinancialOperationsInRange(start: number, end: number) {
-  const masterKey = useMasterKey();
-  const scope = masterKeyScope(masterKey);
-  return useQuery({
-    queryKey: ["financialOperations", scope, start, end],
-    queryFn: () => readFinancialOperationsInRange(start, end, masterKey),
-    staleTime: 30_000,
-  });
-}
-
 export function useFinancialOperations(options: { enabled?: boolean } = {}) {
   const masterKey = useMasterKey();
   const scope = masterKeyScope(masterKey);

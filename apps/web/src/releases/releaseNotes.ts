@@ -31,7 +31,3 @@ export function resolveReleaseLocale(language: string): ReleaseLocale {
 export function getReleaseContent(release: ProductRelease, language: string): ProductReleaseContent {
   return release.content[resolveReleaseLocale(language)];
 }
-
-export function getProductRelease(version: string): ProductRelease | undefined {
-  return PRODUCT_RELEASES.find((release) => release.version === version);
-}

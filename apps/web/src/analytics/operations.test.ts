@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FinancialOperation } from "../domain/financialOperations.ts";
-import { filterFinancialOperations, groupOperationsByLocalDay, operationAmountForAccount, operationCashTotals, operationEffect, summarizeMonthlyActivity } from "./operations.ts";
+import { filterFinancialOperations, groupOperationsByLocalDay, operationAmountForAccount, operationEffect, summarizeMonthlyActivity } from "./operations.ts";
 
 function operation(overrides: Partial<FinancialOperation> & Pick<FinancialOperation, "id" | "timestamp" | "kind">): FinancialOperation {
   const inferredRole = overrides.kind === "income"
@@ -62,14 +62,14 @@ describe("operation analytics", () => {
   });
 
   it("excludes neutral movements from income and expense totals", () => {
-    const totals = operationCashTotals([
+    const summary = summarizeMonthlyActivity({ start: 0, end: 10, accountId: null, displayCurrency: "XOF", operations: [
       operation({ id: "income", timestamp: 1, kind: "income", displayAmount: { minorUnits: 10_000, currency: "XOF" } }),
       operation({ id: "expense", timestamp: 2, kind: "expense", displayAmount: { minorUnits: 3_000, currency: "XOF" } }),
       operation({ id: "planned", timestamp: 3, kind: "planned_expense", displayAmount: { minorUnits: 2_000, currency: "XOF" } }),
       operation({ id: "recurring", timestamp: 3, kind: "recurring_realisation", direction: "expense", displayAmount: { minorUnits: 1_000, currency: "XOF" } }),
       operation({ id: "transfer", timestamp: 4, kind: "transfer", displayAmount: { minorUnits: 99_000, currency: "XOF" } }),
-    ], "XOF");
-    expect(totals).toEqual({ income: 10_000, expenses: 6_000, net: 4_000 });
+    ] });
+    expect([summary.received, summary.spent, summary.difference].map(({ minorUnits }) => minorUnits)).toEqual([10_000, 6_000, 4_000]);
   });
 
   it("groups operations by local calendar day", () => {

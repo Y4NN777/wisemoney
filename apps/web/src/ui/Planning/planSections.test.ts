@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import en from "../../locales/en.json";
 import fr from "../../locales/fr.json";
 import type { FinancialStateSnapshot } from "../../domain/financialState.ts";
-import { PLAN_SECTION_ORDER, isPlanSectionEmpty, selectPlanSections, type PlanSection } from "./planSections.ts";
+import { PLAN_SECTION_ORDER, selectPlanSections, type PlanSection } from "./planSections.ts";
 
 const xof = (minorUnits: number) => ({ minorUnits, currency: "XOF" });
 
@@ -18,7 +18,7 @@ describe("selectPlanSections", () => {
   it("keeps the hub order and reports every section, empty or not", () => {
     const sections = selectPlanSections(snapshot());
     expect(sections.map((section) => section.id)).toEqual([...PLAN_SECTION_ORDER]);
-    expect(sections.every(isPlanSectionEmpty)).toBe(true);
+    expect(sections.every((section) => section.count === 0)).toBe(true);
     expect(sections.map((section) => section.to)).toEqual(["/budgets", "/goals", "/planned-expenses", "/recurring", "/debts"]);
   });
 
@@ -67,7 +67,6 @@ describe("selectPlanSections", () => {
     const debts = selectPlanSections(snapshot({ debtCredits } as unknown as Partial<FinancialStateSnapshot>), 2).find((candidate) => candidate.id === "debts")!;
     expect(debts.count).toBe(7);
     expect(debts.rows).toHaveLength(2);
-    expect(isPlanSectionEmpty(debts)).toBe(false);
   });
 
   it("labels rows with keys that exist in both languages", () => {
