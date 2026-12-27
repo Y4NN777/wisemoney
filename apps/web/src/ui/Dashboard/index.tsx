@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState, useMemo, useEffect, type ReactNode } from "react";
+import { Fragment, useState, useMemo, useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useFinancialOperations, useFinancialState, useHasAnyMoneyMovement, useHistoricalState, useTransactionsInRange } from "../../hooks/useFinancialState.ts";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card.tsx";
@@ -24,11 +24,9 @@ import { useOpenCaptureSheet } from "../../components/CaptureSheet/index.tsx";
 import DeviceUnlockOffer from "../../components/DeviceUnlockOffer/index.tsx";
 import AssistantCard from "../../components/AssistantCard/index.tsx";
 import LearnCard from "../../components/LearnCard/index.tsx";
-import FirstSessionFlow from "../../firstSession/FirstSessionFlow.tsx";
-import FirstSessionExtras from "../../firstSession/FirstSessionExtras.tsx";
-import { FIRST_SESSION_EXTRAS, type FirstSessionExtra } from "../../firstSession/extras.ts";
-import { useFirstSessionState } from "../../firstSession/hooks.ts";
-import { firstSessionEntryStep, selectFirstSessionStep, type FirstSessionStep } from "../../firstSession/firstSession.ts";
+import StartGuide from "../../firstSession/StartGuide.tsx";
+import { useFirstSessionState, useUpdateFirstSession } from "../../firstSession/hooks.ts";
+import { selectGuide, type Guide } from "../../firstSession/firstSession.ts";
 import { comparePeriodAmounts } from "./periodComparison.ts";
 import { homeNudge } from "./homeNudge.ts";
 import {
@@ -99,7 +97,10 @@ function DashboardContent({
   selectedAccountId,
   operations,
   operationsLoading,
+  guiding,
 }: {
+  /** « Pour commencer » is above: one thing asks for attention at a time. */
+  guiding: boolean;
   snapshot: FinancialStateSnapshot;
   canMutate: boolean;
   selectedAccountId: string;
@@ -238,7 +239,7 @@ function DashboardContent({
           />
     ),
     quickActions: canMutate ? <DashboardQuickActions /> : null,
-    attention: <AttentionCardHost snapshot={snapshot} />,
+    attention: guiding ? null : <AttentionCardHost snapshot={snapshot} />,
     recentMovements: (
       <RecentMovements
         snapshot={snapshot}
@@ -509,18 +510,34 @@ export default function Dashboard() {
   const currentQuery = useFinancialState();
   const hasMovementQuery = useHasAnyMoneyMovement();
   const firstSessionQuery = useFirstSessionState();
-  // The step in view is remembered here because Dashboard never unmounts while the flow may
-  // (operations query turning on shows a skeleton); see FirstSessionFlow.
-  const [firstSessionCursor, setFirstSessionCursor] = useState<FirstSessionStep | null>(null);
-  const firstSessionStart = useRef<FirstSessionStep | null>(null);
-  // The optional steps after the first session; held here so they survive the flow unmounting.
-  const [firstSessionExtra, setFirstSessionExtra] = useState<FirstSessionExtra | null>(null);
+  const updateFirstSession = useUpdateFirstSession();
+  // Kept after it is stored as over, so the last step is seen done before the guide goes away.
+  const [finishedGuide, setFinishedGuide] = useState<Guide | null>(null);
   const defaultAccountNames = [...new Set([...i18n.languages.map((language) => t("captureSheet.cashName", { lng: language })), "Cash", "Espèces"])];
   const operationsQuery = useFinancialOperations({ enabled: hasMovementQuery.data === true });
   const openCaptureSheet = useOpenCaptureSheet();
   const historicalQuery = useHistoricalState(selectedYear, selectedMonth);
 
   const { data: snapshot, isLoading, error } = isCurrent ? currentQuery : historicalQuery;
+
+  const guide = currentQuery.data == null || hasMovementQuery.data == null || firstSessionQuery.isLoading ? null : selectGuide({
+    snapshot: currentQuery.data,
+    hasMovement: hasMovementQuery.data,
+    state: firstSessionQuery.data ?? null,
+    defaultAccountNames,
+  });
+  const guideFinished = guide != null && guide.next == null;
+  const storeGuide = updateFirstSession.mutate;
+  useEffect(() => {
+    if (!guideFinished) return;
+    setFinishedGuide(guide);
+    storeGuide({ completed: true });
+    // Only the moment it becomes finished counts; the guide itself is a new object at each render.
+  }, [guideFinished, storeGuide]);
+  const closeGuide = () => {
+    if (guide != null) storeGuide({ completed: true, planLater: !guide.done.plan });
+    setFinishedGuide(null);
+  };
 
   const goPrev = () => {
     if (selectedMonth === 1) {
@@ -572,27 +589,11 @@ export default function Dashboard() {
 
   const activeAccountCount = currentQuery.data.accounts.filter((account) => account.isActive).length;
   if (firstSessionQuery.isLoading) return null;
-  const firstSessionStep = selectFirstSessionStep({
-    snapshot: currentQuery.data,
-    hasMovement: hasMovementQuery.data === true,
-    state: firstSessionQuery.data ?? null,
-  });
-  if (firstSessionStep !== "done") {
-    if (firstSessionStart.current == null) firstSessionStart.current = firstSessionEntryStep(firstSessionStep);
-    const cursor = firstSessionCursor ?? firstSessionStart.current;
-    return (
-      <FirstSessionFlow
-        snapshot={currentQuery.data}
-        hasMovement={hasMovementQuery.data === true}
-        state={firstSessionQuery.data ?? null}
-        defaultAccountNames={defaultAccountNames}
-        cursor={cursor !== "done" ? cursor : firstSessionStep}
-        onCursorChange={setFirstSessionCursor}
-        onFinished={() => setFirstSessionExtra(FIRST_SESSION_EXTRAS[0])}
-      />
-    );
-  }
-  if (firstSessionExtra != null) return <FirstSessionExtras step={firstSessionExtra} onStep={setFirstSessionExtra} />;
+  const shownGuide = guide ?? finishedGuide;
+  const startGuide = shownGuide == null ? null : (
+    <StartGuide guide={shownGuide} snapshot={currentQuery.data} defaultAccountNames={defaultAccountNames} asPage={hasMovementQuery.data !== true} onClose={closeGuide} />
+  );
+  if (startGuide != null && hasMovementQuery.data !== true) return <main aria-label={t("dashboard.title")} className="app-page">{startGuide}</main>;
   const dashboardMode = getDashboardMode(hasMovementQuery.data === true);
   if (dashboardMode === "first-transaction") {
     return <FirstTransactionDashboard snapshot={currentQuery.data} accountCount={activeAccountCount} />;
@@ -634,7 +635,7 @@ export default function Dashboard() {
 
   return (
     <main aria-label={t("dashboard.title")} className="app-page">
-      <DeviceUnlockOffer />
+      {startGuide ?? <DeviceUnlockOffer />}
       <DashboardPeriodHeader
         selectedYear={selectedYear}
         selectedMonth={selectedMonth}
@@ -645,11 +646,12 @@ export default function Dashboard() {
         accounts={currentQuery.data.accounts.filter((account) => account.isActive)}
         selectedAccountId={effectiveSelectedAccountId}
         onAccountChange={setSelectedAccountId}
-        nudge={isCurrent && currentQuery.data != null ? homeNudge(currentQuery.data, operationsQuery.data ?? [], Date.now()) : null}
+        nudge={isCurrent && startGuide == null ? homeNudge(currentQuery.data, operationsQuery.data ?? [], Date.now()) : null}
         onAddMovement={() => openCaptureSheet("transaction", "expense")}
       />
 
       <DashboardContent
+        guiding={startGuide != null}
         snapshot={snapshot}
         canMutate={isCurrent}
         selectedAccountId={effectiveSelectedAccountId}

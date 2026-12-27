@@ -63,9 +63,8 @@
   helpers, passphrase key management with device unlock (WebAuthn PRF) enabled
   after setup from Settings › Security, sealed refresh-token session store, BYO-key
   settings, import/export, and consent/redaction modules. First run: landing →
-  passphrase (show toggle, plain guidance) → three-step first session (currency and account
-  accepted as they are, first movement, one plan or "Later"), then two optional, skippable steps
-  (voice test; the assistant that is not available yet) that never block. The landing page loads
+  passphrase → « Pour commencer » on Home (`src/firstSession/`): accounts, first movement, first
+  budget or "Later", each step read from the data and doable in any order. The landing page loads
   without the vault, storage or app code; one locale per visit.
 - **Literacy:** `/learn` ("WiseLearn"; the in-app help is "WiseHelp") is a conversation with a tutor on Gemma through
   `api/learn` (closed schema, zero vault egress, own consent, optional web search). The 77 bilingual

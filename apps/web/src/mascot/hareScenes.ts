@@ -2,11 +2,11 @@ import type { HareMood, HarePose } from "./hareRig.ts";
 import { ALERT, at, BLUE, css, EASE, GREEN, HareStage, INDIGO, LINE, OCHRE, PAPER, part, POP, PROUD, SPARKS, TAP, WATCH, type Point } from "./hareStage.ts";
 
 /**
- * One wordless scene per step of the setup, the opening and the ways back in. It plays once, in under
+ * One wordless scene per step of the setup, the opening, the ways back in and the first things to do. It plays once, in under
  * five seconds (WCAG 2.2.2), then the hare simply stays alive beside what it did; a tap on the drawing
  * or a choice on the screen plays it again. With reduced motion only the last picture is shown.
  */
-export type SceneName = "currency" | "write" | "remember" | "hideKey" | "device" | "open" | "search" | "findKey" | "careful" | "restore";
+export type SceneName = "currency" | "write" | "remember" | "hideKey" | "device" | "open" | "search" | "findKey" | "careful" | "restore" | "accounts" | "expense" | "budget";
 /** What just happened on the screen, on top of the scene. */
 export type SceneState = "calm" | "wrong" | "bravo";
 
@@ -36,6 +36,17 @@ const sheet = (lines: number, name: string) => `<rect width="100" height="142" r
 const file = part("file", `<path d="M-17-22H8L18-12V22H-17Z" fill="${PAPER}" stroke="${INDIGO}" stroke-width="3" stroke-linejoin="round"/>${stroke("M8-22v10h10M-8-2H9M-8 8H9", INDIGO, 3)}`);
 const LOCK = `<g data-s="shackle">${stroke("M-22 0V-24a22 22 0 0 1 44 0V0", "#0b1a26", 11)}${stroke("M-22 0V-24a22 22 0 0 1 44 0V0", LINE, 7)}</g><rect x="-42" y="-6" width="84" height="70" rx="16" fill="${OCHRE}"/><rect x="-42" y="46" width="84" height="8" fill="${EARTH}" opacity=".35"/><circle cy="22" r="8" fill="${INDIGO}"/><path d="M-4 24h8l3 18h-14z" fill="${INDIGO}"/>`;
 
+const PLACES = [
+  `<rect x="-20" y="-12" width="40" height="24" rx="4" fill="${GREEN}"/><circle r="6.500" fill="${CREAM}"/><path d="M-15-7h.1M15 7h.1" stroke="${CREAM}" stroke-width="3" stroke-linecap="round"/>`,
+  `<rect x="-12" y="-20" width="24" height="40" rx="5" fill="${INDIGO}"/><rect x="-8.500" y="-15" width="17" height="27" rx="2" fill="#9fd3ef"/>`,
+  `<path d="M-21-6 0-19 21-6Z" fill="${INDIGO}"/><path d="M-14-3V12M-5-3V12M5-3V12M14-3V12" stroke="${INDIGO}" stroke-width="5"/><rect x="-21" y="13" width="42" height="6" rx="2" fill="${INDIGO}"/>`,
+];
+const PLACE_GAP = 72;
+const SHELF = PLACES.map((icon, i) => at(18, 72 + i * PLACE_GAP, part(`place${i}`, `<rect width="112" height="62" rx="14" fill="${LINE}" transform="translate(3 4)"/><rect width="112" height="62" rx="14" fill="${PAPER}"/>${at(36, 31, icon)}${at(86, 31, `<circle r="15" fill="none" stroke="${LINE}" stroke-width="2.500" stroke-dasharray="4 5"/>${part(`ok${i}`, TICK)}`)}`))).join("");
+const BREAD = `<g transform="rotate(-14)"><rect x="-46" y="-15" width="92" height="30" rx="15" fill="#c98a3d"/><rect x="-46" y="-15" width="92" height="22" rx="11" fill="#e0a45c"/>${stroke("M-25-8l9 9M-6-9l9 9M13-9l9 9", CREAM, 4)}</g>`;
+const JAR_LIMIT = 78;
+const JAR = `<rect x="-46" y="-132" width="92" height="132" rx="20" fill="#fff" opacity=".18"/>${at(0, -7, part("level", `<rect x="-39" y="-100" width="78" height="100" rx="13" fill="${OCHRE}"/>`))}<rect x="-46" y="-132" width="92" height="132" rx="20" fill="none" stroke="${PAPER}" stroke-width="6"/><ellipse cy="-133" rx="43" ry="8" fill="${EARTH}" stroke="${PAPER}" stroke-width="5"/>${at(0, -7 - JAR_LIMIT, part("limit", `${stroke("M-56 0H56", ALERT, 5)}<circle cx="-56" r="6" fill="${ALERT}"/><circle cx="56" r="6" fill="${ALERT}"/>`))}`;
+
 /** Beside the hare (its left hand is next to the object), or alone in the middle. */
 const BESIDE = 122;
 const MIDDLE = 68;
@@ -52,6 +63,8 @@ const PILE: readonly Point[] = [{ x: 44, y: 272 }, { x: 80, y: 272 }, { x: 62, y
 const LEANING: Point = { x: 26, y: 246 };
 const LEAN = -66;
 const LINE_COUNT = 4;
+/** What the jar holds in the end, just under its line. */
+const JAR_LEVELS = [0.22, 0.46, 0.7] as const;
 
 type Scene = {
   drawing: string;
@@ -60,7 +73,11 @@ type Scene = {
   pose: Partial<HarePose> | HareMood;
 };
 const written = Object.fromEntries(Array.from({ length: LINE_COUNT }, (_, i) => [`line${i}`, { scaleX: 1 }]));
+const onlyFirstLine = Object.fromEntries(Array.from({ length: LINE_COUNT }, (_, i) => [`line${i}`, { scaleX: i === 0 ? 1 : 0 }]));
 const SCENES: Record<SceneName, Scene> = {
+  accounts: { drawing: shadow(76, 50) + SHELF + hare(BESIDE) + money("coin", "M-3 7V-6.500H5M-3 0H3"), end: { coin: { opacity: 0 }, ok0: { opacity: 1, scale: 1 }, ok1: { opacity: 1, scale: 1 }, ok2: { opacity: 1, scale: 1 } }, pose: PROUD },
+  expense: { drawing: shadow(76, 50) + at(24, 138, `<g transform="rotate(-5 50 70)">${sheet(LINE_COUNT, "line")}</g>`) + at(74, 104, part("bread", BREAD)) + hare(BESIDE) + part("pencil", PENCIL) + money("coin", "M-3 7V-6.500H5M-3 0H3"), end: { ...onlyFirstLine, coin: { opacity: 0 }, pencil: { x: 112, y: 262, opacity: 1 } }, pose: PROUD },
+  budget: { drawing: shadow(76, 54) + money("coin", "M-3 7V-6.500H5M-3 0H3") + at(76, 284, JAR) + hare(BESIDE), end: { coin: { opacity: 0 }, level: { scaleY: JAR_LEVELS[2] }, limit: { scale: 1 } }, pose: PROUD },
   currency: { drawing: hare(MIDDLE + 24) + COINS, end: { coin0: { ...PILE[0]!, turn: 0 }, coin1: { ...PILE[1]!, turn: 0 }, coin2: { ...PILE[2]!, turn: 0 } }, pose: "kind" },
   write: { drawing: shadow(76, 50) + at(24, 138, `<g transform="rotate(-5 50 70)">${sheet(LINE_COUNT, "line")}</g>`) + hare(BESIDE) + part("pencil", PENCIL), end: { ...written, pencil: { x: 112, y: 262, opacity: 1 } }, pose: PROUD },
   remember: { drawing: hare(MIDDLE - 14) + at(268, 66, part("bubble", BUBBLE(`${part("question", QUESTION(BLUE))}${part("known", TICK)}`))), end: { bubble: { opacity: 1, scale: 1 }, question: { opacity: 1 }, known: { opacity: 0 } }, pose: "think" },
@@ -303,6 +320,75 @@ export class HareScene extends HareStage {
     await this.wait(700);
     this.parts["alert"]!.animate([css({ scale: 1 }), css({ scale: 1.14 }), css({ scale: 1 })], { duration: 460 });
     await this.wait(500);
+  }
+
+  /** A coin for each place where money sits: the banknotes, the phone, the bank. */
+  private async accounts() {
+    PLACES.forEach((_, i) => this.put(`ok${i}`, { opacity: 0 }));
+    const hand = { x: RAISED.x - 4, y: RAISED.y - 40 };
+    this.rig.act(HOLD_UP);
+    for (let i = 0; i < PLACES.length; i += 1) {
+      this.pop("coin", hand);
+      await this.wait(300);
+      this.rig.act({ ...TAP, lhy: 104 + i * 34 });
+      await this.carry("coin", hand, { x: 104, y: 103 + i * PLACE_GAP }, { duration: 460, height: 40, turn: 360 });
+      this.put("coin", { opacity: 0 });
+      this.pop(`ok${i}`);
+      this.shake(`place${i}`);
+      await this.wait(200);
+      this.rig.act(HOLD_UP);
+    }
+    this.rig.act(PROUD);
+    this.rig.jump();
+    this.sparks();
+    await this.wait(900);
+  }
+
+  /** It pays for its bread, then writes one line. */
+  private async expense() {
+    for (let i = 0; i < LINE_COUNT; i += 1) this.put(`line${i}`, { scaleX: 0 });
+    const hand = { x: RAISED.x - 4, y: RAISED.y - 40 };
+    this.put("pencil", { opacity: 0 });
+    this.rig.act(HOLD_UP);
+    this.pop("coin", hand);
+    await this.wait(700);
+    this.rig.act(TAP);
+    await this.carry("coin", hand, { x: 78, y: 100 }, { duration: 520, height: 44, turn: 360 });
+    this.put("coin", { opacity: 0 });
+    this.parts["bread"]!.animate([css({ scale: 1 }), css({ scaleX: 1.12, scaleY: 0.88 }), css({ scale: 1.06, y: -8 }), css({ scale: 1 })], { duration: 460 });
+    await this.wait(600);
+    this.rig.act({ ...TAP, lhx: 14, lhy: 88 });
+    this.to("pencil", { x: 68, y: 170, opacity: 1 }, 260);
+    await this.wait(300);
+    this.to("line0", { scaleX: 1 }, 700, { easing: "linear" });
+    this.to("pencil", { x: 116, y: 166 }, 700, { easing: "linear" });
+    await this.wait(740);
+    this.to("pencil", { x: 112, y: 262 }, 300);
+    this.rig.act(PROUD);
+    this.rig.jump();
+    await this.wait(700);
+  }
+
+  /** Coins go into the jar, and it stops them before the line. */
+  private async budget() {
+    this.put("level", { scaleY: 0.02 });
+    const hand = { x: RAISED.x - 4, y: RAISED.y - 62 };
+    this.rig.act(HOLD_UP);
+    for (const level of JAR_LEVELS) {
+      this.pop("coin", hand);
+      await this.wait(260);
+      await this.carry("coin", hand, { x: 76, y: 264 - level * 100 }, { duration: 500, height: 50, turn: 360 });
+      this.put("coin", { opacity: 0 });
+      this.to("level", { scaleY: level }, 260, { easing: POP });
+      await this.wait(140);
+    }
+    this.rig.act(GUARD);
+    this.parts["limit"]!.animate([css({ scale: 1 }), css({ scale: 1.16 }), css({ scale: 1 }), css({ scale: 1.16 }), css({ scale: 1 })], { duration: 700 });
+    await this.wait(750);
+    this.rig.act(PROUD);
+    this.rig.jump();
+    this.sparks();
+    await this.wait(800);
   }
 
   /** The file goes into the phone, and everything is there again. */

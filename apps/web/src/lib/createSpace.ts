@@ -28,7 +28,7 @@ export async function createSpace({ passphrase, currency, accountName }: NewSpac
     accountEventId = await createAccount({ name: accountName, type: "cash", initialBalance: { minorUnits: 0, currency }, masterKey });
     // A new space starts its guided first session; spaces without this record (created before it
     // existed, or restored from an older backup) are never forced through it.
-    await saveFirstSessionState({ completed: false, planLater: false }, masterKey);
+    await saveFirstSessionState({ completed: false, planLater: false, accountsDone: false }, masterKey);
     return masterKey;
   } catch (error) {
     if (accountEventId != null) await db.financialEvents.delete(accountEventId);

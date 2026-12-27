@@ -133,15 +133,15 @@ export function CoachProvider({ children }: { children: ReactNode }) {
   const [milestones, setMilestones] = useState({ hasTransaction: false, hasTransfer: false });
   const [repeatedFaultCode, setRepeatedFaultCode] = useState(repeatedLocalFault);
   const [repeatedTaskId, setRepeatedTaskId] = useState<string | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [pageBusy, setPageBusy] = useState(false);
 
   useEffect(() => {
-    const refreshModalState = () => {
-      setModalOpen(document.querySelector('[role="dialog"][data-state="open"]') != null);
+    const refreshPageBusy = () => {
+      setPageBusy(document.querySelector('[role="dialog"][data-state="open"], [data-coach-quiet]') != null);
     };
-    const observer = new MutationObserver(refreshModalState);
+    const observer = new MutationObserver(refreshPageBusy);
     observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-state"] });
-    refreshModalState();
+    refreshPageBusy();
     return () => observer.disconnect();
   }, []);
 
@@ -184,9 +184,10 @@ export function CoachProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // A tip is never chosen while a dialog or sheet is open: deciding then would record it as
-    // shown and pop it the instant the form closes. The effect re-runs when the dialog closes.
-    if (!ready || snapshot == null || nudge != null || modalOpen) return;
+    // A tip is never chosen while a dialog or sheet is open, or while Home still guides the first
+    // steps: deciding then would record it as shown and pop it the instant the form closes. The
+    // effect re-runs when the page is free again.
+    if (!ready || snapshot == null || nudge != null || pageBusy) return;
     // The Learn page has its own tutor and composer: a product tip there would cover it and spend
     // the session's single tip in the wrong place. The effect re-runs when the route changes.
     if (pathname === "/learn") return;
@@ -219,7 +220,7 @@ export function CoachProvider({ children }: { children: ReactNode }) {
     setNudge(decision.nudge);
     setNudgePathname(pathname);
     if (decision.nudge.kind === "recovery") setRepeatedTaskId(null);
-  }, [history, i18n.language, i18n.resolvedLanguage, milestones, modalOpen, nudge, pathname, ready, reminders.settings.enabled, repeatedFaultCode, repeatedTaskId, sessionNudgeShown, settings, snapshot, wiseBot.isOpen]);
+  }, [history, i18n.language, i18n.resolvedLanguage, milestones, pageBusy, nudge, pathname, ready, reminders.settings.enabled, repeatedFaultCode, repeatedTaskId, sessionNudgeShown, settings, snapshot, wiseBot.isOpen]);
 
   useEffect(() => {
     if (nudge == null || !canScheduleCoachNotification(settings, history) || notificationPermission !== "granted") return;
@@ -281,7 +282,7 @@ export function CoachProvider({ children }: { children: ReactNode }) {
   return (
     <CoachContext.Provider value={value}>
       {children}
-      {nudge != null && !modalOpen && nudgePathname === pathname && <CoachCard
+      {nudge != null && !pageBusy && nudgePathname === pathname && <CoachCard
         nudge={nudge}
         onLater={() => recordAndClose("later")}
         onDismiss={() => recordAndClose("dismissed")}

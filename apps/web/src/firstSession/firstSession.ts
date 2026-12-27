@@ -3,18 +3,27 @@ import { open, seal, type MasterKey } from "../crypto/envelope.ts";
 import type { FinancialStateSnapshot } from "../domain/financialState.ts";
 
 /**
- * The first session is a required, task-shaped flow (docs/plans/first-session-wisebot-literacy.md,
- * track 1): Home stays a stepper until the space has a first movement and either a plan or an
- * explicit "later". The account step only asks to confirm the currency and the account made at
- * setup: the defaults are accepted as they are (UX audit 2026-10). What was done is derived from
- * the data itself; only "completed" and "planLater" are stored, encrypted with the rest of the
- * settings so a backup restores them.
+ * « Pour commencer » on Home: three things to do, in the order that makes sense to someone who knows
+ * nothing yet (their accounts, a first movement, a first budget). What was done is read from the data;
+ * only what the data cannot say is stored, encrypted with the rest of the settings so a backup keeps it.
  */
-export type FirstSessionState = { completed: boolean; planLater: boolean };
-export type FirstSessionStep = "accounts" | "movement" | "plan" | "done";
+export type FirstSessionState = {
+  /** The guide is over: everything done, or put off with "Later". */
+  completed: boolean;
+  planLater: boolean;
+  /** The user said where their money is. Absent in spaces older than this question. */
+  accountsDone?: boolean;
+};
+export const GUIDE_STEPS = ["accounts", "movement", "plan"] as const;
+export type GuideStep = (typeof GUIDE_STEPS)[number];
+export type Guide = {
+  done: Record<GuideStep, boolean>;
+  /** The step to do now; null once all three are done. */
+  next: GuideStep | null;
+};
 
-export const FIRST_SESSION_STEPS: readonly Exclude<FirstSessionStep, "done">[] = ["accounts", "movement", "plan"];
 export const FIRST_SESSION_SETTING_ID = "firstSession";
+const NOT_STARTED: FirstSessionState = { completed: false, planLater: false };
 
 export async function loadFirstSessionState(masterKey: MasterKey): Promise<FirstSessionState | null> {
   const record = await db.appSettings.get(FIRST_SESSION_SETTING_ID);
@@ -22,7 +31,11 @@ export async function loadFirstSessionState(masterKey: MasterKey): Promise<First
   const plaintext = await open({ ciphertext: record.ciphertext, iv: record.iv }, masterKey);
   try {
     const parsed = JSON.parse(new TextDecoder().decode(plaintext)) as Partial<FirstSessionState>;
-    return { completed: parsed.completed === true, planLater: parsed.planLater === true };
+    return {
+      completed: parsed.completed === true,
+      planLater: parsed.planLater === true,
+      ...(typeof parsed.accountsDone === "boolean" ? { accountsDone: parsed.accountsDone } : {}),
+    };
   } finally {
     plaintext.fill(0);
   }
@@ -58,25 +71,27 @@ export function isPlanStepDone(snapshot: SnapshotSlice): boolean {
 }
 
 /**
- * Which step the data says is next. A space with no stored state but with movements already in it
- * (an existing user after this update, or a restored backup) is never forced through the flow.
- * The plan step stays current until "completed" is stored, so its result can be shown first.
+ * What is left to do, or null when there is no guide to show. A space with no stored state but with
+ * movements in it (an existing user, or a restored backup) never gets one. Each step stands on its
+ * own: the capture button and Plan are always there, so they can be done in any order.
  */
-export function selectFirstSessionStep(input: {
+export function selectGuide(input: {
   snapshot: SnapshotSlice;
   hasMovement: boolean;
   state: FirstSessionState | null;
-}): FirstSessionStep {
-  if (input.state?.completed === true) return "done";
-  if (input.state == null && input.hasMovement) return "done";
-  if (!input.hasMovement) return "movement";
-  return "plan";
+  defaultAccountNames: readonly string[];
+}): Guide | null {
+  const { snapshot, hasMovement, state } = input;
+  if (state?.completed === true || (state == null && hasMovement)) return null;
+  const done = {
+    accounts: state?.accountsDone ?? (hasMovement || isAccountsCustomised(snapshot, input.defaultAccountNames)),
+    movement: hasMovement,
+    plan: isPlanStepDone(snapshot),
+  };
+  return { done, next: GUIDE_STEPS.find((step) => !done[step]) ?? null };
 }
 
-/**
- * Where the flow opens. While no movement exists it opens on the account step, because the
- * currency can only be corrected before the first movement; afterwards on the step the data names.
- */
-export function firstSessionEntryStep(derived: Exclude<FirstSessionStep, "done">): Exclude<FirstSessionStep, "done"> {
-  return derived === "movement" ? "accounts" : derived;
+/** Changes part of what is stored, and leaves the rest as it is. */
+export async function updateFirstSessionState(patch: Partial<FirstSessionState>, masterKey: MasterKey): Promise<void> {
+  await saveFirstSessionState({ ...(await loadFirstSessionState(masterKey) ?? NOT_STARTED), ...patch }, masterKey);
 }

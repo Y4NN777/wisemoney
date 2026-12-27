@@ -1546,55 +1546,37 @@
     "action": "Ouvrir l’assistant"
   },
   "firstSession": {
-    "aria": "Premiers pas",
-    "progressAria": "Progression de la configuration",
-    "continue": "Continuer",
-    "finish": "Terminer",
+    "title": "Pour commencer",
+    "ready": "Tout est prêt",
+    "later": "Plus tard",
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "progress_one": "{{count}} étape faite sur {{total}}",
+    "progress_other": "{{count}} étapes faites sur {{total}}",
+    "amountInvalid": "Écrivez seulement des chiffres, par exemple 25000.",
+    "saveFailed": "Vos comptes n’ont pas été enregistrés. Réessayez.",
     "accounts": {
-      "label": "Devise et comptes",
-      "title": "Devise et comptes",
-      "body": "Vérifiez la devise. Renommez ou ajoutez un compte : espèces, mobile money, banque.",
-      "nameLabel": "Renommer {{name}}",
-      "save": "Enregistrer",
-      "addAnother": "Ajouter un compte",
-      "add": "Ajouter le compte",
-      "invalid": "Donnez un nom au compte et un solde de départ valide.",
-      "done": "Comptes prêts.",
-      "currencyLabel": "Devise principale",
-      "currencyHint": "Fixe dès qu’un compte a des mouvements."
+      "title": "Ajoutez vos comptes",
+      "why": "Espèces, mobile money, banque",
+      "done": "Comptes ajoutés",
+      "ask": "Où est votre argent ?",
+      "cash": "Espèces",
+      "mobile_money": "Mobile money",
+      "checking": "Banque",
+      "amount": "Montant (facultatif)",
+      "amountIn": "Montant, {{name}}",
+      "noneChosen": "Choisissez au moins un compte."
     },
     "movement": {
-      "label": "Premier mouvement",
-      "title": "Votre premier mouvement",
-      "body": "Notez une dépense ou une entrée d’aujourd’hui.",
-      "record": "Enregistrer un mouvement",
-      "done": "Enregistré. Retrouvez-le dans Activité."
+      "title": "Notez une dépense",
+      "why": "Une ligne suffit",
+      "done": "Premier mouvement noté"
     },
     "plan": {
-      "label": "Un plan",
-      "title": "Un plan",
-      "body": "Un budget mensuel ou un objectif d’épargne. D’autres viendront plus tard.",
-      "budget": "Un budget",
-      "goal": "Un objectif",
-      "save": "Enregistrer",
-      "later": "Plus tard",
-      "invalid": "Nom, catégorie et montant sont nécessaires.",
-      "done": "Plan posé."
-    },
-    "optional": "Facultatif",
-    "later": "Plus tard",
-    "voice": {
-      "label": "Voix",
-      "title": "Dire au lieu d’écrire",
-      "body": "Dites « taxi 2000 » dans la ligne rapide. Selon votre téléphone, la dictée marche ou non : le test dure une minute.",
-      "test": "Tester la voix"
-    },
-    "ai": {
-      "label": "Assistant",
-      "title": "Assistant intelligent",
-      "body": "Pas encore disponible sans clé personnelle ; la version intégrée arrive plus tard. WiseHelp et WiseLearn répondent déjà.",
-      "key": "Ajouter une clé",
-      "done": "Terminer"
+      "title": "Fixez un budget",
+      "why": "Une limite par mois",
+      "done": "Premier plan prêt",
+      "limit": "Limite par mois"
     }
   },
   "learn": {

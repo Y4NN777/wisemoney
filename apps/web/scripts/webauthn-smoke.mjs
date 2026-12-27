@@ -75,15 +75,15 @@ try {
   await page.getByRole("heading", { name: "Open with this device?", exact: true }).waitFor();
   await page.screenshot({ path: `${outputDir}/setup-device.png` });
   await page.getByRole("button", { name: "Later", exact: true }).click();
-  await page.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 90_000 });
+  await page.getByRole("heading", { name: "To get started", exact: true }).waitFor({ timeout: 90_000 });
   // Something written before any change of passphrase: it must still be readable after each one.
-  await page.getByRole("button", { name: "Add another account", exact: true }).click();
-  await page.getByLabel("Account name", { exact: true }).fill("Before Reset");
-  await page.getByLabel("Opening balance", { exact: true }).fill("4321");
-  await page.getByRole("button", { name: "Add account", exact: true }).click();
+  await page.getByRole("button", { name: /Add your accounts/ }).click();
+  await page.getByRole("button", { name: "Bank", exact: true }).click();
+  await page.getByLabel("Amount, Bank", { exact: true }).fill("4321");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   const dataIsReadable = async () => {
-    await page.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 60_000 });
-    await page.getByText("Before Reset").first().waitFor({ timeout: 30_000 });
+    await page.getByRole("heading", { name: "To get started", exact: true }).waitFor({ timeout: 60_000 });
+    await page.getByText("Accounts added", { exact: true }).waitFor({ timeout: 30_000 });
   };
   await dataIsReadable();
 
@@ -142,7 +142,7 @@ try {
   await page.getByRole("button", { name: "Back to overview", exact: true }).click();
   await page.getByRole("button", { name: "Open my space", exact: true }).click();
   await page.getByRole("button", { name: "Open", exact: true }).click();
-  await page.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 30_000 });
+  await page.getByRole("heading", { name: "To get started", exact: true }).waitFor({ timeout: 30_000 });
 
   // Forgotten passphrase, first way back: this device, then a new phrase. The data does not move.
   const toForgot = async () => {
@@ -302,7 +302,24 @@ try {
   await page.bringToFront();
   await page.getByRole("button", { name: "Later", exact: true }).click();
   await page.getByRole("button", { name: "Use this device", exact: true }).click();
-  await page.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 90_000 });
+  await page.getByRole("heading", { name: "To get started", exact: true }).waitFor({ timeout: 90_000 });
+  // The guide to its end: accounts, a first movement, a first budget, then it goes away for good.
+  await page.getByRole("button", { name: /Add your accounts/ }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: /Record an expense/ }).click();
+  await page.getByRole("dialog").getByLabel("Quick entry", { exact: true }).fill("bread 250");
+  await page.getByRole("dialog").getByLabel("Category", { exact: true }).click();
+  await page.getByRole("option", { name: "Food & Dining", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("button", { name: /Set a budget/ }).click();
+  await page.getByRole("dialog").getByRole("combobox").filter({ hasText: "Food & Dining" }).waitFor();
+  await page.getByLabel("Limit per month", { exact: true }).fill("20000");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("heading", { name: "All set", exact: true }).waitFor({ timeout: 30_000 });
+  await page.screenshot({ path: `${outputDir}/guide-finished.png`, fullPage: true });
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("heading", { name: "All set", exact: true }).waitFor({ state: "detached" });
+  assert.equal(await page.getByRole("heading", { name: "To get started", exact: true }).count(), 0, "the finished guide came back");
   await toForgot();
   await page.getByRole("button", { name: "Use this device", exact: true }).waitFor();
   assert.equal(await page.getByRole("button", { name: "I have my recovery key", exact: true }).count(), 0, "a recovery key that was never kept is offered");

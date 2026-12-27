@@ -3,12 +3,7 @@ import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowRightLeft, ArrowUp, Mic, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "../ui/dialog.tsx";
+import BottomSheet from "../BottomSheet.tsx";
 import { Input } from "../ui/input.tsx";
 import { Label } from "../ui/label.tsx";
 import { Button } from "../ui/button.tsx";
@@ -26,7 +21,6 @@ import { recordCoachFormFault } from "../../coach/index.ts";
 import { readQuickEntry, type QuickItem } from "../../capture/quickEntry.ts";
 import { QUICK_LINE_COUNT_SHOWN_FROM, quickLineCountThisMonth, recordQuickLineSave } from "../../capture/quickLineStats.ts";
 import { suggestCategory } from "../../domain/categorySuggestion.ts";
-import { useKeyboardInset } from "../../lib/keyboardInset.ts";
 import { frequentPurchases, quickLineExample } from "../../domain/frequentPurchases.ts";
 import type { TransactionDisplay } from "../../domain/financialState.ts";
 import { appendDictated } from "../../voice/dictation.ts";
@@ -78,12 +72,6 @@ function isoDateToTimestamp(value: string): number {
   return new Date(`${value}T12:00:00`).getTime();
 }
 
-/** Mounted with the open sheet: keeps --keyboard-inset current so the sheet sits above the keyboard. */
-function KeyboardInsetWatcher() {
-  useKeyboardInset();
-  return null;
-}
-
 export default function CaptureSheet() {
   const { t } = useTranslation();
   const location = useLocation();
@@ -115,38 +103,26 @@ export default function CaptureSheet() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) closeSheet(); }}>
-      {open && (
-        <DialogContent
-          className="inset-x-0 bottom-[var(--keyboard-inset,0px)] top-auto max-h-[calc(92dvh-var(--keyboard-inset,0px))] w-full translate-x-0 translate-y-0 rounded-t-2xl rounded-b-none border-b-0 p-4 pt-2 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:bottom-auto sm:left-[50%] sm:top-[50%] sm:w-[calc(100%-2rem)] sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:rounded-b-none sm:border-b sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=open]:zoom-in-95"
-          aria-describedby={undefined}
-        >
-          <KeyboardInsetWatcher />
-          {/* Visible title row: the close button lives here, clear of the tab list. */}
-          <DialogHeader className="flex flex-row items-center pr-10 pb-2 pt-1">
-            <DialogTitle className="text-sm font-semibold">{t("capture.heading")}</DialogTitle>
-          </DialogHeader>
-          {/* Real tabs: arrow keys move between them and each form is the panel of its tab. Activation
-              is manual (Enter or Space) because each form takes the focus to its amount field. */}
-          <Tabs value={mode} onValueChange={(next) => switchMode(next as CaptureMode)} activationMode="manual" className="grid gap-4">
-            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-md bg-muted p-1 shadow-none" aria-label={t("capture.ariaLabel")}>
-              {CAPTURE_MODES.map((candidate) => (
-                <TabsTrigger
-                  key={candidate}
-                  value={candidate}
-                  className="min-h-11 whitespace-normal rounded-sm px-2 text-sm font-medium text-muted-foreground hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
-                >
-                  {t(`capture.tabs.${candidate}`)}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-            <TabsContent value="transaction" className="mt-0" tabIndex={-1}><TransactionForm direction={initialDirection} onDone={closeSheet} /></TabsContent>
-            <TabsContent value="transfer" className="mt-0" tabIndex={-1}><TransferForm onDone={closeSheet} /></TabsContent>
-            <TabsContent value="goal" className="mt-0" tabIndex={-1}><GoalForm onDone={closeSheet} /></TabsContent>
-          </Tabs>
-        </DialogContent>
-      )}
-    </Dialog>
+    <BottomSheet open={open} title={t("capture.heading")} onClose={closeSheet}>
+      {/* Real tabs: arrow keys move between them and each form is the panel of its tab. Activation
+          is manual (Enter or Space) because each form takes the focus to its amount field. */}
+      <Tabs value={mode} onValueChange={(next) => switchMode(next as CaptureMode)} activationMode="manual" className="grid gap-4">
+        <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-md bg-muted p-1 shadow-none" aria-label={t("capture.ariaLabel")}>
+          {CAPTURE_MODES.map((candidate) => (
+            <TabsTrigger
+              key={candidate}
+              value={candidate}
+              className="min-h-11 whitespace-normal rounded-sm px-2 text-sm font-medium text-muted-foreground hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
+            >
+              {t(`capture.tabs.${candidate}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="transaction" className="mt-0" tabIndex={-1}><TransactionForm direction={initialDirection} onDone={closeSheet} /></TabsContent>
+        <TabsContent value="transfer" className="mt-0" tabIndex={-1}><TransferForm onDone={closeSheet} /></TabsContent>
+        <TabsContent value="goal" className="mt-0" tabIndex={-1}><GoalForm onDone={closeSheet} /></TabsContent>
+      </Tabs>
+    </BottomSheet>
   );
 }
 

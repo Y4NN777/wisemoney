@@ -29,7 +29,7 @@ const ARCHIVE_BLOCKED_TOAST_MS = 10_000;
 
 const ACCOUNT_TYPES = ["checking", "savings", "credit", "cash", "mobile_money", "investment"] as const;
 
-export function AccountCurrencyPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+function AccountCurrencyPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");

@@ -34,6 +34,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   passphrase of four suggested words to write down, then one word to tap back.
   The four words can be copied.
   Writing your own stays possible. Opening forgives stray spaces and capitals.
+- **To get started** — after the setup, Home asks for three things, one at a time:
+  where your money is (cash, mobile money, bank: one tap each, the amount if you
+  know it), a first expense, a first budget. The hare acts each one out. It
+  replaces the currency check, the plan form and the two optional pages about the
+  voice and the assistant, which stay in Settings. No tip pops up meanwhile.
 - **Opening and restoring** — same look as the setup, with the hare; the restore
   screen keeps only its form. On a computer, these screens and the setup use the
   whole window: the form on the left, the hare on the right.

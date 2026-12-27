@@ -1546,55 +1546,37 @@
     "action": "Open assistant"
   },
   "firstSession": {
-    "aria": "First steps",
-    "progressAria": "Setup progress",
-    "continue": "Continue",
-    "finish": "Finish",
+    "title": "To get started",
+    "ready": "All set",
+    "later": "Later",
+    "close": "Close",
+    "save": "Save",
+    "progress_one": "{{count}} step done out of {{total}}",
+    "progress_other": "{{count}} steps done out of {{total}}",
+    "amountInvalid": "Use digits only, for example 25000.",
+    "saveFailed": "Your accounts were not saved. Try again.",
     "accounts": {
-      "label": "Currency & accounts",
-      "title": "Currency and accounts",
-      "body": "Check the currency. Rename or add an account: cash, mobile money, bank.",
-      "nameLabel": "Rename {{name}}",
-      "save": "Save",
-      "addAnother": "Add another account",
-      "add": "Add account",
-      "invalid": "Give the account a name and a valid opening balance.",
-      "done": "Accounts ready.",
-      "currencyLabel": "Main currency",
-      "currencyHint": "Fixed once an account has movements."
+      "title": "Add your accounts",
+      "why": "Cash, mobile money, bank",
+      "done": "Accounts added",
+      "ask": "Where is your money?",
+      "cash": "Cash",
+      "mobile_money": "Mobile money",
+      "checking": "Bank",
+      "amount": "Amount (optional)",
+      "amountIn": "Amount, {{name}}",
+      "noneChosen": "Choose at least one account."
     },
     "movement": {
-      "label": "First movement",
-      "title": "Your first movement",
-      "body": "Record something you spent or received today.",
-      "record": "Record a movement",
-      "done": "Recorded. Find it in Activity."
+      "title": "Record an expense",
+      "why": "One line is enough",
+      "done": "First movement recorded"
     },
     "plan": {
-      "label": "One plan",
-      "title": "One plan",
-      "body": "A monthly budget or a savings goal. Add more later.",
-      "budget": "A budget",
-      "goal": "A goal",
-      "save": "Save",
-      "later": "Later",
-      "invalid": "Name, category and amount are needed.",
-      "done": "Plan set."
-    },
-    "optional": "Optional",
-    "later": "Later",
-    "voice": {
-      "label": "Voice",
-      "title": "Say it instead of typing",
-      "body": "Say “taxi 2000” in the quick line. Dictation works or not depending on your phone: the test takes a minute.",
-      "test": "Test voice"
-    },
-    "ai": {
-      "label": "Assistant",
-      "title": "Smart assistant",
-      "body": "Not available without your own key yet; the built-in version comes later. WiseHelp and WiseLearn already answer.",
-      "key": "Add a key",
-      "done": "Finish"
+      "title": "Set a budget",
+      "why": "One limit a month",
+      "done": "First plan set",
+      "limit": "Limit per month"
     }
   },
   "learn": {

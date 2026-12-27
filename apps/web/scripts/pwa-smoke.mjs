@@ -302,32 +302,27 @@ try {
   await appPage.screenshot({ path: `${outputDir}/setup-recovery-key.png`, fullPage: true });
   await appPage.getByRole("button", { name: "Later", exact: true }).click();
   try {
-    await appPage.getByRole("heading", { name: "Currency and accounts", exact: true }).waitFor({ timeout: 90_000 });
+    await appPage.getByRole("heading", { name: "To get started", exact: true }).waitFor({ timeout: 90_000 });
   } catch (error) {
     await appPage.screenshot({ path: `${outputDir}/setup-failure.png`, fullPage: true });
     throw new Error(`Vault setup did not reach Dashboard. Body:\n${await appPage.locator("body").innerText()}`, { cause: error });
   }
-  // First session, step 1: the currency can still change while no account has movements, which swaps
-  // the empty default account; then add a second account and continue.
-  const currencyPicker = appPage.getByRole("button", { name: "Main currency", exact: true });
-  await currencyPicker.filter({ hasText: "XOF - CFA francs" }).waitFor();
-  await currencyPicker.click();
-  await appPage.getByPlaceholder(/Search currency/).fill("USD");
-  await appPage.getByRole("option", { name: /^USD/ }).click();
-  await currencyPicker.filter({ hasText: "USD - US Dollar" }).waitFor();
-  await currencyPicker.click();
-  await appPage.getByPlaceholder(/Search currency/).fill("XOF");
-  await appPage.getByRole("option", { name: /^XOF/ }).click();
-  await currencyPicker.filter({ hasText: "XOF - CFA francs" }).waitFor();
-  await appPage.getByRole("button", { name: "Add another account", exact: true }).click();
-  await appPage.getByLabel("Account name", { exact: true }).fill("Smoke Cash");
-  await appPage.getByLabel("Opening balance", { exact: true }).fill("50000");
-  await appPage.getByRole("button", { name: "Add account", exact: true }).click();
-  await appPage.getByText("Accounts ready.", { exact: true }).waitFor({ timeout: 30_000 });
-  await appPage.getByRole("button", { name: "Continue", exact: true }).click();
+  // « To get started », step 1: only the step to do now is a button; an account is one tap and an amount.
+  assert.equal(await appPage.getByRole("button", { name: /Record an expense/ }).count(), 0, "an expense is asked for before any account");
+  await appPage.screenshot({ path: `${outputDir}/start-guide.png`, fullPage: true });
+  await appPage.getByRole("button", { name: /Add your accounts/ }).click();
+  const accountsSheet = appPage.getByRole("dialog", { name: "Where is your money?", exact: true });
+  assert.equal(await accountsSheet.getByRole("button", { name: "Cash", exact: true }).getAttribute("aria-pressed"), "true", "cash is not chosen from the start");
+  await accountsSheet.getByLabel("Amount, Cash", { exact: true }).fill("a lot");
+  await accountsSheet.getByRole("button", { name: "Save", exact: true }).click();
+  await accountsSheet.getByRole("alert").waitFor();
+  await accountsSheet.getByLabel("Amount, Cash", { exact: true }).fill("50000");
+  await accountsSheet.getByRole("button", { name: "Save", exact: true }).click();
+  await accountsSheet.waitFor({ state: "detached" });
+  await appPage.getByText("Accounts added", { exact: true }).waitFor({ timeout: 30_000 });
+  await appPage.waitForFunction(() => document.activeElement?.id === "start-guide-title");
   // Step 2: the first movement, recorded through the sheet from the step's own button.
-  await appPage.getByRole("heading", { name: "Your first movement", exact: true }).waitFor();
-  await appPage.getByRole("button", { name: "Record a movement", exact: true }).click();
+  await appPage.getByRole("button", { name: /Record an expense/ }).click();
   // The quick line fills amount and note; erasing its number clears the amount it filled (ADR-0014).
   const quickLine = appPage.getByRole("dialog").getByLabel("Quick entry", { exact: true });
   await quickLine.fill("lunch 700");
@@ -339,19 +334,12 @@ try {
   await appPage.getByRole("option", { name: "Food & Dining", exact: true }).click();
   await appPage.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click();
   await appPage.getByRole("dialog").waitFor({ state: "detached" });
-  await appPage.getByText("Recorded. Find it in Activity.", { exact: true }).waitFor({ timeout: 30_000 });
-  await appPage.getByRole("button", { name: "Continue", exact: true }).click();
-  // Step 3: planning is optional here; "Later" ends the first session and reveals the dashboard.
-  await appPage.getByRole("heading", { name: "One plan", exact: true }).waitFor();
-  assert.equal(await appPage.getByRole("button", { name: "Finish", exact: true }).isDisabled(), true, "Finish is offered before a plan exists");
+  await appPage.getByText("First movement recorded", { exact: true }).waitFor({ timeout: 30_000 });
+  // Step 3 is a section of Home now; "Later" puts it away.
+  await appPage.getByRole("button", { name: /Set a budget/ }).waitFor();
+  await appPage.screenshot({ path: `${outputDir}/start-guide-budget.png`, fullPage: true });
   await appPage.getByRole("button", { name: "Later", exact: true }).click();
-  // Two optional steps follow, each skippable: voice, then the assistant that is not available yet.
-  await appPage.getByRole("heading", { name: "Say it instead of typing", exact: true }).waitFor();
-  await appPage.screenshot({ path: `${outputDir}/first-session-voice.png` });
-  await appPage.getByRole("button", { name: "Later", exact: true }).click();
-  await appPage.getByRole("heading", { name: "Smart assistant", exact: true }).waitFor();
-  await appPage.screenshot({ path: `${outputDir}/first-session-assistant.png` });
-  await appPage.getByRole("button", { name: "Finish", exact: true }).click();
+  await appPage.getByRole("heading", { name: "To get started", exact: true }).waitFor({ state: "detached" });
   await appPage.getByRole("region", { name: "Your money at a glance", exact: true }).getByText("Money available today", { exact: true }).waitFor({ timeout: 90_000 });
   // The coach shows its single per-session tip about 20 s in. It is a card beside the page (no
   // backdrop), announced as a status, and it stays on the page it was chosen for.
@@ -485,6 +473,10 @@ try {
 
   await appPage.getByRole("banner").getByRole("link", { name: "Settings", exact: true }).click();
   await appPage.getByText("Accounts & categories", { exact: true }).click();
+  await appPage.getByRole("button", { name: "Edit Cash", exact: true }).click();
+  await appPage.getByRole("dialog").getByLabel("Account name", { exact: true }).fill("Smoke Cash");
+  await appPage.getByRole("dialog").getByRole("button", { name: "Save Account", exact: true }).click();
+  await appPage.getByText("Smoke Cash", { exact: true }).first().waitFor();
   for (const [name, balance] of [["Smoke Savings", "0"]]) {
     await appPage.getByRole("button", { name: "New", exact: true }).last().click();
     await appPage.getByLabel("Account name", { exact: true }).fill(name);
