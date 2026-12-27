@@ -37,8 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   recovery key pasted there is recognised and leads to choosing a new passphrase.
 - **To get started** — after the setup, Home asks for three things, one at a time:
   where your money is (cash, mobile money, bank: one tap each, the amount if you
-  know it), a first expense, a first budget. The hare acts each one out until the first movement;
-  then the numbers come first and only the list stays. It
+  know it), a first expense, a first budget. It
   replaces the currency check, the plan form and the two optional pages about the
   voice and the assistant, which stay in Settings. No tip pops up meanwhile. A backup keeps where you were.
 - **Opening and restoring** — same look as the setup; the restore screen keeps

@@ -4,13 +4,10 @@ import { useTranslation } from "react-i18next";
 import { useOpenCaptureSheet } from "../components/CaptureSheet/index.tsx";
 import { Button } from "../components/ui/button.tsx";
 import type { FinancialStateSnapshot } from "../domain/financialState.ts";
-import HareScene from "../mascot/HareScene.tsx";
-import type { SceneName } from "../mascot/hareScenes.ts";
+import HareHead from "../mascot/HareHead.tsx";
 import AccountsSheet from "./AccountsSheet.tsx";
 import BudgetSheet from "./BudgetSheet.tsx";
 import { GUIDE_STEPS, type Guide, type GuideStep } from "./firstSession.ts";
-
-const SCENES: Record<GuideStep, SceneName> = { accounts: "accounts", movement: "expense", plan: "budget" };
 
 type StartGuideProps = {
   guide: Guide;
@@ -24,7 +21,7 @@ type StartGuideProps = {
   onClose: () => void;
 };
 
-/** « Pour commencer »: three things to do, the one to do now is a button; on the first page the hare acts it out. */
+/** « Pour commencer »: three things to do, the one to do now is a button. */
 export default function StartGuide({ guide, snapshot, defaultAccountNames, lastStep, asPage, onClose }: StartGuideProps) {
   const { t } = useTranslation();
   const openCapture = useOpenCaptureSheet();
@@ -44,25 +41,18 @@ export default function StartGuide({ guide, snapshot, defaultAccountNames, lastS
   const start = (step: GuideStep) => { if (step === "movement") openCapture("transaction", "expense"); else setSheet(step); };
 
   return (
-    <section aria-labelledby="start-guide-title" data-coach-quiet="" className={asPage ? "grid gap-4 md:min-h-[min(36rem,calc(100dvh-8rem))] md:grid-cols-2 md:gap-8" : "grid gap-4 rounded-[18px] border border-border bg-card p-4"}>
-      {/* Once Home has numbers to show, they come first: the list stays, the scene goes. */}
-      {asPage && (
-        <div className="woven-foot order-first flex h-40 justify-center overflow-hidden rounded-[18px] bg-hare-stage pb-3 pt-4 md:order-last md:h-auto md:items-center md:p-6">
-          <HareScene scene={SCENES[next ?? "plan"]} state={finished ? "bravo" : "calm"} className="h-full md:h-auto md:w-[min(100%,32rem)]" />
-        </div>
-      )}
-      <div className="md:self-center">
-        <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
-          <Title ref={heading} id="start-guide-title" tabIndex={-1} className={`text-balance font-bold tracking-tight outline-none ${asPage ? "text-[1.75rem] leading-tight md:text-4xl" : "text-lg"}`}>
-            {t(finished ? "firstSession.ready" : "firstSession.title")}
-          </Title>
-          {(finished || done.movement) && <Button type="button" variant="ghost" className="-mr-3 shrink-0" onClick={onClose}>{t(finished ? "firstSession.close" : "firstSession.later")}</Button>}
-        </div>
-        <p role="status" className="sr-only">{t("firstSession.progress", { count: doneCount, total: GUIDE_STEPS.length })}</p>
-        <ol className="grid gap-2">
-          {GUIDE_STEPS.map((step, index) => <GuideRow key={step} step={step} number={index + 1} status={done[step] ? "done" : step === next ? "now" : "ahead"} onStart={() => start(step)} />)}
-        </ol>
+    <section aria-labelledby="start-guide-title" data-coach-quiet="" className={asPage ? "mx-auto w-full max-w-[34rem] pt-2 md:pt-12" : "rounded-[18px] border border-border bg-card p-4"}>
+      {asPage && <HareHead mood={finished ? "bravo" : "hello"} className="mb-4" />}
+      <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
+        <Title ref={heading} id="start-guide-title" tabIndex={-1} className={`text-balance font-bold tracking-tight outline-none ${asPage ? "text-[1.75rem] leading-tight md:text-4xl" : "text-lg"}`}>
+          {t(finished ? "firstSession.ready" : "firstSession.title")}
+        </Title>
+        {(finished || done.movement) && <Button type="button" variant="ghost" className="-mr-3 shrink-0" onClick={onClose}>{t(finished ? "firstSession.close" : "firstSession.later")}</Button>}
       </div>
+      <p role="status" className="sr-only">{t("firstSession.progress", { count: doneCount, total: GUIDE_STEPS.length })}</p>
+      <ol className="grid gap-2">
+        {GUIDE_STEPS.map((step, index) => <GuideRow key={step} step={step} number={index + 1} status={done[step] ? "done" : step === next ? "now" : "ahead"} onStart={() => start(step)} />)}
+      </ol>
       <AccountsSheet open={sheet === "accounts"} onClose={() => setSheet(null)} focusAfter={focusAfter} currency={snapshot.baseCurrency} defaultAccountNames={defaultAccountNames} />
       <BudgetSheet open={sheet === "plan"} onClose={() => setSheet(null)} focusAfter={focusAfter} snapshot={snapshot} />
     </section>

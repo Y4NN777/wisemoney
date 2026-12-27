@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useHideWiseBotLauncher } from "../../help/WiseBotProvider.tsx";
-import Hare from "../../mascot/Hare.tsx";
+import HareHead from "../../mascot/HareHead.tsx";
 import HareScene from "../../mascot/HareScene.tsx";
 import type { SceneName, SceneState } from "../../mascot/hareScenes.ts";
 import { useWideScreen } from "../../lib/useWideScreen.ts";
@@ -79,9 +79,7 @@ export default function AuthFrame({ label, title, why, scene, state = "calm", on
       <main aria-label={label} className="woven-top flex min-h-dvh flex-col bg-background px-5 pb-8 pt-3 text-foreground md:px-8">
         {header}
         <div className="mx-auto w-full max-w-[26rem] pt-8 md:my-auto md:pt-0">
-          <span aria-hidden="true" className="mb-4 flex h-18 w-18 justify-center overflow-hidden rounded-full bg-hare-stage pt-1.5">
-            <Hare mood={state === "wrong" ? "wrong" : "rest"} className="h-28" />
-          </span>
+          <HareHead mood={state === "wrong" ? "wrong" : "rest"} className="mb-4" />
           <h1 className="text-balance text-[1.75rem] font-bold leading-tight tracking-tight md:text-4xl">{title}</h1>
           {why != null && <p className="mt-2 text-[0.9375rem] text-muted-foreground md:text-base">{why}</p>}
           <div className="mt-6">{children}</div>
