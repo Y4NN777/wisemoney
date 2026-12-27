@@ -6,12 +6,12 @@
 # ---------------------------------------------------------------------------
 # Stage 1: builder
 # ---------------------------------------------------------------------------
-FROM golang:1.26.10-bookworm AS builder
+FROM golang:1.26.12-bookworm AS builder
 
 WORKDIR /src
 
 # Forbid surprise toolchain auto-download: the builder image is already
-# 1.26.10, which satisfies the `toolchain go1.26.10` directive in go.mod.
+# 1.26.12, which satisfies the `toolchain go1.26.12` directive in go.mod.
 # Keeping GOTOOLCHAIN=local makes the build hermetic — any toolchain mismatch
 # fails loudly here rather than silently fetching a different binary at runtime.
 ENV GOTOOLCHAIN=local

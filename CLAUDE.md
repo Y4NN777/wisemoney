@@ -82,7 +82,7 @@
   on-device) and B (keyboard microphone) are tested in Settings › Voice; the Whisper voice pack (C)
   is built but switched off (`PACK_OFFERED = false`) until the real-phone test
   (`docs/plans/2026-10-w3-voice-real-phone-test.md`). The category model (ADR-0015) is designed, not built.
-- **Edge:** Go 1.26.10 service with auth register/login/refresh, Argon2id PHC
+- **Edge:** Go 1.26.12 service with auth register/login/refresh, Argon2id PHC
   password hashing, HS256 JWTs, refresh-token rotation/reuse detection, consent
   assertion endpoint, managed proxy gate, payload caps, middleware, provider router,
   and Postgres migrations.

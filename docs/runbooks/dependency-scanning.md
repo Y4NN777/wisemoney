@@ -4,7 +4,7 @@
 | -------- | ------------------------------------------------------------------------------ |
 | Status   | Active                                                                         |
 | Diátaxis | How-to                                                                         |
-| Date     | 2026-06-29                                                                     |
+| Date     | 2026-12-27                                                                     |
 | Scope    | Installing osv-scanner; scanning Go and pnpm surfaces; binary scan (authoritative Go gate); reading results; known pitfalls |
 | Source   | ADR-0010; `/dep-audit` run 2026-06-05; osv-scanner v2.3.8                      |
 
@@ -98,7 +98,7 @@ and must be treated as real findings, not dismissed as dev-only.
 The binary scan reads the Go version and module versions **embedded in the
 compiled binary**. This is the authoritative check. It is immune to the
 directive-vs-toolchain reporting gap: a `go.mod` manifest can declare `go 1.26.0`
-and `toolchain go1.26.10` but still be built with a different toolchain if the
+and `toolchain go1.26.12` but still be built with a different toolchain if the
 Dockerfile is out of sync. The binary encodes what actually compiled it.
 
 **Step 1 — build the edge binary inside Docker (hermetic):**
@@ -166,7 +166,7 @@ For each finding:
 
 The edge Dockerfile builder stage sets `GOTOOLCHAIN=local`. This forces the Go
 toolchain to use exactly the version installed in the builder image
-(`golang:1.26.10-bookworm`). Without it, Go may silently download a different
+(`golang:1.26.12-bookworm`). Without it, Go may silently download a different
 toolchain version from the network if the `toolchain` directive in `go.mod`
 requests one that differs from the builder image.
 
@@ -188,12 +188,12 @@ Rebuild and re-run the binary scan.
 **Symptom:** `osv-scanner scan --lockfile go:services/edge/go.mod` reports stdlib
 advisories (e.g. `GO-2025-40xx`) that were previously cleared.
 
-**Cause:** The `toolchain go1.26.10` line was stripped from `go.mod`. This happens
+**Cause:** The `toolchain go1.26.12` line was stripped from `go.mod`. This happens
 when `go mod tidy` is run in an environment where the Go binary version differs
 from the declared toolchain. The `go` directive alone (`go 1.26.0`) does not pin
 the toolchain binary for scanner purposes.
 
-**The binary was never vulnerable** — the Dockerfile pins `golang:1.26.10-bookworm`
+**The binary was never vulnerable** — the Dockerfile pins `golang:1.26.12-bookworm`
 as the builder and sets `GOTOOLCHAIN=local`, so the compiled binary always embeds
 the correct version. The manifest scan is reporting against the `go` directive
 floor, not the actual build toolchain.
@@ -203,7 +203,7 @@ floor, not the actual build toolchain.
 Open `services/edge/go.mod` and confirm `go 1.26.0` is present. Add immediately
 below it (if absent):
 ```
-toolchain go1.26.10
+toolchain go1.26.12
 ```
 
 Then confirm the manifest scan is clean again:
@@ -226,12 +226,14 @@ must report clean on both surfaces.
 - `golang.org/x/crypto` — 0.52.0 (clears GO-2025-4134, GO-2025-4135, ~10 others)
 - `github.com/go-chi/chi/v5` — 5.2.4 (clears GO-2025-3770, GO-2026-4316)
 - `github.com/golang-jwt/jwt/v5` — 5.2.2 (not vulnerable; unchanged)
-- Go toolchain — 1.26.10 (clears GO-2026-5026, GO-2026-5972,
-  GO-2026-6088/6089/6090, GO-2026-6218, and prior stdlib advisories)
+- Go toolchain — 1.26.12 (clears GO-2026-5026, GO-2026-5972,
+  GO-2026-6088/6089/6090, GO-2026-6218, GO-2026-6859, GO-2026-7037/7039/7049/7051/7052, and prior stdlib advisories)
 
 **Frontend:**
 - `vitest` — ^4.1.8 (clears GHSA-5xrq-8626-4rwp)
-- `vite` — ^7.3.5 (clears GHSA-4w7w-66w2-5vf9)
+- `vite` — ^7.3.8 (clears GHSA-4w7w-66w2-5vf9, GHSA-p4f5-76q4-ffq7)
+- `i18next` — 26.3.4 (clears GHSA-6jcc-5g8w-32mx)
+- overrides in the root `package.json`: `cross-spawn` 7.1.1, `semver` 6.3.2 and 7.8.6, `terser` 5.51.3
 - `esbuild` — cleared transitively via Vite 7 (clears GHSA-67mh-4wv8-2f99)
 - `@vitejs/plugin-react` — ^5.2.0
 - `vite-plugin-pwa` — ^1.3.0

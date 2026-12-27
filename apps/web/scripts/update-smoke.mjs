@@ -104,7 +104,8 @@ try {
   // 5. Put off, it leaves the header free and does not come back, then installs when the space is locked.
   for (const name of ["Update", "Later"]) {
     const box = await page.getByRole("button", { name, exact: true }).boundingBox();
-    assert.ok(box.height >= 44 && box.width >= 44, `${name} is smaller than 44 px: ${JSON.stringify(box)}`);
+    // Rounded: the entrance animation leaves 43.999996 px behind.
+    assert.ok(Math.round(box.height) >= 44 && Math.round(box.width) >= 44, `${name} is smaller than 44 px: ${JSON.stringify(box)}`);
   }
   await page.getByRole("button", { name: "Later", exact: true }).click();
   await page.getByText("A new version is ready", { exact: true }).waitFor({ state: "detached" });

@@ -2,7 +2,7 @@ module github.com/y4nn/wisemoney/services/edge
 
 go 1.26.0
 
-toolchain go1.26.10 // pin patched build toolchain: clears GO-2026-5026/-5972/-6088/-6089/-6090/-6218 and GO-2026-6603/-6605/-6607/-6608/-6610/-6611/-6612/-6613/-6617/-6809
+toolchain go1.26.12 // pin patched build toolchain: clears GO-2026-5026/-5972/-6088/-6089/-6090/-6218 and GO-2026-6603/-6605/-6607/-6608/-6610/-6611/-6612/-6613/-6617/-6809 and GO-2026-6859/-7037/-7039/-7049/-7051/-7052
 
 require (
 	github.com/go-chi/chi/v5 v5.4.0 // GO-2025-3770 (open redirect) + GO-2026-4316 + GHSA-j6qf-3m9c-vwj3
