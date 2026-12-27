@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { useTranslation } from "react-i18next";
 import { AI_CAPABILITY_QUERY_KEY } from "../../components/AssistantCard/index.tsx";
 import { Button } from "../../components/ui/button.tsx";
-import WiseLearnMark from "../../components/WiseLearnMark.tsx";
+import HareHead from "../../mascot/HareHead.tsx";
 import { TypingDots } from "../../components/ui/typing-dots.tsx";
 import { useAutoGrow } from "../../components/ui/useAutoGrow.ts";
 import { appendDictated } from "../../voice/dictation.ts";
@@ -188,7 +188,7 @@ export default function Learn() {
         {!empty && (
           <>
             <div className="flex min-w-0 items-center gap-2">
-              <WiseLearnMark size="sm" />
+              <HareHead size="sm" outfit="learn" />
               <h1 className="truncate text-base font-semibold">{t("learn.title")}</h1>
             </div>
             <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-muted-foreground" onClick={reset} aria-label={t("learn.tutor.clear")} title={t("learn.tutor.clear")}>
@@ -200,9 +200,9 @@ export default function Learn() {
       {empty ? (
         <section aria-label={t("learn.title")} className="flex min-h-[calc(100dvh-var(--learn-chrome-h)-var(--safe-area-bottom)-var(--learn-dock-h,0px)-2.75rem)] flex-col items-center justify-center gap-6 py-6 text-center">
           <div className="flex flex-col items-center gap-3">
-            <WiseLearnMark />
-            <h1 className="text-2xl font-semibold tracking-tight">{t("learn.title")}</h1>
-            <p className="text-xs text-muted-foreground">{t("learn.disclosure")}</p>
+            <HareHead outfit="learn" mood="hello" />
+            <h1 className="page-title">{t("learn.title")}</h1>
+            <p className="text-sm text-muted-foreground">{t("learn.disclosure")}</p>
           </div>
           <ul className="flex flex-wrap justify-center gap-2" aria-label={t("learn.topics.label")}>
             {TOPICS.map((topic) => (

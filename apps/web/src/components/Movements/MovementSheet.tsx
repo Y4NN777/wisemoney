@@ -44,7 +44,7 @@ export default function MovementSheet({ operation, snapshot, accountId = null, o
                 <Detail name={t("operations.details")}>{operationContext(operation, snapshot, t)}</Detail>
               </dl>
               {transaction != null && (
-                <div className="mt-6 grid grid-cols-2 gap-2">
+                <div className="mt-6 grid gap-2 sm:grid-cols-2">
                   <Button type="button" variant="outline" onClick={() => { onClose(); editing.startEdit(transaction); }}>
                     <Pencil className="h-4 w-4" />{t("dashboard.transactionActions.edit")}
                   </Button>

@@ -16,8 +16,8 @@
   "voiceSetup": {
     "checking": "Vérification de ce téléphone…",
     "intro": "Dites 5 phrases courtes. WiseMoney garde la façon de dicter qui vous comprend le mieux.",
-    "introNoDownload": "D’abord ce que votre téléphone sait déjà faire : rien à télécharger.",
-    "introPrivate": "Rien n’est gardé : ni votre voix, ni le texte.",
+    "introNoDownload": "D’abord ce que votre téléphone sait déjà faire : rien à télécharger.",
+    "introPrivate": "Rien n’est gardé : ni votre voix, ni le texte.",
     "start": "Commencer le test",
     "understood": "{{passed}} phrases sur {{total}} bien comprises.",
     "addMovement": "Ajouter un mouvement",
@@ -28,13 +28,13 @@
       "pack": "Pack voix WiseMoney"
     },
     "progress": "Phrase {{current}} sur {{total}}",
-    "say": "Dites :",
+    "say": "Dites :",
     "speak": "Touchez le micro et dites la phrase",
     "keyboardHint": "Touchez le micro de votre clavier et dites la phrase",
     "heardLabel": "Texte dicté",
     "check": "Vérifier",
-    "passed": "Compris : « {{heard}} »",
-    "missed": "Mal compris : « {{heard}} »",
+    "passed": "Compris : « {{heard}} »",
+    "missed": "Mal compris : « {{heard}} »",
     "skipped": "Phrase passée.",
     "next": "Phrase suivante",
     "seeResult": "Voir le résultat",
@@ -56,7 +56,7 @@
       },
       "typing": {
         "title": "La dictée n’est pas assez fiable ici",
-        "body": "Tapez la ligne rapide : « essence 2500 » suffit."
+        "body": "Tapez la ligne rapide : « essence 2500 » suffit."
       },
       "pack": {
         "title": "Le pack voix vous comprend bien",
@@ -64,25 +64,25 @@
       }
     },
     "permission": {
-      "ask": "Votre navigateur va demander l’accès au micro : choisissez Autoriser.",
-      "deniedChrome": "Dans Chrome : ⋮ › Paramètres › Paramètres des sites › Micro, puis autorisez wisemoney.y7labs.studio.",
-      "deniedSystem": "Toujours bloqué ? Réglages du téléphone › Applications › Chrome › Autorisations › Micro.",
+      "ask": "Votre navigateur va demander l’accès au micro : choisissez Autoriser.",
+      "deniedChrome": "Dans Chrome : ⋮ › Paramètres › Paramètres des sites › Micro, puis autorisez wisemoney.y7labs.studio.",
+      "deniedSystem": "Toujours bloqué ? Réglages du téléphone › Applications › Chrome › Autorisations › Micro.",
       "retry": "Réessayer",
       "useKeyboard": "Passer au micro du clavier",
       "keyboard": {
-        "android": "Pas de micro sur le clavier ? Paramètres de Gboard › Saisie vocale : activez-la, puis autorisez le micro.",
-        "ios": "Pas de micro sur le clavier ? Réglages › Général › Clavier › Activer Dictée."
+        "android": "Pas de micro sur le clavier ? Paramètres de Gboard › Saisie vocale : activez-la, puis autorisez le micro.",
+        "ios": "Pas de micro sur le clavier ? Réglages › Général › Clavier › Activer Dictée."
       },
       "deniedOther": "Autorisez le micro pour WiseMoney dans les réglages du navigateur, puis réessayez."
     },
-    "retestNeeded": "Le téléphone ou le pack a changé : refaites le test.",
+    "retestNeeded": "Le téléphone ou le pack a changé : refaites le test.",
     "pack": {
-      "offerTitle": "Essayer le pack voix WiseMoney ?",
+      "offerTitle": "Essayer le pack voix WiseMoney ?",
       "offerBody": "Votre téléphone et votre clavier ne comprennent pas assez bien. Le pack reconnaît la voix sur le téléphone.",
       "size": "{{size}} Mo à télécharger, une seule fois.",
       "private": "Votre voix ne quitte pas le téléphone.",
-      "wifi": "Vous êtes sur données mobiles : préférez le Wi-Fi.",
-      "slow": "Ce téléphone a peu de mémoire : le pack peut être lent.",
+      "wifi": "Vous êtes sur données mobiles : préférez le Wi-Fi.",
+      "slow": "Ce téléphone a peu de mémoire : le pack peut être lent.",
       "download": "Télécharger ({{size}} Mo)",
       "decline": "Non merci",
       "downloading": "Téléchargement du pack voix",
@@ -90,8 +90,8 @@
       "pause": "Mettre en pause",
       "resume": "Reprendre",
       "failure": {
-        "paused": "En pause. Reprenez : le téléchargement repart où il s’est arrêté.",
-        "network": "Connexion perdue. Reprenez : le téléchargement repart où il s’est arrêté.",
+        "paused": "En pause. Reprenez : le téléchargement repart où il s’est arrêté.",
+        "network": "Connexion perdue. Reprenez : le téléchargement repart où il s’est arrêté.",
         "corrupt": "Un fichier est arrivé abîmé. Reprenez pour le télécharger à nouveau.",
         "storage": "Plus assez de place sur ce téléphone."
       },
@@ -187,10 +187,10 @@
         "copy": "Copier la phrase"
       },
       "check": {
-        "first": "Quel est le premier mot ?",
-        "second": "Quel est le deuxième mot ?",
-        "third": "Quel est le troisième mot ?",
-        "fourth": "Quel est le quatrième mot ?",
+        "first": "Quel est le premier mot ?",
+        "second": "Quel est le deuxième mot ?",
+        "third": "Quel est le troisième mot ?",
+        "fourth": "Quel est le quatrième mot ?",
         "wrong": "Ce n’est pas le bon mot.",
         "again": "Revoir la phrase"
       },
@@ -208,7 +208,7 @@
         "failed": "Échec de la configuration"
       },
       "device": {
-        "title": "Ouvrir avec cet appareil ?",
+        "title": "Ouvrir avec cet appareil ?",
         "why": "Son empreinte, son visage ou son code vous ouvre WiseMoney, même si vous oubliez la phrase.",
         "use": "Utiliser cet appareil",
         "failed": "L’appareil n’a pas pu être utilisé. Réessayez, ou voyez ça plus tard."
@@ -220,7 +220,7 @@
       "openVault": "Ouvrir mon espace",
       "start": "Commencer",
       "restore": "Restaurer une sauvegarde",
-      "show": "Le lièvre de WiseMoney utilise l’application : il dicte une dépense, remplit ses budgets, corrige celui qui déborde, puis apprend.",
+      "show": "Le lièvre de WiseMoney utilise l’application : il dicte une dépense, remplit ses budgets, corrige celui qui déborde, puis apprend.",
       "pause": "Mettre l’animation en pause",
       "play": "Reprendre l’animation"
     },
@@ -247,16 +247,16 @@
     },
     "overview": "Présentation",
     "forgot": {
-      "title": "Phrase oubliée ?",
+      "title": "Phrase oubliée ?",
       "why": "Choisissez comment prouver que c’est vous. Vos données ne bougent pas.",
       "retry": "Réessayer",
       "startOver": "Effacer et recommencer",
-      "confirmTitle": "Tout effacer sur cet appareil ?",
+      "confirmTitle": "Tout effacer sur cet appareil ?",
       "confirmWhy": "C’est définitif. Si vous avez une sauvegarde, vous pourrez la restaurer juste après.",
       "erase": "Tout effacer",
       "keep": "Garder mes données",
       "failed": "Rien n’a été effacé. Réessayez.",
-      "whyNoWay": "Cet espace n’a pas de clé de secours : personne ne peut retrouver la phrase, pas même nous.",
+      "whyNoWay": "Cet espace n’a pas de clé de secours : personne ne peut retrouver la phrase, pas même nous.",
       "useDevice": "Utiliser cet appareil",
       "useKey": "J’ai ma clé de secours",
       "keyWhy": "Ensuite, vous choisirez une nouvelle phrase.",
@@ -290,7 +290,7 @@
       "allTitle": "Tout ce qui est à surveiller",
       "viewAll": "Tout voir ({{count}})",
       "budgetApproaching": "Budget proche de sa limite",
-      "budgetThresholdBody": "« {{name}} » a atteint {{percentage}} % de sa limite.",
+      "budgetThresholdBody": "« {{name}} » a atteint {{percentage}} % de sa limite.",
       "snooze": "Me le rappeler demain",
       "dismiss": "Masquer",
       "open": "Consulter",
@@ -326,8 +326,8 @@
     "cashFlowTrend": "Entrées et sorties d’argent",
     "balanceTrend": "Évolution du solde",
     "balanceTrendHelp": "Solde reconstruit depuis les opérations. Les transferts entre vos comptes sont neutres.",
-    "balancePoint": "{{date}} : solde {{balance}}",
-    "chartPoint": "{{date}} : {{income}} reçus, {{expenses}} dépensés, différence {{net}}",
+    "balancePoint": "{{date}} : solde {{balance}}",
+    "chartPoint": "{{date}} : {{income}} reçus, {{expenses}} dépensés, différence {{net}}",
     "chartTable": "Afficher les données du graphique",
     "spendingMix": "Répartition des dépenses",
     "balanceSummary": "Votre argent en bref",
@@ -350,7 +350,7 @@
     "upcoming": "À venir",
     "overdueDate": "en retard depuis le {{date}}",
     "accountDistribution": "Répartition par compte",
-    "accountShareUnavailable": "Part non calculée : ce compte utilise une autre devise.",
+    "accountShareUnavailable": "Part non calculée : ce compte utilise une autre devise.",
     "commitmentKinds": {
       "planned_expense": "Dépense prévue",
       "recurring_expense": "Dépense récurrente",
@@ -393,7 +393,7 @@
       "deleteAria": "Supprimer la transaction du {{date}}",
       "editTitle": "Modifier la transaction",
       "editDescription": "Le compte et la date d’origine restent inchangés.",
-      "deleteTitle": "Supprimer la transaction ?",
+      "deleteTitle": "Supprimer la transaction ?",
       "deleteDescription": "Retire la transaction des soldes et rapports. L’historique chiffré reste auditable.",
       "category": "Catégorie",
       "type": "Type",
@@ -438,8 +438,8 @@
       "Décembre"
     ],
     "nudge": {
-      "due": "{{label}} : à payer aujourd’hui",
-      "overdue": "{{label}} : en retard",
+      "due": "{{label}} : à payer aujourd’hui",
+      "overdue": "{{label}} : en retard",
       "more_one": "et {{count}} autre",
       "more_other": "et {{count}} autres",
       "receivableToday": "{{party}} doit vous rendre {{amount}} aujourd’hui",
@@ -447,8 +447,8 @@
       "receivableIn_other": "{{party}} doit vous rendre {{amount}} dans {{count}} jours",
       "receivableLate": "{{party}} devait vous rendre {{amount}}",
       "nothingToday": "Rien noté aujourd’hui",
-      "today_one": "Aujourd’hui : {{count}} dépense, {{amount}}",
-      "today_other": "Aujourd’hui : {{count}} dépenses, {{amount}}",
+      "today_one": "Aujourd’hui : {{count}} dépense, {{amount}}",
+      "today_other": "Aujourd’hui : {{count}} dépenses, {{amount}}",
       "view": "Voir",
       "add": "Ajouter"
     },
@@ -478,10 +478,10 @@
     "results_one": "{{count}} opération",
     "results_other": "{{count}} opérations",
     "neutralHelp": "Les mouvements entre vos comptes restent neutres dans la vue globale.",
-    "partialSummary": "Résumé partiel : ajoutez les taux pour {{currencies}} afin d’inclure tous les montants.",
+    "partialSummary": "Résumé partiel : ajoutez les taux pour {{currencies}} afin d’inclure tous les montants.",
     "exportSuccess": "Activité exportée",
     "exportFailed": "Impossible d’exporter l’activité",
-    "daySubtotal": "Différence du jour : {{amount}}",
+    "daySubtotal": "Différence du jour : {{amount}}",
     "loadMore": "Afficher {{count}} opérations de plus",
     "loadFailed": "Impossible de charger les opérations",
     "emptyTitle": "Aucune opération trouvée",
@@ -509,15 +509,15 @@
   "capture": {
     "quick": {
       "label": "Saisie rapide",
-      "noAmount": "Aucun montant trouvé : ajoutez un nombre.",
-      "check": "À vérifier :",
+      "noAmount": "Aucun montant trouvé : ajoutez un nombre.",
+      "check": "À vérifier :",
       "quantity": "{{quantity}} × {{unitPrice}} = {{total}}",
-      "noteQuoted": "« {{note}} »",
+      "noteQuoted": "« {{note}} »",
       "useUnitPrice": "Compter {{amount}}",
-      "next": "Ensuite : {{list}}. Prêt après Ajouter.",
+      "next": "Ensuite : {{list}}. Prêt après Ajouter.",
       "savedFromLine_one": "{{count}} achat de cette ligne déjà enregistré.",
       "savedFromLine_other": "{{count}} achats de cette ligne déjà enregistrés.",
-      "placeholderExample": "Ex. : {{example}}",
+      "placeholderExample": "Ex. : {{example}}",
       "keyboardMic": "Touchez le micro de votre clavier",
       "frequentLabel": "Vos achats fréquents",
       "starters": {
@@ -565,7 +565,7 @@
     "transfer": {
       "from": "Compte source",
       "fromPlaceholder": "Sélectionner le compte source",
-      "destinationType": "Où va l’argent ?",
+      "destinationType": "Où va l’argent ?",
       "internalDestination": "Un de mes comptes",
       "externalDestination": "Quelqu’un d’autre",
       "to": "Compte destinataire",
@@ -582,7 +582,7 @@
       "internalRecorded": "Mouvement entre comptes enregistré",
       "externalRecorded": "Dépense enregistrée",
       "destinationReceives": "Le compte destinataire recevra {{amount}}",
-      "rateUsed": "Taux local utilisé : 1 {{base}} = {{rate}} {{quote}}",
+      "rateUsed": "Taux local utilisé : 1 {{base}} = {{rate}} {{quote}}",
       "conversionSaved": "Ce montant sera conservé avec le mouvement, même si le taux change plus tard.",
       "addRate": "Ajouter le taux dans Paramètres",
       "errors": {
@@ -624,7 +624,7 @@
       "categoryCreated": "Catégorie créée",
       "categoryRenamed": "Catégorie renommée",
       "categoryArchived": "Catégorie archivée",
-      "confirmArchiveCategory": "Archiver la catégorie « {{name}} » ? L’historique existant sera conservé.",
+      "confirmArchiveCategory": "Archiver la catégorie « {{name}} » ? L’historique existant sera conservé.",
       "renameCategory": "Renommer la catégorie",
       "saveRename": "Enregistrer le nouveau nom",
       "saving": "Enregistrement…",
@@ -635,18 +635,18 @@
       "archiveCategoryAria": "Archiver {{name}}",
       "errors": {
         "nameRequired": "Le nom de la catégorie est requis",
-        "failed": "La catégorie n’a pas été créée. Réessayez ; si cela continue, rechargez l’application.",
-        "renameCategoryFailed": "Le nouveau nom n’a pas été enregistré. Réessayez ; si cela continue, rechargez l’application.",
-        "archiveCategoryFailed": "La catégorie n’a pas été archivée. Réessayez ; si cela continue, rechargez l’application.",
-        "archiveBlockedTitle": "« {{name}} » ne peut pas encore être archivée",
-        "archiveBlockedBudget_one": "Le budget « {{names}} » l’utilise. Archivez-le d’abord dans Plan, puis Budgets, et réessayez.",
-        "archiveBlockedBudget_other": "Les budgets « {{names}} » l’utilisent. Archivez-les d’abord dans Plan, puis Budgets, et réessayez.",
-        "archiveBlockedChildren_one": "La sous-catégorie « {{names}} » en dépend. Archivez-la d’abord, puis réessayez.",
-        "archiveBlockedChildren_other": "Les sous-catégories « {{names}} » en dépendent. Archivez-les d’abord, puis réessayez.",
-        "archiveBlockedRecurring_one": "La transaction récurrente « {{names}} » l’utilise. Archivez-la d’abord dans Plan, puis Récurrents, et réessayez.",
-        "archiveBlockedRecurring_other": "Les transactions récurrentes « {{names}} » l’utilisent. Archivez-les d’abord dans Plan, puis Récurrents, et réessayez.",
-        "archiveBlockedPlanned_one": "La dépense prévue « {{names}} » l’utilise. Dans Plan, puis Dépenses prévues, choisissez Annuler ou Marquer comme faite, puis réessayez.",
-        "archiveBlockedPlanned_other": "Les dépenses prévues « {{names}} » l’utilisent. Dans Plan, puis Dépenses prévues, choisissez Annuler ou Marquer comme faite pour chacune, puis réessayez."
+        "failed": "La catégorie n’a pas été créée. Réessayez ; si cela continue, rechargez l’application.",
+        "renameCategoryFailed": "Le nouveau nom n’a pas été enregistré. Réessayez ; si cela continue, rechargez l’application.",
+        "archiveCategoryFailed": "La catégorie n’a pas été archivée. Réessayez ; si cela continue, rechargez l’application.",
+        "archiveBlockedTitle": "« {{name}} » ne peut pas encore être archivée",
+        "archiveBlockedBudget_one": "Le budget « {{names}} » l’utilise. Archivez-le d’abord dans Plan, puis Budgets, et réessayez.",
+        "archiveBlockedBudget_other": "Les budgets « {{names}} » l’utilisent. Archivez-les d’abord dans Plan, puis Budgets, et réessayez.",
+        "archiveBlockedChildren_one": "La sous-catégorie « {{names}} » en dépend. Archivez-la d’abord, puis réessayez.",
+        "archiveBlockedChildren_other": "Les sous-catégories « {{names}} » en dépendent. Archivez-les d’abord, puis réessayez.",
+        "archiveBlockedRecurring_one": "La transaction récurrente « {{names}} » l’utilise. Archivez-la d’abord dans Plan, puis Récurrents, et réessayez.",
+        "archiveBlockedRecurring_other": "Les transactions récurrentes « {{names}} » l’utilisent. Archivez-les d’abord dans Plan, puis Récurrents, et réessayez.",
+        "archiveBlockedPlanned_one": "La dépense prévue « {{names}} » l’utilise. Dans Plan, puis Dépenses prévues, choisissez Annuler ou Marquer comme faite, puis réessayez.",
+        "archiveBlockedPlanned_other": "Les dépenses prévues « {{names}} » l’utilisent. Dans Plan, puis Dépenses prévues, choisissez Annuler ou Marquer comme faite pour chacune, puis réessayez."
       },
       "createAccount": "Créer un compte",
       "accountName": "Nom du compte",
@@ -679,12 +679,12 @@
       "accountCreated": "Compte créé",
       "accountUpdated": "Compte mis à jour",
       "accountArchived": "Compte archivé",
-      "accountArchivedBody": "« {{name}} » ne compte plus dans vos totaux. Son historique est conservé.",
-      "accountUnchanged": "Rien n’a changé : le compte est resté tel quel.",
-      "openingBalanceCorrected": "Solde initial corrigé : {{amount}}",
-      "openingBalanceCorrectedBody": "Le solde de « {{name}} » est recalculé : {{balance}}.",
+      "accountArchivedBody": "« {{name}} » ne compte plus dans vos totaux. Son historique est conservé.",
+      "accountUnchanged": "Rien n’a changé : le compte est resté tel quel.",
+      "openingBalanceCorrected": "Solde initial corrigé : {{amount}}",
+      "openingBalanceCorrectedBody": "Le solde de « {{name}} » est recalculé : {{balance}}.",
       "openingBalanceHint": "Corrige le montant saisi à la création. Les mouvements enregistrés depuis sont conservés.",
-      "confirmArchiveAccount": "Archiver le compte « {{name}} » ? L’historique existant sera conservé.",
+      "confirmArchiveAccount": "Archiver le compte « {{name}} » ? L’historique existant sera conservé.",
       "editAccount": "Modifier le compte",
       "saveAccount": "Enregistrer le compte",
       "searchAccounts": "Rechercher des comptes",
@@ -692,21 +692,21 @@
       "noAccountMatch": "Aucun compte ne correspond à la recherche.",
       "editAccountAria": "Modifier {{name}}",
       "archiveAccountAria": "Archiver {{name}}",
-      "openingBalance": "Solde initial : {{amount}}",
+      "openingBalance": "Solde initial : {{amount}}",
       "errorsAccount": {
         "nameRequired": "Le nom du compte est requis",
         "validBalance": "Ce solde n’est pas reconnu. Saisissez un nombre positif, par exemple 45000.",
         "failed": "Le compte n’a pas été créé. Vérifiez son nom et son solde initial, puis réessayez.",
-        "updateFailed": "Les modifications du compte n’ont pas été enregistrées. Réessayez ; si cela continue, rechargez l’application.",
-        "archiveFailed": "Le compte n’a pas été archivé. Réessayez ; si cela continue, rechargez l’application.",
+        "updateFailed": "Les modifications du compte n’ont pas été enregistrées. Réessayez ; si cela continue, rechargez l’application.",
+        "archiveFailed": "Le compte n’a pas été archivé. Réessayez ; si cela continue, rechargez l’application.",
         "archiveBlockedTitle": "Ce compte ne peut pas encore être archivé",
-        "archiveBlockedPositive": "« {{name}} » a encore {{amount}} et des mouvements. Transférez d’abord l’argent vers un autre compte (bouton + (Ajouter), onglet Transfert), puis archivez-le.",
-        "archiveBlockedNegative": "« {{name}} » est à {{amount}} et a des mouvements. Ramenez d’abord son solde à 0, par exemple avec un transfert depuis un autre compte (bouton + (Ajouter), onglet Transfert), puis archivez-le."
+        "archiveBlockedPositive": "« {{name}} » a encore {{amount}} et des mouvements. Transférez d’abord l’argent vers un autre compte (bouton + (Ajouter), onglet Transfert), puis archivez-le.",
+        "archiveBlockedNegative": "« {{name}} » est à {{amount}} et a des mouvements. Ramenez d’abord son solde à 0, par exemple avec un transfert depuis un autre compte (bouton + (Ajouter), onglet Transfert), puis archivez-le."
       }
     },
     "plannedExpenses": {
       "title": "Dépenses prévues",
-      "description": "Préparez une dépense ponctuelle ; les soldes ne bougent qu’au paiement.",
+      "description": "Préparez une dépense ponctuelle ; les soldes ne bougent qu’au paiement.",
       "add": "Ajouter une dépense prévue",
       "createTitle": "Ajouter une dépense prévue",
       "createDescription": "Aucun compte ni aucune transaction n’est créé à ce stade.",
@@ -716,7 +716,7 @@
       "noDueDate": "Sans échéance",
       "unknownCategory": "Catégorie inconnue",
       "unknownAccount": "Compte inconnu",
-      "confirmCancel": "Annuler la dépense prévue « {{label}} » ? Aucune transaction ne sera créée.",
+      "confirmCancel": "Annuler la dépense prévue « {{label}} » ? Aucune transaction ne sera créée.",
       "noCompatibleAccount": "Aucun compte actif en {{currency}}. Paiement impossible pour l’instant.",
       "openAccounts": "Ouvrir la gestion des comptes",
       "priorities": {
@@ -763,8 +763,8 @@
         "updated": "Dépense prévue modifiée",
         "cancelled": "Dépense prévue annulée",
         "completed": "Transaction créée et dépense prévue réalisée",
-        "cancelledBody": "« {{label}} » passe dans l’Historique. Aucune transaction n’a été créée.",
-        "completedBody": "« {{label}} » : {{amount}} payé depuis « {{account}} »."
+        "cancelledBody": "« {{label}} » passe dans l’Historique. Aucune transaction n’a été créée.",
+        "completedBody": "« {{label}} » : {{amount}} payé depuis « {{account}} »."
       },
       "errors": {
         "labelRequired": "Saisissez un libellé.",
@@ -772,11 +772,11 @@
         "categoryRequired": "Sélectionnez une catégorie active.",
         "accountRequired": "Sélectionnez un compte actif compatible.",
         "invalidDate": "Saisissez une date valide.",
-        "createFailed": "La dépense prévue n’a pas été ajoutée. Réessayez ; si cela continue, rechargez l’application.",
-        "updateFailed": "Les modifications de la dépense prévue n’ont pas été enregistrées. Réessayez ; si cela continue, rechargez l’application.",
-        "cancelFailed": "La dépense prévue n’a pas été annulée. Réessayez ; si cela continue, rechargez l’application.",
-        "completeFailed": "Le paiement n’a pas été enregistré et aucune transaction n’a été créée. Réessayez ; si cela continue, rechargez l’application.",
-        "notPending": "Cette dépense prévue est déjà réalisée ou annulée, peut-être dans un autre onglet. Rien n’a été modifié : retrouvez-la dans l’Historique."
+        "createFailed": "La dépense prévue n’a pas été ajoutée. Réessayez ; si cela continue, rechargez l’application.",
+        "updateFailed": "Les modifications de la dépense prévue n’ont pas été enregistrées. Réessayez ; si cela continue, rechargez l’application.",
+        "cancelFailed": "La dépense prévue n’a pas été annulée. Réessayez ; si cela continue, rechargez l’application.",
+        "completeFailed": "Le paiement n’a pas été enregistré et aucune transaction n’a été créée. Réessayez ; si cela continue, rechargez l’application.",
+        "notPending": "Cette dépense prévue est déjà réalisée ou annulée, peut-être dans un autre onglet. Rien n’a été modifié : retrouvez-la dans l’Historique."
       },
       "history": {
         "title": "Historique",
@@ -791,13 +791,12 @@
   },
   "assistant": {
     "title": "Assistant",
-    "heading": "Analyses et apprentissage",
     "checkingSetup": "Vérification de la configuration de l'IA.",
     "setupRequiredByo": "Ajoutez une clé de fournisseur dans les paramètres pour utiliser l’assistant.",
     "setupRequiredEdge": "Ajoutez une clé de fournisseur ou connectez votre compte pour utiliser l’assistant.",
-    "smartFeaturesPreparing": "Cette fonction intelligente arrive bientôt. Le reste de WiseMoney reste disponible.",
-    "aiNoticeTitle": "L’assistant est facultatif",
-    "aiNoticeAction": "Configurer les clés IA",
+    "smartFeaturesPreparing": "Elles demandent un service d’IA relié avec votre clé. Pour vos questions sur l’argent, WiseLearn répond sans clé.",
+    "aiNoticeTitle": "Des analyses de vos chiffres",
+    "aiNoticeAction": "Relier un service",
     "tabs": {
       "insights": "Analyses",
       "learn": "Apprendre"
@@ -808,7 +807,7 @@
         "purpose": "Analyser vos habitudes de dépenses et identifier des tendances",
         "provider": "Le fournisseur que vous avez choisi",
         "description": "Détecte les anomalies, tendances et changements notables dans vos finances",
-        "redactedData": "Totaux, catégories et budgets ; aucune transaction",
+        "redactedData": "Totaux, catégories et budgets ; aucune transaction",
         "fullData": "Montants, dates, catégories et notes des transactions individuelles"
       },
       "recommendation": {
@@ -816,7 +815,7 @@
         "purpose": "Suggérer des actions concrètes pour améliorer votre situation financière",
         "provider": "Le fournisseur que vous avez choisi",
         "description": "Propose des ajustements de budget et d’épargne",
-        "redactedData": "Totaux, budgets et objectifs ; aucune transaction",
+        "redactedData": "Totaux, budgets et objectifs ; aucune transaction",
         "fullData": "Montants, dates, catégories et notes des transactions individuelles"
       },
       "prediction": {
@@ -824,15 +823,15 @@
         "purpose": "Projeter le solde de fin de mois et les dates d'épuisement des budgets",
         "provider": "Le fournisseur que vous avez choisi",
         "description": "Prévoit votre trajectoire à partir de vos données et de vos récurrents",
-        "redactedData": "Revenus, dépenses, récurrents et limites ; aucune transaction",
+        "redactedData": "Revenus, dépenses, récurrents et limites ; aucune transaction",
         "fullData": "Montants, dates, catégories et notes des transactions individuelles"
       },
       "patternDetection": {
         "name": "Détection de schémas",
         "purpose": "Repérer vos habitudes de dépense",
         "provider": "Le fournisseur que vous avez choisi",
-        "description": "Repère vos habitudes : restaurants fréquents, abonnements qui gonflent, catégories dominantes",
-        "redactedData": "Totaux par catégorie, budgets et comparaisons ; aucune transaction",
+        "description": "Repère vos habitudes : restaurants fréquents, abonnements qui gonflent, catégories dominantes",
+        "redactedData": "Totaux par catégorie, budgets et comparaisons ; aucune transaction",
         "fullData": "Montants, dates, catégories et notes des transactions individuelles"
       },
       "literacy": {
@@ -840,7 +839,7 @@
         "purpose": "Expliquer les concepts de finances personnelles en langage simple",
         "provider": "Le fournisseur que vous avez choisi",
         "description": "Répond à vos questions d’argent à partir de vos données",
-        "redactedData": "Totaux, catégories et budgets ; aucune transaction",
+        "redactedData": "Totaux, catégories et budgets ; aucune transaction",
         "fullData": "Montants, dates, catégories et notes des transactions individuelles"
       }
     },
@@ -852,7 +851,7 @@
       "title": "Chat d'éducation financière",
       "description": "Posez des questions sur les finances personnelles",
       "emptyTitle": "Posez une question pour commencer à apprendre",
-      "emptyExample": "p. ex. \"Qu'est-ce que la règle 50/30/20 ?\"",
+      "emptyExample": "p. ex. \"Qu'est-ce que la règle 50/30/20 ?\"",
       "placeholder": "Posez une question…",
       "thinking": "Réflexion…",
       "error": "Une erreur est survenue."
@@ -891,7 +890,7 @@
     "name": "Nom",
     "namePlaceholder": "Ex. Courses mensuelles",
     "monthlyLimit": "Limite mensuelle ({{currency}})",
-    "period": "Période (AAAA-MM)",
+    "period": "Mois",
     "active": "Actifs",
     "archived": "Archivés",
     "empty": "Aucun budget. Créez-en un pour suivre vos dépenses par catégorie.",
@@ -904,11 +903,11 @@
       "nameRequired": "Entrez un nom de budget",
       "validAmount": "Entrez un montant valide",
       "selectCategory": "Sélectionnez une catégorie",
-      "failed": "Le budget n’a pas été créé. Réessayez ; si cela continue, rechargez l’application.",
-      "archiveFailed": "Le budget n’a pas été archivé. Réessayez ; si cela continue, rechargez l’application."
+      "failed": "Le budget n’a pas été créé. Réessayez ; si cela continue, rechargez l’application.",
+      "archiveFailed": "Le budget n’a pas été archivé. Réessayez ; si cela continue, rechargez l’application."
     },
-    "createdBody": "« {{name}} » : {{amount}} par mois pour {{category}}.",
-    "archivedBody": "« {{name}} » passe dans Archivés.",
+    "createdBody": "« {{name}} » : {{amount}} par mois pour {{category}}.",
+    "archivedBody": "« {{name}} » passe dans Archivés.",
     "spentOf": "{{spent}} dépensés sur {{limit}}",
     "archiveAria": "Archiver le budget {{name}}"
   },
@@ -931,11 +930,11 @@
       "nameRequired": "Le nom de l'objectif est requis",
       "validAmount": "Entrez un montant cible valide",
       "validDate": "Entrez une date cible valide",
-      "failed": "L’objectif n’a pas été créé. Réessayez ; si cela continue, rechargez l’application.",
-      "archiveFailed": "L’objectif n’a pas été archivé. Réessayez ; si cela continue, rechargez l’application."
+      "failed": "L’objectif n’a pas été créé. Réessayez ; si cela continue, rechargez l’application.",
+      "archiveFailed": "L’objectif n’a pas été archivé. Réessayez ; si cela continue, rechargez l’application."
     },
-    "createdBody": "« {{name}} » : objectif de {{amount}}.",
-    "archivedBody": "« {{name}} » passe dans Archivés.",
+    "createdBody": "« {{name}} » : objectif de {{amount}}.",
+    "archivedBody": "« {{name}} » passe dans Archivés.",
     "by": "Avant le {{date}}",
     "outOf": "sur {{target}} · {{percentage}} %",
     "archiveAria": "Archiver l’objectif {{name}}"
@@ -979,12 +978,12 @@
       "selectCategory": "Sélectionnez une catégorie",
       "validAmount": "Entrez un montant valide",
       "validStartDate": "Entrez une date de début valide",
-      "failed": "L’élément récurrent n’a pas été créé. Réessayez ; si cela continue, rechargez l’application.",
-      "recordFailed": "L’occurrence n’a pas été enregistrée. Réessayez ; si cela continue, rechargez l’application.",
-      "archiveFailed": "L’élément récurrent n’a pas été archivé. Réessayez ; si cela continue, rechargez l’application.",
-      "alreadyRecordedToday": "« {{label}} » est déjà enregistré aujourd’hui. Rien n’a été ajouté : la prochaine occurrence pourra être enregistrée à partir de demain."
+      "failed": "L’élément récurrent n’a pas été créé. Réessayez ; si cela continue, rechargez l’application.",
+      "recordFailed": "L’occurrence n’a pas été enregistrée. Réessayez ; si cela continue, rechargez l’application.",
+      "archiveFailed": "L’élément récurrent n’a pas été archivé. Réessayez ; si cela continue, rechargez l’application.",
+      "alreadyRecordedToday": "« {{label}} » est déjà enregistré aujourd’hui. Rien n’a été ajouté : la prochaine occurrence pourra être enregistrée à partir de demain."
     },
-    "recordedBody": "« {{label}} » : {{amount}} enregistré sur « {{account}} »."
+    "recordedBody": "« {{label}} » : {{amount}} enregistré sur « {{account}} »."
   },
   "exportImport": {
     "cycle": {
@@ -1009,12 +1008,12 @@
       "protectionTitle": "Protéger le backup",
       "passphrase": "Phrase secrète du backup",
       "passphraseConfirmation": "Confirmer la phrase secrète",
-      "passphraseHelp": "WiseMoney ne la conserve pas. Gardez-la avec votre sauvegarde : elle sert à restaurer.",
+      "passphraseHelp": "WiseMoney ne la conserve pas. Gardez-la avec votre sauvegarde : elle sert à restaurer.",
       "prepare": "Préparer l’archive",
       "preparing": "Génération de l’archive…",
       "prepared": "Archive du cycle générée",
       "archiveReady": "Les deux documents sont prêts",
-      "archiveReadyHelp": "Téléchargez la sauvegarde et le relevé séparément ; ils viennent du même état.",
+      "archiveReadyHelp": "Téléchargez la sauvegarde et le relevé séparément ; ils viennent du même état.",
       "backupFile": "Backup restaurable",
       "reportFile": "Relevé du cycle",
       "downloadBackup": "Télécharger le backup",
@@ -1032,12 +1031,12 @@
         "labelRequired": "Donnez un nom à ce cycle",
         "passphraseTooShort": "La phrase secrète doit contenir au moins 8 caractères",
         "passphraseMismatch": "Les phrases secrètes ne correspondent pas",
-        "prepareFailed": "L’archive n’a pas pu être générée. Aucune donnée n’a été effacée. Réessayez ; si cela continue, rechargez l’application.",
+        "prepareFailed": "L’archive n’a pas pu être générée. Aucune donnée n’a été effacée. Réessayez ; si cela continue, rechargez l’application.",
         "dataChanged": "Les données ont changé depuis la génération des fichiers. Générez une nouvelle archive avant de recommencer.",
-        "resetFailed": "La clôture a échoué. Les données du cycle actuel sont conservées. Réessayez ; si cela continue, rechargez l’application.",
-        "prepareUnreadable": "Des données de cet appareil n’ont pas pu être lues, donc l’archive n’a pas été générée. Aucune donnée n’a été effacée : rechargez l’application, puis réessayez.",
-        "nothingToArchive": "Ce cycle ne contient encore aucune action : il n’y a rien à archiver.",
-        "resetStorage": "La clôture a échoué : l’espace de stockage de l’appareil est peut-être plein. Les données du cycle actuel sont conservées : libérez de l’espace, puis réessayez.",
+        "resetFailed": "La clôture a échoué. Les données du cycle actuel sont conservées. Réessayez ; si cela continue, rechargez l’application.",
+        "prepareUnreadable": "Des données de cet appareil n’ont pas pu être lues, donc l’archive n’a pas été générée. Aucune donnée n’a été effacée : rechargez l’application, puis réessayez.",
+        "nothingToArchive": "Ce cycle ne contient encore aucune action : il n’y a rien à archiver.",
+        "resetStorage": "La clôture a échoué : l’espace de stockage de l’appareil est peut-être plein. Les données du cycle actuel sont conservées : libérez de l’espace, puis réessayez.",
         "closedNotReady": "Le cycle est bien clôturé, mais le nouveau cycle n’a pas pu se préparer. Rechargez l’application pour le commencer."
       }
     },
@@ -1051,25 +1050,25 @@
       "success": "Exportation téléchargée",
       "encryptedSuccess": "Exportation chiffrée téléchargée",
       "errors": {
-        "failed": "L’exportation n’a pas abouti et rien n’a été téléchargé. Réessayez ; si cela continue, rechargez l’application.",
-        "encryptedFailed": "L’exportation chiffrée n’a pas abouti et rien n’a été téléchargé. Réessayez ; si cela continue, rechargez l’application.",
+        "failed": "L’exportation n’a pas abouti et rien n’a été téléchargé. Réessayez ; si cela continue, rechargez l’application.",
+        "encryptedFailed": "L’exportation chiffrée n’a pas abouti et rien n’a été téléchargé. Réessayez ; si cela continue, rechargez l’application.",
         "unreadable": "Des données de cet appareil n’ont pas pu être lues, donc rien n’a été téléchargé. Rechargez l’application, puis réessayez."
       },
-      "warning": "Les exports en clair ne sont pas chiffrés : gardez-les en lieu sûr."
+      "warning": "Les exports en clair ne sont pas chiffrés : gardez-les en lieu sûr."
     },
     "import": {
       "title": "Importer",
       "description": "Restaurez un export JSON. Remplace toutes les données actuelles.",
       "importing": "Importation des données…",
-      "success": "Importation réussie ! Toutes les données ont été restaurées.",
+      "success": "Importation réussie ! Toutes les données ont été restaurées.",
       "errors": {
-        "invalidFile": "Ce fichier n’est pas une sauvegarde WiseMoney. Rien n’a été importé : choisissez un fichier .json ou .wmexport exporté depuis WiseMoney.",
+        "invalidFile": "Ce fichier n’est pas une sauvegarde WiseMoney. Rien n’a été importé : choisissez un fichier .json ou .wmexport exporté depuis WiseMoney.",
         "noFile": "Aucun fichier sélectionné",
-        "failed": "L’importation n’a pas abouti. Réessayez ; si cela continue, rechargez l’application.",
-        "damaged": "Ce fichier de sauvegarde est incomplet ou endommagé. Rien n’a été importé : essayez une autre copie de la sauvegarde.",
-        "tooLarge": "Ce fichier dépasse 100 Mo, la taille maximale d’une sauvegarde. Rien n’a été importé : choisissez un fichier exporté depuis WiseMoney.",
-        "wrongPassphrase": "Cette phrase de passe ne déchiffre pas ce fichier. Rien n’a été importé : saisissez la phrase choisie quand le fichier a été créé.",
-        "storage": "L’appareil n’a pas pu enregistrer les données importées : son espace de stockage est peut-être plein. Libérez de l’espace, puis importez à nouveau le fichier."
+        "failed": "L’importation n’a pas abouti. Réessayez ; si cela continue, rechargez l’application.",
+        "damaged": "Ce fichier de sauvegarde est incomplet ou endommagé. Rien n’a été importé : essayez une autre copie de la sauvegarde.",
+        "tooLarge": "Ce fichier dépasse 100 Mo, la taille maximale d’une sauvegarde. Rien n’a été importé : choisissez un fichier exporté depuis WiseMoney.",
+        "wrongPassphrase": "Cette phrase de passe ne déchiffre pas ce fichier. Rien n’a été importé : saisissez la phrase choisie quand le fichier a été créé.",
+        "storage": "L’appareil n’a pas pu enregistrer les données importées : son espace de stockage est peut-être plein. Libérez de l’espace, puis importez à nouveau le fichier."
       }
     },
     "passphrase": {
@@ -1183,7 +1182,7 @@
       "debtCreated": "Dette ajoutée",
       "statusUpdated": "Statut mis à jour",
       "dueDateUpdated": "Échéance mise à jour",
-      "statusUpdatedBody": "« {{name}} » : {{status}}."
+      "statusUpdatedBody": "« {{name}} » : {{status}}."
     },
     "errors": {
       "debtorRequired": "Nom du débiteur requis",
@@ -1192,9 +1191,9 @@
       "invalidAmount": "Montant invalide",
       "invalidDate": "Date invalide",
       "invalidDueDate": "Échéance invalide",
-      "createFailed": "L’élément n’a pas été ajouté. Réessayez ; si cela continue, rechargez l’application.",
-      "statusUpdateFailed": "Le statut n’a pas été modifié. Réessayez ; si cela continue, rechargez l’application.",
-      "dueDateUpdateFailed": "L’échéance n’a pas été modifiée. Réessayez ; si cela continue, rechargez l’application."
+      "createFailed": "L’élément n’a pas été ajouté. Réessayez ; si cela continue, rechargez l’application.",
+      "statusUpdateFailed": "Le statut n’a pas été modifié. Réessayez ; si cela continue, rechargez l’application.",
+      "dueDateUpdateFailed": "L’échéance n’a pas été modifiée. Réessayez ; si cela continue, rechargez l’application."
     },
     "dueBy": "À rendre avant le {{date}}"
   },
@@ -1253,7 +1252,7 @@
         "5": "Vendredi",
         "6": "Samedi"
       },
-      "leadDaysFor": "{{type}} : quand prévenir",
+      "leadDaysFor": "{{type}} : quand prévenir",
       "sameDay": "Le jour même",
       "daysBefore_one": "La veille",
       "daysBefore_other": "{{count}} jours avant"
@@ -1300,7 +1299,7 @@
       "notificationsHelp": "Facultatives, silencieuses, une par semaine au plus.",
       "pause": "Mettre en pause 14 jours",
       "reset": "Réinitialiser les conseils vus",
-      "privacy": "Rien ne quitte cet appareil tant que vous ne touchez pas « Demander à WiseHelp ».",
+      "privacy": "Rien ne quitte cet appareil tant que vous ne touchez pas « Demander à WiseHelp ».",
       "permission": {
         "default": "Autorisation non demandée",
         "granted": "Notifications autorisées",
@@ -1380,7 +1379,7 @@
     },
     "currency": {
       "default": "Devise par défaut",
-      "defaultHelp": "Les devises africaines viennent en premier. Les nouveaux comptes l’utilisent ; les comptes existants ne changent pas.",
+      "defaultHelp": "Les devises africaines viennent en premier. Les nouveaux comptes l’utilisent ; les comptes existants ne changent pas.",
       "search": "Rechercher un code ou une devise",
       "currenciesAria": "Devises",
       "noMatch": "Aucune devise correspondante.",
@@ -1399,7 +1398,7 @@
       "deleteRate": "Supprimer le taux {{pair}}",
       "defaultChanged": "Devise par défaut définie sur {{currency}}",
       "defaultChangedBody": "Votre devise par défaut a été mise à jour.",
-      "rateAdded": "Taux ajouté : {{pair}} = {{rate}}",
+      "rateAdded": "Taux ajouté : {{pair}} = {{rate}}",
       "rateRemoved": "Taux supprimé",
       "securityNote": "Les taux restent chiffrés sur cet appareil. Taux décimal exact, arrondi au pair.",
       "errors": {
@@ -1451,15 +1450,15 @@
       "askWiseBot": "Demander à WiseHelp",
       "newConversation": "Nouvelle conversation",
       "stop": "Arrêter la réponse",
-      "welcome": "Que souhaitez-vous faire dans WiseMoney ?",
+      "welcome": "Que souhaitez-vous faire dans WiseMoney ?",
       "offline": "WiseHelp nécessite Internet — toute l’aide écrite reste disponible hors ligne.",
       "offlineFallback": "WiseHelp attend la connexion. Ces parcours restent disponibles hors ligne.",
-      "placeholder": "Une question sur l’app ?",
+      "placeholder": "Une question sur l’app ?",
       "send": "Envoyer la question",
       "writing": "Rédaction…",
       "unavailable": "WiseHelp est temporairement indisponible. Le guide écrit reste disponible.",
       "queuePosition": "Position {{position}} dans la file",
-      "waitEstimate": "Attente estimée : environ {{seconds}} secondes",
+      "waitEstimate": "Attente estimée : environ {{seconds}} secondes",
       "quota": "{{count}} unités d’aide restantes aujourd’hui",
       "quotaReached": "Le quota d’aide local du jour est utilisé. Il se réouvre à minuit UTC.",
       "reset": "réouverture à {{time}}",
@@ -1485,7 +1484,7 @@
       },
       "menu": "Plus",
       "suggestions": "Questions suggérées",
-      "guideLink": "Ouvrir le guide : {{title}}",
+      "guideLink": "Ouvrir le guide : {{title}}",
       "openGuide": "Ouvrir le guide complet"
     },
     "updates": {
@@ -1534,7 +1533,7 @@
       "title": "Ajoutez vos comptes",
       "why": "Espèces, mobile money, banque",
       "done": "Comptes ajoutés",
-      "ask": "Où est votre argent ?",
+      "ask": "Où est votre argent ?",
       "cash": "Espèces",
       "mobile_money": "Mobile money",
       "checking": "Banque",
@@ -1558,7 +1557,7 @@
     "title": "WiseLearn",
     "disclosure": "De l’éducation, pas du conseil.",
     "tutor": {
-      "placeholder": "Une question sur l’argent ?",
+      "placeholder": "Une question sur l’argent ?",
       "send": "Demander au tuteur",
       "stop": "Arrêter la réponse",
       "clear": "Nouvelle conversation",
@@ -1567,7 +1566,7 @@
       "sources": "Sources",
       "consent": "Les réponses du tuteur passent par Google. Rien de votre coffre.",
       "ok": "OK",
-      "personal": "Pour des questions sur vos propres chiffres :",
+      "personal": "Pour des questions sur vos propres chiffres :",
       "errors": {
         "needConsent": "Acceptez d’abord la mention ci-dessous.",
         "offline": "Il faut une connexion pour poser une question.",
@@ -1575,7 +1574,7 @@
       },
       "webCaution": "Les chiffres trouvés sur le web peuvent être faux ou dépassés. Vérifiez la source avant d’agir.",
       "startersNote": "Questions posées par des lecteurs au Burkina Faso (LeFaso.net).",
-      "source": "Source : {{title}} — {{publisher}}",
+      "source": "Source : {{title}} — {{publisher}}",
       "followUps": "Questions pour continuer"
     },
     "history": {
@@ -1583,9 +1582,9 @@
       "title": "Historique",
       "private": "Gardé chiffré sur cet appareil.",
       "empty": "Aucune conversation pour l’instant.",
-      "delete": "Supprimer « {{title}} »",
+      "delete": "Supprimer « {{title}} »",
       "deleteAll": "Tout supprimer",
-      "confirmAll": "Supprimer tout l’historique ?",
+      "confirmAll": "Supprimer tout l’historique ?",
       "confirm": "Supprimer"
     },
     "topics": {
@@ -1602,19 +1601,19 @@
     "title": "WiseLearn"
   },
   "actionFailure": {
-    "changedMeanwhile": "Vos données ont changé pendant l’opération, par exemple dans un autre onglet. Rien n’a été modifié : réessayez.",
-    "gone": "Un élément utilisé ici n’existe plus ou a été archivé, peut-être dans un autre onglet. Rien n’a été modifié : vérifiez la liste à jour, puis réessayez.",
-    "storage": "L’appareil n’a pas pu enregistrer : son espace de stockage est peut-être plein. Rien n’a été modifié : libérez de l’espace, puis réessayez."
+    "changedMeanwhile": "Vos données ont changé pendant l’opération, par exemple dans un autre onglet. Rien n’a été modifié : réessayez.",
+    "gone": "Un élément utilisé ici n’existe plus ou a été archivé, peut-être dans un autre onglet. Rien n’a été modifié : vérifiez la liste à jour, puis réessayez.",
+    "storage": "L’appareil n’a pas pu enregistrer : son espace de stockage est peut-être plein. Rien n’a été modifié : libérez de l’espace, puis réessayez."
   },
   "recoveryKey": {
     "title": "Votre clé de secours",
-    "why": "Phrase oubliée ? Cette clé permet d’en choisir une autre. Gardez-la hors de cet appareil.",
+    "why": "Phrase oubliée ? Cette clé permet d’en choisir une autre. Gardez-la hors de cet appareil.",
     "download": "Télécharger la clé",
     "noted": "Je l’ai notée",
     "later": "Plus tard",
     "failed": "La clé n’a pas été enregistrée. Réessayez.",
     "fileName": "wisemoney-cle-de-secours.txt",
-    "file": "WiseMoney – clé de secours\r\n\r\n{{code}}\r\n\r\nPhrase privée oubliée ? Ouvrez WiseMoney sur votre appareil, choisissez « Phrase oubliée ? » puis « J’ai ma clé de secours ».\r\n\r\nCe fichier n’est pas une sauvegarde : il ne contient pas vos données.\r\nQuelqu’un qui a cette clé et votre appareil peut ouvrir votre espace.\r\n",
+    "file": "WiseMoney – clé de secours\r\n\r\n{{code}}\r\n\r\nPhrase privée oubliée ? Ouvrez WiseMoney sur votre appareil, choisissez « Phrase oubliée ? » puis « J’ai ma clé de secours ».\r\n\r\nCe fichier n’est pas une sauvegarde : il ne contient pas vos données.\r\nQuelqu’un qui a cette clé et votre appareil peut ouvrir votre espace.\r\n",
     "settings": {
       "none": "Elle permet de choisir une nouvelle phrase si vous oubliez la vôtre.",
       "exists": "Vous en avez une. En créer une autre annule l’ancienne.",

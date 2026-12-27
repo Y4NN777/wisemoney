@@ -18,7 +18,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs.tsx";
 import {
   Lightbulb, Sparkles, TrendingUp, AlertCircle, BookOpen,
-  Send, Shield, X, Settings2, Key,
+  Send, Shield, X, Settings2, 
 } from "lucide-react";
 import type { AIResult, IntelligenceFeatureId } from "../../pillars/intelligence/index.ts";
 import { MAX_AI_PROMPT_LENGTH, type ProviderUnavailableSignal } from "../../pillars/intelligence/index.ts";
@@ -292,11 +292,27 @@ export default function Assistant() {
     );
   }
 
+  if (!aiAvailable) {
+    return (
+      <main aria-label={t("assistant.title")} className="app-page">
+        <h1 className="page-title">{t("assistant.title")}</h1>
+        <section className="rounded-lg border border-border bg-card p-5" aria-live="polite">
+          <h2 className="text-lg font-bold">{t("assistant.aiNoticeTitle")}</h2>
+          <p className="mt-1 text-muted-foreground">{aiUnavailableMessage}</p>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <Button asChild><Link to="/learn">{t("assistant.openLessons")}</Link></Button>
+            <Button asChild variant="outline"><Link to="/settings" search={{ panel: "assistant" }}>{t("assistant.aiNoticeAction")}</Link></Button>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main aria-label={t("assistant.title")} className="app-page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">{t("assistant.heading")}</h1>
+          <h1 className="page-title">{t("assistant.title")}</h1>
         </div>
         <Button variant="outline" size="sm" onClick={() => setShowConsentSettings(true)} aria-label={t("assistant.consentSettings")}>
           <Settings2 className="mr-1 h-4 w-4" />
@@ -310,8 +326,6 @@ export default function Assistant() {
           <TabsTrigger value="chat"><BookOpen className="h-4 w-4 mr-1" />{t("assistant.tabs.learn")}</TabsTrigger>
         </TabsList>
 
-        {!aiAvailable && <AISetupNotice message={aiUnavailableMessage} />}
-
         <TabsContent value="insights" className="space-y-4">
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {(["insight", "recommendation", "prediction", "pattern_detection"] as const).map((feat) => {
@@ -323,7 +337,7 @@ export default function Assistant() {
                   variant="outline"
                   className="h-14 justify-start gap-2 px-3"
                   onClick={() => handleFeatureRequest(feat)}
-                  disabled={!aiAvailable || loading || insightLoading != null}
+                  disabled={loading || insightLoading != null}
                 >
                   {meta.icon}
                   <span className="truncate text-sm">{loading ? t("assistant.thinking") : meta.name}</span>
@@ -346,7 +360,7 @@ export default function Assistant() {
                             {isUnavailable(entry.result) ? t("assistant.unavailable") : meta.name}
                           </CardTitle>
                         </div>
-                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => dismissEntry(entry.id)} aria-label={t("assistant.dismiss")}>
+                        <Button variant="ghost" size="icon" className="h-11 w-11" onClick={() => dismissEntry(entry.id)} aria-label={t("assistant.dismiss")}>
                           <X className="h-3 w-3" />
                         </Button>
                       </div>
@@ -368,7 +382,7 @@ export default function Assistant() {
             </section>
           )}
 
-          {aiAvailable && insightFeed.length === 0 && insightLoading == null && (
+          {insightFeed.length === 0 && insightLoading == null && (
             <p className="empty-state">{t("assistant.emptyInsights")}</p>
           )}
         </TabsContent>
@@ -378,7 +392,7 @@ export default function Assistant() {
             <Link to="/learn"><BookOpen className="h-4 w-4" />{t("assistant.openLessons")}</Link>
           </Button>
 
-          <Card className={`flex h-[60dvh] max-w-4xl flex-col ${aiAvailable ? "" : "opacity-60"}`} aria-disabled={!aiAvailable}>
+          <Card className="flex h-[60dvh] flex-col">
             <CardHeader className="border-b pb-3">
               <CardTitle className="text-base">{t("assistant.chat.title")}</CardTitle>
               <CardDescription>{t("assistant.chat.description")}</CardDescription>
@@ -538,25 +552,5 @@ export default function Assistant() {
         </DialogContent>
       </Dialog>
     </main>
-  );
-}
-
-function AISetupNotice({ message }: { message: string }) {
-  const { t } = useTranslation();
-  return (
-    <Card className="mt-4 border-ocean-primary/30 bg-ocean-wash/70">
-      <CardContent className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <Key className="mt-0.5 h-5 w-5 shrink-0 text-ocean-primary" />
-          <div>
-            <p className="text-sm font-semibold">{t("assistant.aiNoticeTitle")}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{message}</p>
-          </div>
-        </div>
-        <Button asChild size="sm" className="shrink-0">
-          <Link to="/settings">{t("assistant.aiNoticeAction")}</Link>
-        </Button>
-      </CardContent>
-    </Card>
   );
 }

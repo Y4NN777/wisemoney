@@ -791,13 +791,12 @@
   },
   "assistant": {
     "title": "Assistant",
-    "heading": "Insights and learning",
     "checkingSetup": "Checking AI setup.",
     "setupRequiredByo": "Add a provider key in Settings to use the assistant.",
     "setupRequiredEdge": "Add a provider key or connect your account to use the assistant.",
-    "smartFeaturesPreparing": "This smart feature is coming soon. The rest of WiseMoney stays available.",
-    "aiNoticeTitle": "The assistant is optional",
-    "aiNoticeAction": "Configure AI keys",
+    "smartFeaturesPreparing": "They need an AI service connected with your key. For questions about money, WiseLearn answers without one.",
+    "aiNoticeTitle": "Insights on your figures",
+    "aiNoticeAction": "Connect a service",
     "tabs": {
       "insights": "Insights",
       "learn": "Learn"
@@ -891,7 +890,7 @@
     "name": "Name",
     "namePlaceholder": "e.g. Monthly groceries",
     "monthlyLimit": "Monthly limit ({{currency}})",
-    "period": "Period (YYYY-MM)",
+    "period": "Month",
     "active": "Active",
     "archived": "Archived",
     "empty": "No budgets yet. Create one to track spending by category.",

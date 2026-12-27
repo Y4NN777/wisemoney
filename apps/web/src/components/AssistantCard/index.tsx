@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { MessageSquare } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import IconTile from "../IconTile.tsx";
 import { Button } from "../ui/button.tsx";
 import { getAICapability } from "../../lib/capabilities.ts";
 
@@ -20,12 +21,10 @@ export default function AssistantCard() {
       className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-ocean-wash text-ocean-primary">
-          <MessageSquare className="h-5 w-5" />
-        </span>
+        <IconTile icon={MessageSquare} />
         <div>
-          <h2 className="text-sm font-semibold">{t("assistantCard.title")}</h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t("assistantCard.body")}</p>
+          <h2 className="font-semibold">{t("assistantCard.title")}</h2>
+          <p className="text-sm text-muted-foreground">{t("assistantCard.body")}</p>
         </div>
       </div>
       <Button asChild size="sm" variant="outline" className="shrink-0">

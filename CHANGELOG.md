@@ -61,6 +61,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Settings** — lighter panels: reminder days are picked with a tap instead of
   typed as "7, 3, 0", accounts and categories carry an icon, one card per way back
   into the space, export before import and archives.
+- **WiseLearn, WiseHelp, Assistant** — the hare's head opens the two chats, with
+  glasses to teach and a headset to help; the Assistant without a connected
+  service is one card that points to WiseLearn, instead of four greyed buttons.
 - **Buttons** — one raised look for the main action everywhere, with larger text.
 
 ### Fixed

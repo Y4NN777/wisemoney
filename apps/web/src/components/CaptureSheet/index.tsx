@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import BottomSheet from "../BottomSheet.tsx";
 import { Input } from "../ui/input.tsx";
 import { Label } from "../ui/label.tsx";
+import { cn } from "../../lib/utils.ts";
 import { Button } from "../ui/button.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs.tsx";
 import { Select, SelectContent, SelectEmptyState, SelectItem, SelectTrigger, SelectValue } from "../ui/select.tsx";
@@ -29,6 +30,9 @@ import { useDictation } from "../../voice/useDictation.ts";
 import { readVoiceProfile } from "../../voice/setup/voiceProfile.ts";
 import { setupLanguage } from "../../voice/setup/voiceSetup.ts";
 import PackMicButton from "../../voice/pack/PackMicButton.tsx";
+
+/** The picked side of a two-way choice; the raised look stays for the one action of the form. */
+const CHOSEN = "border-ocean-primary bg-ocean-wash font-semibold text-ocean-dark hover:bg-ocean-wash";
 
 export type CaptureMode = "transaction" | "transfer" | "goal";
 const CAPTURE_MODES: readonly CaptureMode[] = ["transaction", "transfer", "goal"];
@@ -107,12 +111,12 @@ export default function CaptureSheet() {
       {/* Real tabs: arrow keys move between them and each form is the panel of its tab. Activation
           is manual (Enter or Space) because each form takes the focus to its amount field. */}
       <Tabs value={mode} onValueChange={(next) => switchMode(next as CaptureMode)} activationMode="manual" className="grid gap-4">
-        <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-md bg-muted p-1 shadow-none" aria-label={t("capture.ariaLabel")}>
+        <TabsList className="grid w-full grid-cols-3 gap-1" aria-label={t("capture.ariaLabel")}>
           {CAPTURE_MODES.map((candidate) => (
             <TabsTrigger
               key={candidate}
               value={candidate}
-              className="min-h-11 whitespace-normal rounded-sm px-2 text-sm font-medium text-muted-foreground hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
+              className="whitespace-normal px-2 leading-tight hover:text-foreground data-[state=active]:font-semibold"
             >
               {t(`capture.tabs.${candidate}`)}
             </TabsTrigger>
@@ -483,11 +487,11 @@ function TransactionForm({ direction, onDone }: TransactionFormProps) {
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <Button type="button" variant={selectedDirection === "expense" ? "default" : "outline"} className="w-full" onClick={() => setSelectedDirection("expense")}>
+        <Button type="button" variant="outline" aria-pressed={selectedDirection === "expense"} className={cn("w-full", selectedDirection === "expense" && CHOSEN)} onClick={() => setSelectedDirection("expense")}>
           <ArrowUp className="mr-1 h-4 w-4" />
           {t("capture.transaction.expense")}
         </Button>
-        <Button type="button" variant={selectedDirection === "income" ? "default" : "outline"} className="w-full" onClick={() => setSelectedDirection("income")}>
+        <Button type="button" variant="outline" aria-pressed={selectedDirection === "income"} className={cn("w-full", selectedDirection === "income" && CHOSEN)} onClick={() => setSelectedDirection("income")}>
           <ArrowDown className="mr-1 h-4 w-4" />
           {t("capture.transaction.income")}
         </Button>
@@ -740,11 +744,11 @@ function TransferForm({ onDone }: { onDone: () => void }) {
       <div className="space-y-2" role="group" aria-label={t("capture.transfer.destinationType")}>
         <Label>{t("capture.transfer.destinationType")}</Label>
         <div className="grid grid-cols-2 gap-2">
-          <Button type="button" variant={destinationType === "internal" ? "default" : "outline"} className="h-auto min-h-12 justify-start whitespace-normal px-3 py-2 text-left" onClick={() => { setDestinationType("internal"); setExternalDestination(""); setTransferCategoryId(""); }}>
+          <Button type="button" variant="outline" aria-pressed={destinationType === "internal"} className={cn("h-auto min-h-12 justify-start whitespace-normal px-3 py-2 text-left", destinationType === "internal" && CHOSEN)} onClick={() => { setDestinationType("internal"); setExternalDestination(""); setTransferCategoryId(""); }}>
             <ArrowRightLeft className="mr-2 h-4 w-4 shrink-0" />
             {t("capture.transfer.internalDestination")}
           </Button>
-          <Button type="button" variant={destinationType === "external" ? "default" : "outline"} className="h-auto min-h-12 justify-start whitespace-normal px-3 py-2 text-left" onClick={() => { setDestinationType("external"); setToAccountId(""); }}>
+          <Button type="button" variant="outline" aria-pressed={destinationType === "external"} className={cn("h-auto min-h-12 justify-start whitespace-normal px-3 py-2 text-left", destinationType === "external" && CHOSEN)} onClick={() => { setDestinationType("external"); setToAccountId(""); }}>
             <ShoppingBag className="mr-2 h-4 w-4 shrink-0" />
             {t("capture.transfer.externalDestination")}
           </Button>

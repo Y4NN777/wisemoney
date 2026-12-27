@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowUp, BookOpen, ImagePlus, LoaderCircle, MoreVertical, Sh
 import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import Logo from "../components/Logo.tsx";
+import HareHead from "../mascot/HareHead.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { TypingDots } from "../components/ui/typing-dots.tsx";
 import { useAutoGrow } from "../components/ui/useAutoGrow.ts";
@@ -360,11 +361,9 @@ export default function HelpChat({
             <button type="button" onClick={closePanel} aria-label={t("common.back")} className="flex h-10 w-10 items-center justify-center rounded-full sm:hidden">
               <ArrowLeft className="h-5 w-5" />
             </button>
-            <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ocean-wash sm:flex" aria-hidden="true">
-              <Logo variant="icon" className="h-6 w-6" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="truncate text-sm font-bold">{t("helpPage.chat.title")}</h2>
+            {messages.length > 0 && <HareHead size="sm" outfit="help" />}
+            <div className="min-w-0 flex-1 sm:pl-2">
+              <h2 className="truncate font-bold">{t("helpPage.chat.title")}</h2>
               <p className="truncate text-xs text-muted-foreground">{online ? t("helpPage.chat.status.ready") : t("helpPage.chat.status.offline")}</p>
             </div>
             <button type="button" onClick={() => { closePanel(); openHelp(); }} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-muted" aria-label={t("helpPage.chat.openGuide")} title={t("helpPage.chat.openGuide")}>
@@ -431,9 +430,7 @@ export default function HelpChat({
             )}
             {messages.length === 0 && online && (
               <div className="flex min-h-full flex-col items-center justify-center gap-5 px-1 py-6 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ocean-wash" aria-hidden="true">
-                  <Logo variant="icon" className="h-8 w-8" />
-                </span>
+                <HareHead outfit="help" mood="hello" />
                 <p className="text-lg font-semibold tracking-tight">{t("helpPage.chat.welcome")}</p>
                 <ul className="grid w-full gap-2" aria-label={t("helpPage.chat.suggestions")}>
                   {suggestions.map((section) => (
