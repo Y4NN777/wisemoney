@@ -1,5 +1,70 @@
 [
   {
+    "version": "1.4.0",
+    "releasedAt": "2026-12-27",
+    "githubUrl": "https://github.com/Y4NN777/wisemoney/releases/tag/v1.4.0",
+    "content": {
+      "fr": {
+        "title": "Un nouveau visage",
+        "highlights": [
+          {
+            "id": "oneStepSetup",
+            "title": "Créer son espace, une chose par écran"
+          },
+          {
+            "id": "hare",
+            "title": "Un lièvre qui montre les étapes"
+          },
+          {
+            "id": "forgottenPhrase",
+            "title": "Phrase privée oubliée : deux façons de revenir"
+          },
+          {
+            "id": "balanceFirst",
+            "title": "Le solde en grand sur l’Accueil"
+          },
+          {
+            "id": "tipOfTheDay",
+            "title": "Un conseil du jour, avec sa source"
+          },
+          {
+            "id": "updateOffer",
+            "title": "Les nouvelles versions s’installent d’un geste"
+          }
+        ]
+      },
+      "en": {
+        "title": "A new face",
+        "highlights": [
+          {
+            "id": "oneStepSetup",
+            "title": "Create your space, one thing per screen"
+          },
+          {
+            "id": "hare",
+            "title": "A hare that shows the steps"
+          },
+          {
+            "id": "forgottenPhrase",
+            "title": "Forgotten passphrase: two ways back in"
+          },
+          {
+            "id": "balanceFirst",
+            "title": "Your balance, large, on Home"
+          },
+          {
+            "id": "tipOfTheDay",
+            "title": "A tip of the day, with its source"
+          },
+          {
+            "id": "updateOffer",
+            "title": "New versions install with one tap"
+          }
+        ]
+      }
+    }
+  },
+  {
     "version": "1.3.1",
     "releasedAt": "2026-10-30",
     "githubUrl": "https://github.com/Y4NN777/wisemoney/releases/tag/v1.3.1",

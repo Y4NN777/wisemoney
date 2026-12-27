@@ -5,7 +5,7 @@ All notable changes to WiseMoney are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.4.0] - 2026-12-27
 
 ### Added
 
@@ -32,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Updates** — a new version installs by itself while nothing is being typed and
+  the space is closed. With the space open, a line says it is ready: install it
+  with one tap, or later, when the space is locked; before, it waited for the next opening and nothing said so.
+- **English landing line** — "Financial literacy, made simple."
 - **AI notice** — WiseLearn and WiseHelp say they are AI and can make mistakes, and
   that accounts and amounts stay on the device; who processes the question is
   one tap away, before and after accepting. The line stays under the box.
