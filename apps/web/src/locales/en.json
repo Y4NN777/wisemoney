@@ -105,7 +105,11 @@
   },
   "app": {
     "updated": "WiseMoney is up to date",
-    "viewUpdates": "See what’s new"
+    "viewUpdates": "See what’s new",
+    "updateReady": "A new version is ready",
+    "updateReadyDetail": "You will need to open your space again.",
+    "updateNow": "Update",
+    "updateLater": "Later"
   },
   "language": {
     "choose": "Choose language",

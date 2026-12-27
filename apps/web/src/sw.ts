@@ -62,7 +62,7 @@ async function processReminderQueue(): Promise<void> {
 }
 
 self.addEventListener("message", (event) => {
-  // The page asks the waiting worker to take over only at opening, before the first touch.
+  // The page decides when the waiting worker takes over (pwa/appUpdate.ts).
   if ((event.data as { type?: unknown } | null)?.type === "SKIP_WAITING") {
     event.waitUntil(self.skipWaiting());
     return;
@@ -72,7 +72,7 @@ self.addEventListener("message", (event) => {
 
 // A device on a build that never activates a waiting version would stay on it: take over at once,
 // without reloading any page, so no unlock is cut off (Y4NN chose this on 2026-10-08). The old page
-// runs on until its next opening; every later version follows the opening rule in startupUpdate.ts.
+// runs on until its next opening; every later version follows the rule in pwa/appUpdate.ts.
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const names = (await caches.keys()).filter((name) => name.startsWith("workbox-precache"));

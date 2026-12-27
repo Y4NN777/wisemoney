@@ -38,6 +38,9 @@ pnpm --filter @wisemoney/web test:pwa
 # Verify WebAuthn PRF setup/unlock with Chrome's virtual CTAP2 authenticator:
 pnpm --filter @wisemoney/web test:webauthn
 
+# Run the update check between two versions (serves dist/ itself):
+pnpm --filter @wisemoney/web test:update
+
 # Build for production:
 pnpm build
 ```

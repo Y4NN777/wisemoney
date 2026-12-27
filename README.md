@@ -70,7 +70,7 @@ pnpm typecheck && pnpm lint && pnpm test
 pnpm release:check
 ```
 
-Browser smoke tests live in `apps/web/scripts/` (`test:pwa`, `test:webauthn`) and run against
+Browser smoke tests live in `apps/web/scripts/` (`test:pwa`, `test:webauthn`, `test:update`) and run against
 `pnpm --filter @wisemoney/web preview` on port 4173.
 
 ## Managed Service For Local Development
