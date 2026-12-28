@@ -4,14 +4,16 @@ import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { selectBalanceTimeline } from "@/analytics/dashboard.ts";
 import { monthOf, monthRange } from "@/analytics/dateRanges.ts";
+import { balanceCurve } from "@/components/balanceCurve.ts";
 import StageAmount from "@/components/StageAmount.tsx";
 import type { FinancialOperation } from "@/domain/financialOperations.ts";
 import type { FinancialStateSnapshot } from "@/domain/financialState.ts";
-import { balanceCurve } from "./balanceCurve.ts";
 import { selectCurrenciesLeftOut } from "./homeSelectors.ts";
 
 /** About one point a day over a month. */
 const CURVE_POINTS = 31;
+/** Room on the right for the dot, and below for the dates. */
+const CURVE_BOX = { right: 90, bottom: 60 };
 
 type BalanceHeroProps = {
   snapshot: FinancialStateSnapshot;
@@ -24,7 +26,7 @@ export default function BalanceHero({ snapshot, operations, onOpenAccounts }: Ba
   const { t, i18n } = useTranslation();
   const curve = useMemo(() => {
     const range = monthRange(monthOf(snapshot.asOfTimestamp), snapshot.asOfTimestamp);
-    return balanceCurve(selectBalanceTimeline(snapshot.totalBalance, operations, range, CURVE_POINTS), range);
+    return balanceCurve(selectBalanceTimeline(snapshot.totalBalance, operations, range, CURVE_POINTS), range, CURVE_BOX);
   }, [operations, snapshot.asOfTimestamp, snapshot.totalBalance]);
   const accountCount = snapshot.accounts.filter((account) => account.isActive).length;
   const leftOut = selectCurrenciesLeftOut(snapshot);
@@ -45,7 +47,7 @@ export default function BalanceHero({ snapshot, operations, onOpenAccounts }: Ba
           <p><Link to="/settings" search={{ panel: "money" }} className="inline-flex min-h-11 items-center underline underline-offset-4">{t("dashboard.withoutCurrencies", { currencies: leftOut.join(", ") })}</Link></p>
         )}
       </section>
-      {/* The same figures, dated, are in the month's details. */}
+      {/* The same figures, day by day, are on the month's page. */}
       <div aria-hidden="true" className="relative left-1/2 mt-1 h-36 w-screen -translate-x-1/2 pb-[7px] text-sm md:h-44">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full fill-none [stroke-linecap:round]">
           <path d={curve.area} className="fill-white/12" />

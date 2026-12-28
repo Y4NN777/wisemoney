@@ -11,6 +11,7 @@ type AccountFold = {
   isActive: boolean;
   balance: MoneyDTO;
   initialBalance: MoneyDTO;
+  openedAt: number;
 };
 
 export type TransactionFold = {
@@ -97,6 +98,7 @@ export function applyPayload(
         isActive: true,
         balance: { ...initial },
         initialBalance: { ...initial },
+        openedAt: timestamp,
       });
       break;
     }

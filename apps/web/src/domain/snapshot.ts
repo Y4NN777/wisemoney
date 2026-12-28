@@ -5,7 +5,7 @@ import type { Accumulator, TransactionFold } from "./eventReducer.ts";
 import type { AccountState, BudgetState, CategoryState, DebtCreditState, FinancialStateSnapshot, GoalState, MoneyDTO, PlannedExpenseState, RecurringItemState } from "./financialStateTypes.ts";
 import { getMonthBounds, getPeriodBounds, toPeriodMonth } from "./periods.ts";
 import { addMoney, percentage, subMoney, zeroMoney } from "./moneyMath.ts";
-import { computeNextDueDates } from "./recurrence.ts";
+import { computeNextDueDates, settledUntil } from "./recurrence.ts";
 
 export function computeSnapshot(
   acc: Accumulator,
@@ -178,7 +178,7 @@ export function computeSnapshot(
   }[] = [];
   for (const r of recurringList) {
     if (r.isArchived) continue;
-    const after = Math.max(asOfTimestamp, r.lastRealised ?? Number.MIN_SAFE_INTEGER);
+    const after = settledUntil(asOfTimestamp, r.lastRealised);
     const nextDates = computeNextDueDates(r.frequency, r.startDate, after, 3);
     for (const d of nextDates) {
       projectedRecurring.push({

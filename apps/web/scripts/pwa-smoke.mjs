@@ -8,6 +8,19 @@ const smokeDate = new Date();
 const smokeMonthName = smokeDate.toLocaleDateString("en", { month: "long" });
 await mkdir(outputDir, { recursive: true });
 
+/** The shell clips what sticks out, so the page width alone does not show a row cut on the right. */
+async function assertNothingCut(page, name) {
+  const before = page.viewportSize();
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 720 });
+    const cut = await page.evaluate(() => [...document.querySelectorAll("main main :is(p, span, a, button, h1, h2, dt, dd)")]
+      .filter((element) => element.closest("[aria-hidden]") == null && element.getBoundingClientRect().right > window.innerWidth)
+      .map((element) => (element.textContent ?? "").trim().slice(0, 40)));
+    assert.deepEqual(cut, [], `${width}px: rows of ${name} are cut on the right`);
+  }
+  if (before != null) await page.setViewportSize(before);
+}
+
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/usr/bin/google-chrome",
   headless: true,
@@ -572,19 +585,23 @@ try {
   await appPage.getByRole("button", { name: "Previous month", exact: true }).click();
   await appPage.getByRole("heading", { name: smokeMonthName, exact: true }).waitFor({ state: "detached" });
   assert.equal(await financialOverview.innerText(), balanceToday, "changing the month changed the balance");
-  await appPage.getByText("The whole month", { exact: true }).click();
-  await appPage.getByText("Balance evolution", { exact: true }).waitFor();
+  // The rest of the month has its own page, which opens on the month chosen and walks through the others.
+  await appPage.getByRole("link", { name: "The whole month", exact: true }).click();
+  // The accounts were opened this month: the month before has no balance to tell.
+  await appPage.getByRole("heading", { name: "Where the money went", exact: true }).waitFor();
+  assert.equal(await appPage.getByRole("button", { name: "My balance", exact: true }).count(), 0, "a balance is told for a month before the first account");
+  assert.match(appPage.url(), /\/month\?month=\d{4}-\d{2}$/, "the month has no page of its own");
   await appPage.getByRole("button", { name: "Next month", exact: true }).click();
-  await appPage.getByRole("heading", { name: smokeMonthName, exact: true }).waitFor();
-  // The rest of the month stays folded until asked for, then stays open from one month to the next.
-  const monthActivity = appPage.getByRole("region", { name: `${smokeMonthName}'s Activity`, exact: true });
-  await monthActivity.getByText("Money received", { exact: true }).waitFor();
-  await monthActivity.getByText("Money spent", { exact: true }).waitFor();
-  await monthActivity.getByText("Difference", { exact: true }).waitFor();
-  await appPage.getByText("Balance evolution", { exact: true }).first().waitFor();
-  await appPage.getByText("Money in and money out", { exact: true }).first().waitFor();
-  await appPage.getByText("Spending mix", { exact: true }).first().waitFor();
-  await appPage.getByRole("link", { name: "View this month’s activity", exact: true }).click();
+  await appPage.getByRole("heading", { level: 1, name: smokeMonthName, exact: true }).waitFor();
+  await appPage.getByRole("button", { name: "My balance", exact: true }).waitFor();
+  await appPage.getByText("Today, you have", { exact: false }).waitFor();
+  await appPage.getByRole("slider", { name: "Choose a day", exact: true }).waitFor();
+  await appPage.getByRole("button", { name: "In and out", exact: true }).click();
+  await appPage.getByText("See the figures", { exact: true }).click();
+  await appPage.getByRole("heading", { name: "Where the money went", exact: true }).waitFor();
+  await appPage.screenshot({ path: `${outputDir}/month.png`, fullPage: true });
+  await assertNothingCut(appPage, "the month");
+  await appPage.getByRole("link", { name: "See the movements", exact: true }).click();
   await appPage.getByRole("heading", { name: "Activity", exact: true }).waitFor();
   await appPage.getByRole("button", { name: "CSV", exact: true }).waitFor();
   await appPage.getByRole("button", { name: "XLSX", exact: true }).waitFor();
@@ -643,14 +660,7 @@ try {
   await appPage.screenshot({ path: `${outputDir}/transfer-history.png`, fullPage: true });
   await appPage.setViewportSize({ width: 320, height: 720 });
   assert.equal(await appPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "320px dashboard has horizontal page overflow");
-  // The shell clips what sticks out, so the page width alone does not show a row cut on the right.
-  for (const width of [320, 360, 390]) {
-    await appPage.setViewportSize({ width, height: 720 });
-    const cut = await appPage.evaluate(() => [...document.querySelectorAll("main main :is(p, span, a, button, h1, h2)")]
-      .filter((element) => element.closest("[aria-hidden]") == null && element.getBoundingClientRect().right > window.innerWidth)
-      .map((element) => (element.textContent ?? "").trim().slice(0, 40)));
-    assert.deepEqual(cut, [], `${width}px: Home rows are cut on the right`);
-  }
+  await assertNothingCut(appPage, "Home");
   await appPage.setViewportSize({ width: 320, height: 720 });
   await appPage.screenshot({ path: `${outputDir}/dashboard-320.png`, fullPage: true });
   for (const viewport of [

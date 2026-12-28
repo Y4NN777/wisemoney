@@ -69,6 +69,7 @@
   --woven: repeating-linear-gradient(90deg, var(--indigo) 0 7px, var(--cream) 7px 9px, var(--indigo) 9px 13px, var(--cream) 13px 15px, var(--indigo) 15px 23px, var(--ochre) 23px 28px);
   --hare-stage: #005f91;
   --press: #005280;
+  --stage-in: #8fd3ac;
   --income-edge: #b5d2c1;
   --transfer: #ffe9b0;
   --transfer-foreground: #7a4608;
@@ -269,6 +270,7 @@
   --color-ocean-wash: var(--ocean-wash);
   --color-hare-stage: var(--hare-stage);
   --color-ochre: var(--ochre);
+  --color-stage-in: var(--stage-in);
   --color-income-edge: var(--income-edge);
   --color-transfer: var(--transfer);
   --color-transfer-foreground: var(--transfer-foreground);
@@ -414,7 +416,7 @@
     background: var(--woven);
   }
 
-  /* The head of Home, and of an account, runs to the edges of the window while its content keeps the page width.
+  /* The head of Home, of an account and of a month runs to the edges of the window while its content keeps the page width.
      Drawn behind it, so nothing gets wider than the page; the shell clips the rest. */
   .home-hero {
     position: relative;

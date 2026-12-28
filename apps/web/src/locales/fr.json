@@ -289,54 +289,22 @@
       "title": "Votre espace est prêt"
     },
     "attention": {
-      "title": "À surveiller",
-      "description": "Les éléments utiles qui demandent votre attention.",
-      "allTitle": "Tout ce qui est à surveiller",
-      "viewAll": "Tout voir ({{count}})",
-      "budgetApproaching": "Budget proche de sa limite",
-      "budgetThresholdBody": "« {{name}} » a atteint {{percentage}} % de sa limite.",
-      "snooze": "Me le rappeler demain",
       "dismiss": "Masquer",
-      "open": "Consulter",
-      "snoozed": "Rappel reporté à demain.",
-      "dismissed": "Alerte masquée.",
-      "later": "Plus tard"
+      "dismissed": "Alerte masquée."
     },
     "aiInsight": "Analyse IA",
     "viaProvider": "via {{provider}}",
-    "budgetUse": "Utilisation du budget",
-    "goalProgress": "Progression des objectifs",
-    "cashMargin": "Part des revenus non dépensée",
-    "cashMarginFooter": "Revenus reçus moins dépenses",
-    "income": "Revenus",
-    "expenses": "Dépenses",
     "categoryNone": "Aucune dépense cette période",
     "noTransactions": "Aucune transaction cette période",
     "viewAll": "Tout voir",
-    "viewMonthlyActivity": "Voir l’activité du mois",
     "quickActions": "Actions rapides",
     "addIncome": "Revenu",
     "makeTransfer": "Transfert",
-    "missingFxTitle": "Certains totaux sont incomplets",
     "missingFxBody": "Ajoutez un taux {{currencies}} → {{baseCurrency}} dans les paramètres pour inclure ces montants.",
     "negativeCashFlow": "Dépenses supérieures aux revenus",
     "negativeCashFlowBody": "Les dépenses dépassent les revenus de {{amount}}.",
-    "spendingFromBalance": "Dépenses prises sur le solde existant",
-    "spendingFromBalanceBody": "{{amount}} dépensés, aucun revenu enregistré ce mois-ci.",
-    "budgetExceeded": "Budget dépassé",
-    "analyticsOverview": "Aperçu analytique",
-    "cashFlowTrend": "Entrées et sorties d’argent",
-    "balanceTrend": "Évolution du solde",
-    "balanceTrendHelp": "Solde reconstruit depuis les opérations. Les transferts entre vos comptes sont neutres.",
-    "balancePoint": "{{date}} : solde {{balance}}",
-    "chartPoint": "{{date}} : {{income}} reçus, {{expenses}} dépensés, différence {{net}}",
-    "chartTable": "Afficher les données du graphique",
-    "spendingMix": "Répartition des dépenses",
     "balanceSummary": "Votre argent en bref",
     "totalBalance": "Solde total",
-    "periodActivity": "Activité {{month}}",
-    "moneyReceived": "Argent reçu",
-    "moneySpent": "Argent dépensé",
     "periodDifference": "Différence",
     "accountCount_one": "{{count}} compte",
     "accountCount_other": "{{count}} comptes",
@@ -344,35 +312,11 @@
     "analyzePeriod": "Analyser cette période",
     "insightLoadFailed": "Impossible de charger l’analyse pour le moment.",
     "upcoming": "À venir",
-    "overdueDate": "en retard depuis le {{date}}",
-    "accountDistribution": "Répartition par compte",
-    "accountShareUnavailable": "Part non calculée : ce compte utilise une autre devise.",
-    "commitmentKinds": {
-      "planned_expense": "Dépense prévue",
-      "recurring_expense": "Dépense récurrente",
-      "debt": "À payer",
-      "receivable": "À recevoir"
-    },
-    "remaining": "{{percentage}} % restant",
-    "budgetStates": {
-      "within": "Dans les limites",
-      "watch": "À surveiller",
-      "reached": "Limite atteinte",
-      "exceeded": "Budget dépassé"
-    },
     "externalAccount": "Compte externe",
     "unknownAccount": "Compte inconnu",
-    "net": "Différence",
     "previousMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
     "today": "Aujourd’hui",
-    "comparison": {
-      "newThisMonth": "nouveau ce mois",
-      "noneThisMonth": "aucun ce mois",
-      "sameAsLastMonth": "même montant que le mois dernier",
-      "moreThanLastMonth": "{{amount}} de plus que le mois dernier",
-      "lessThanLastMonth": "{{amount}} de moins que le mois dernier"
-    },
     "transactionActions": {
       "edit": "Modifier la transaction",
       "delete": "Supprimer la transaction",
@@ -1631,5 +1575,56 @@
     "movements": "Mouvements",
     "from": "Depuis {{account}}",
     "to": "Vers {{account}}"
+  },
+  "month": {
+    "received": "Reçu",
+    "spent": "Dépensé",
+    "moreIn": "de plus reçus que dépensés.",
+    "moreOut": "de plus dépensés que reçus.",
+    "even": "Autant reçu que dépensé.",
+    "compare": {
+      "spent": {
+        "more": "Vous avez dépensé {{amount}} de plus qu’en {{month}}.",
+        "less": "Vous avez dépensé {{amount}} de moins qu’en {{month}}.",
+        "same": "Vous avez dépensé autant qu’en {{month}}."
+      },
+      "received": {
+        "more": "Vous avez reçu {{amount}} de plus qu’en {{month}}.",
+        "less": "Vous avez reçu {{amount}} de moins qu’en {{month}}.",
+        "same": "Vous avez reçu autant qu’en {{month}}."
+      }
+    },
+    "graph": "Graphique",
+    "balance": "Mon solde",
+    "flows": "Entrées et sorties",
+    "balanceToday": "Aujourd’hui, vous avez",
+    "balanceOn": "Le {{date}}, vous aviez",
+    "chooseDay": "Choisir un jour",
+    "showFigures": "Voir les chiffres",
+    "day": "Le {{day}}",
+    "days": "Du {{from}} au {{to}}",
+    "nothing": "Rien reçu, rien dépensé",
+    "whereItWent": "Où est parti l’argent",
+    "movements": "Voir les mouvements",
+    "budgetsAndGoals": "Budgets et objectifs",
+    "goalSaved": "{{amount}} sur {{target}}",
+    "openPlan": "Ouvrir Plan",
+    "pay": {
+      "on": "À payer le {{date}}",
+      "today": "À payer aujourd’hui",
+      "late": "À payer, en retard depuis le {{date}}",
+      "anytime": "À payer"
+    },
+    "owed": {
+      "on": "Doit vous rendre le {{date}}",
+      "today": "Doit vous rendre aujourd’hui",
+      "late": "Devait vous rendre le {{date}}",
+      "anytime": "Doit vous rendre"
+    },
+    "budget": {
+      "within": "Reste {{amount}} sur {{limit}}",
+      "nearly": "Presque épuisé : reste {{amount}} sur {{limit}}",
+      "over": "Dépassé de {{amount}} sur {{limit}}"
+    }
   }
 }

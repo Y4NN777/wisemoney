@@ -47,6 +47,11 @@ function advanceDueDate(
   return date.getTime();
 }
 
+/** The last moment already dealt with. The day itself is still ahead: what is due today stays due until it is realised. */
+export function settledUntil(asOfTimestamp: number, lastRealised: number | null): number {
+  return Math.max(new Date(asOfTimestamp).setHours(0, 0, 0, 0) - 1, lastRealised ?? Number.MIN_SAFE_INTEGER);
+}
+
 export function computeProjectedOccurrences(
   recurringItems: RecurringItemState[],
   asOfTimestamp: number
@@ -63,7 +68,7 @@ export function computeProjectedOccurrences(
 
   for (const item of recurringItems) {
     if (item.isArchived) continue;
-    const after = Math.max(asOfTimestamp, item.lastRealised ?? Number.MIN_SAFE_INTEGER);
+    const after = settledUntil(asOfTimestamp, item.lastRealised);
     const dates = computeNextDueDates(item.frequency, item.startDate, after, 5);
     for (const d of dates) {
       results.push({

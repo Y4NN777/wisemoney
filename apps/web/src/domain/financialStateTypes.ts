@@ -33,6 +33,8 @@ export type AccountState = {
   isActive: boolean;
   balance: MoneyDTO;
   initialBalance: MoneyDTO;
+  /** When it was added to the app; absent in snapshots cached before it was kept. */
+  openedAt?: number;
   /** Whether archiving would be accepted now (accountArchive.ts); absent in snapshots cached before it existed. */
   archivable?: boolean;
 };

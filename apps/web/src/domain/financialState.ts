@@ -94,6 +94,8 @@ export async function isSnapshotFresh(
   expectedCurrencyContextId?: string
 ): Promise<boolean> {
   if (snapshot.version !== 4) return false;
+  // What is due, late or next is worked out from this date: yesterday's answer is not today's.
+  if (snapshot.asOfTimestamp < new Date().setHours(0, 0, 0, 0)) return false;
   const lastByTimestamp = await db.financialEvents
     .orderBy("timestamp")
     .last();

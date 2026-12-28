@@ -367,7 +367,7 @@ export function useCompletePlannedExpense() {
   });
 }
 
-export function useHistoricalState(year: number, month: number) {
+export function useHistoricalState(year: number, month: number, options?: { enabled?: boolean }) {
   const masterKey = useMasterKey();
   const scope = masterKeyScope(masterKey);
 
@@ -377,6 +377,7 @@ export function useHistoricalState(year: number, month: number) {
       const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999).getTime();
       return replayUpTo(endOfMonth, masterKey);
     },
+    enabled: options?.enabled ?? true,
     staleTime: 30_000,
   });
 }

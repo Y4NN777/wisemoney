@@ -77,56 +77,8 @@ export function selectAccountOperations(
     .map((operation) => ({ ...operation, displayAmount: operationAmountForAccount(operation, accountId) }));
 }
 
-/**
- * Builds all cash-flow buckets in one pass. Transfers are intentionally absent:
- * they are not TransactionDisplay records and therefore never become income or expense.
- */
-export function selectCashFlowTimeline(
-  operations: readonly FinancialOperation[],
-  range: DateRange,
-  preferredBucketCount = 8,
-  accountId: string | null = null,
-): CashFlowPoint[] {
-  const validRange = boundedRange(range);
-  const bucketCount = Math.max(1, Math.min(31, Math.trunc(preferredBucketCount)));
-  const inclusiveSpan = Math.max(1, validRange.end - validRange.start + 1);
-  const bucketMs = Math.max(DAY_MS, Math.ceil(inclusiveSpan / bucketCount));
-  const actualBucketCount = Math.max(1, Math.ceil(inclusiveSpan / bucketMs));
-  const points = Array.from({ length: actualBucketCount }, (_, index): CashFlowPoint => {
-    const start = validRange.start + index * bucketMs;
-    return {
-      start,
-      end: Math.min(validRange.end, start + bucketMs - 1),
-      income: 0,
-      expenses: 0,
-      net: 0,
-    };
-  });
-
-  for (const operation of operations) {
-    if (operation.timestamp < validRange.start || operation.timestamp > validRange.end) continue;
-    const operationAmount = operationAmountForAccount(operation, accountId);
-    const amount = operationAmount?.minorUnits;
-    if (amount == null || !Number.isSafeInteger(amount)) continue;
-    const effect = operationEffect(operation, accountId);
-    if (effect === "neutral") continue;
-    const index = Math.min(points.length - 1, Math.floor((operation.timestamp - validRange.start) / bucketMs));
-    const point = points[index];
-    if (point == null) continue;
-    const value = Math.abs(amount);
-    if (effect === "incoming") {
-      point.income += value;
-      point.net += value;
-    } else if (effect === "outgoing") {
-      point.expenses += value;
-      point.net -= value;
-    }
-  }
-
-  return points;
-}
-
-function cashEffect(operation: FinancialOperation, currency: string, accountId?: string): number {
+/** What an operation adds to the balance, or takes from it; nothing in another currency. */
+export function cashEffect(operation: FinancialOperation, currency: string, accountId?: string): number {
   const contextAccountId = accountId ?? null;
   const amount = operationAmountForAccount(operation, contextAccountId);
   if (amount?.currency !== currency) return 0;

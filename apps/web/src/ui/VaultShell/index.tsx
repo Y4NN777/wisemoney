@@ -60,8 +60,8 @@ function RootLayout() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  // Home and an account open on a deep blue head that carries the woven band itself.
-  const opensOnStage = pathname === "/" || pathname.startsWith("/accounts/");
+  // Home, a month and an account open on a deep blue head that carries the woven band itself.
+  const opensOnStage = pathname === "/" || pathname === "/month" || pathname.startsWith("/accounts/");
   const { reminders, markRead, dismiss, settings: reminderSettings, updateSettings: updateReminderSettings } = useReminders();
   const helpChat = useHelpChat();
   // Inside the app WiseHelp opens from the header's help button; the floating launcher, which

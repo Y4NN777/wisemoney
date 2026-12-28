@@ -1071,6 +1071,14 @@ describe("computeProjectedOccurrences", () => {
     expect(occurrences[0]?.dueDate).toBeLessThan(occurrences[1]?.dueDate ?? 0);
   });
 
+  it("keeps what is due today until it is realised or the day is over", () => {
+    const rent = { id: "rent", categoryId: "housing", label: "Rent", amount: { minorUnits: 100_000, currency: "XOF" }, direction: "expense" as const, frequency: "monthly" as const, startDate: new Date(2026, 5, 13).getTime(), isArchived: false };
+    const next = (lastRealised: number | null, now: Date) => new Date(computeProjectedOccurrences([{ ...rent, lastRealised }], now.getTime())[0]!.dueDate).getMonth();
+    expect(next(null, new Date(2026, 6, 13, 18))).toBe(6);
+    expect(next(new Date(2026, 6, 13).getTime(), new Date(2026, 6, 13, 18))).toBe(7);
+    expect(next(null, new Date(2026, 6, 14, 1))).toBe(7);
+  });
+
   it("keeps the original monthly anchor when an occurrence is realised late", () => {
     const start = new Date(2026, 0, 1, 9).getTime();
     const realisedLate = new Date(2026, 6, 5, 9).getTime();
@@ -1096,6 +1104,17 @@ describe("isSnapshotFresh", () => {
   it("returns true when asOfEventId matches last event", async () => {
     fakeEvents.seed([makeEvent({ id: "e1", timestamp: 1000, type: "account_created", payload: { name: "Test", type: "checking", initialBalance: { minorUnits: 0, currency: "USD" } } })]);
     expect(await isSnapshotFresh(emptySnapshot("e1", Date.now()))).toBe(true);
+  });
+
+  it("is no longer fresh the day after, so what is due is read against today", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 28, 9) });
+    try {
+      fakeEvents.seed([makeEvent({ id: "e1", timestamp: 1000, type: "account_created", payload: { name: "Test", type: "checking", initialBalance: { minorUnits: 0, currency: "USD" } } })]);
+      expect(await isSnapshotFresh(emptySnapshot("e1", new Date(2026, 11, 28, 1).getTime()))).toBe(true);
+      expect(await isSnapshotFresh(emptySnapshot("e1", new Date(2026, 11, 27, 23).getTime()))).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("returns false when asOfEventId differs from last event", async () => {

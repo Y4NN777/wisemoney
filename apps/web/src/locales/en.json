@@ -289,54 +289,22 @@
       "title": "Your space is ready"
     },
     "attention": {
-      "title": "Keep an eye on",
-      "description": "Useful items that need your attention.",
-      "allTitle": "Everything to keep an eye on",
-      "viewAll": "View all ({{count}})",
-      "budgetApproaching": "Budget close to its limit",
-      "budgetThresholdBody": "“{{name}}” has reached {{percentage}}% of its limit.",
-      "snooze": "Remind me tomorrow",
       "dismiss": "Hide",
-      "open": "View",
-      "snoozed": "Reminder postponed until tomorrow.",
-      "dismissed": "Alert hidden.",
-      "later": "Later"
+      "dismissed": "Alert hidden."
     },
     "aiInsight": "AI insight",
     "viaProvider": "via {{provider}}",
-    "budgetUse": "Budget use",
-    "goalProgress": "Goal progress",
-    "cashMargin": "Share of income not spent",
-    "cashMarginFooter": "Income received minus expenses",
-    "income": "Income",
-    "expenses": "Expenses",
     "categoryNone": "No spending this period",
     "noTransactions": "No transactions this period",
     "viewAll": "View All",
-    "viewMonthlyActivity": "View this month’s activity",
     "quickActions": "Quick actions",
     "addIncome": "Income",
     "makeTransfer": "Transfer",
-    "missingFxTitle": "Some totals are incomplete",
     "missingFxBody": "Add a {{currencies}} → {{baseCurrency}} rate in Settings to include those amounts.",
     "negativeCashFlow": "Spending above income",
     "negativeCashFlowBody": "Expenses exceed income by {{amount}}.",
-    "spendingFromBalance": "Spending from the existing balance",
-    "spendingFromBalanceBody": "{{amount}} spent, no income recorded this month.",
-    "budgetExceeded": "Budget exceeded",
-    "analyticsOverview": "Analytics overview",
-    "cashFlowTrend": "Money in and money out",
-    "balanceTrend": "Balance evolution",
-    "balanceTrendHelp": "Balance rebuilt from the period’s operations. Transfers between your accounts are neutral.",
-    "balancePoint": "{{date}}: balance {{balance}}",
-    "chartPoint": "{{date}}: {{income}} received, {{expenses}} spent, difference {{net}}",
-    "chartTable": "Show chart data",
-    "spendingMix": "Spending mix",
     "balanceSummary": "Your money at a glance",
     "totalBalance": "Total balance",
-    "periodActivity": "{{month}}'s Activity",
-    "moneyReceived": "Money received",
-    "moneySpent": "Money spent",
     "periodDifference": "Difference",
     "accountCount_one": "{{count}} account",
     "accountCount_other": "{{count}} accounts",
@@ -344,35 +312,11 @@
     "analyzePeriod": "Analyze this period",
     "insightLoadFailed": "Could not load insight right now.",
     "upcoming": "Upcoming",
-    "overdueDate": "overdue since {{date}}",
-    "accountDistribution": "Distribution by account",
-    "accountShareUnavailable": "Share not calculated: this account uses another currency.",
-    "commitmentKinds": {
-      "planned_expense": "Planned expense",
-      "recurring_expense": "Recurring expense",
-      "debt": "To pay",
-      "receivable": "To receive"
-    },
-    "remaining": "{{percentage}}% remaining",
-    "budgetStates": {
-      "within": "Within limit",
-      "watch": "Keep an eye on it",
-      "reached": "Limit reached",
-      "exceeded": "Budget exceeded"
-    },
     "externalAccount": "External account",
     "unknownAccount": "Unknown account",
-    "net": "Difference",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "today": "Today",
-    "comparison": {
-      "newThisMonth": "new this month",
-      "noneThisMonth": "none this month",
-      "sameAsLastMonth": "same amount as last month",
-      "moreThanLastMonth": "{{amount}} more than last month",
-      "lessThanLastMonth": "{{amount}} less than last month"
-    },
     "transactionActions": {
       "edit": "Edit transaction",
       "delete": "Delete transaction",
@@ -1631,5 +1575,56 @@
     "movements": "Movements",
     "from": "From {{account}}",
     "to": "To {{account}}"
+  },
+  "month": {
+    "received": "Received",
+    "spent": "Spent",
+    "moreIn": "more received than spent.",
+    "moreOut": "more spent than received.",
+    "even": "As much received as spent.",
+    "compare": {
+      "spent": {
+        "more": "You spent {{amount}} more than in {{month}}.",
+        "less": "You spent {{amount}} less than in {{month}}.",
+        "same": "You spent as much as in {{month}}."
+      },
+      "received": {
+        "more": "You received {{amount}} more than in {{month}}.",
+        "less": "You received {{amount}} less than in {{month}}.",
+        "same": "You received as much as in {{month}}."
+      }
+    },
+    "graph": "Graph",
+    "balance": "My balance",
+    "flows": "In and out",
+    "balanceToday": "Today, you have",
+    "balanceOn": "On {{date}}, you had",
+    "chooseDay": "Choose a day",
+    "showFigures": "See the figures",
+    "day": "On the {{day}}",
+    "days": "From {{from}} to {{to}}",
+    "nothing": "Nothing received, nothing spent",
+    "whereItWent": "Where the money went",
+    "movements": "See the movements",
+    "budgetsAndGoals": "Budgets and goals",
+    "goalSaved": "{{amount}} of {{target}}",
+    "openPlan": "Open Plan",
+    "pay": {
+      "on": "To pay on {{date}}",
+      "today": "To pay today",
+      "late": "To pay, overdue since {{date}}",
+      "anytime": "To pay"
+    },
+    "owed": {
+      "on": "Owes you, due {{date}}",
+      "today": "Owes you, due today",
+      "late": "Was due to pay you on {{date}}",
+      "anytime": "Owes you"
+    },
+    "budget": {
+      "within": "{{amount}} left of {{limit}}",
+      "nearly": "Nearly used up: {{amount}} left of {{limit}}",
+      "over": "Over by {{amount}} of {{limit}}"
+    }
   }
 }

@@ -43,7 +43,7 @@ function alertWords(alert: DashboardAlert, snapshot: FinancialStateSnapshot, t: 
 type WiseSaysProps = {
   /** Today's state: Wise speaks of now, whatever month is read below. */
   snapshot: FinancialStateSnapshot;
-  /** Changes when an alert is put away, here or in the month's details. */
+  /** Changes when an alert is put away, or brought back. */
   attentionRevision: number;
   onAttentionChange: () => void;
 };

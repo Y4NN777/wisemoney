@@ -5,7 +5,6 @@ import {
   selectAccountOperations,
   selectAvailableAfterCommitments,
   selectBalanceTimeline,
-  selectCashFlowTimeline,
   selectDashboardAlerts,
   selectExpensesByCategory,
   selectUpcomingCommitments,
@@ -52,20 +51,6 @@ function operation(overrides: Partial<FinancialOperation> & Pick<FinancialOperat
 }
 
 describe("dashboard analytics", () => {
-  it("builds cash-flow buckets in one pass and ignores transactions outside the period", () => {
-    const start = new Date(2026, 7, 1).getTime();
-    const end = new Date(2026, 7, 10, 23, 59, 59, 999).getTime();
-    const points = selectCashFlowTimeline([
-      operation({ id: "income", timestamp: start + 100, kind: "income", displayAmount: { minorUnits: 1_000, currency: "XOF" } }),
-      operation({ id: "expense", timestamp: start + 200, kind: "expense", displayAmount: { minorUnits: 250, currency: "XOF" } }),
-      operation({ id: "outside", timestamp: end + 1, kind: "income", displayAmount: { minorUnits: 9_999, currency: "XOF" } }),
-    ], { start, end }, 5);
-
-    expect(points.reduce((sum, point) => sum + point.income, 0)).toBe(1_000);
-    expect(points.reduce((sum, point) => sum + point.expenses, 0)).toBe(250);
-    expect(points.reduce((sum, point) => sum + point.net, 0)).toBe(750);
-  });
-
   it("groups expenses by category with stable ordering and shares", () => {
     const items = selectExpensesByCategory([
       operation({ id: "a", timestamp: 10, kind: "expense", categoryId: "food", displayAmount: { minorUnits: 300, currency: "XOF" } }),
@@ -201,6 +186,6 @@ describe("dashboard analytics", () => {
   });
 
   it("rejects reversed date ranges instead of silently producing misleading data", () => {
-    expect(() => selectCashFlowTimeline([], { start: 20, end: 10 })).toThrow(/must not precede/);
+    expect(() => selectExpensesByCategory([], { start: 20, end: 10 }, "XOF")).toThrow(/must not precede/);
   });
 });
