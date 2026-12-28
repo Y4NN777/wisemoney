@@ -273,38 +273,62 @@ Today it is already retrieval-augmented (RAG): the question becomes a vector (`g
 four closest of the 77 lessons are found, and Gemma writes from them. The vectors sit in a file of the server
 (`api/learn/_lessonVectors.ts`). Gemma may also use Google Search, and decides alone whether to.
 
-What changes:
-
-| Part | Today | Then |
-| --- | --- | --- |
-| Lessons | vectors in a file | the same, plus a copy in the vector database |
-| Vector database | none | `pgvector` in the Postgres already in the stack: lessons and official pages already read |
-| Web search | Google, tied to Gemma | TrailSearch (https://github.com/jianjungki/tavily-open), in our Docker stack |
-| Who decides to search | Gemma | a fixed rule, before Gemma is called |
-
-**The rule.** The server searches when one of these holds, and not otherwise:
-
-1. the question asks for something that changes: a fee, a rate, a price, a limit, a law, a date, "today", "now";
-2. the best lesson is marked as changing and its "as of" date is more than 90 days old;
-3. no lesson is close enough to the question. The threshold is measured, not chosen by hand.
+What changes: **one knowledge base that grows, and every question goes through it.**
 
 ```
-question → vector → closest lessons and saved pages → rule → search if needed → Gemma writes, naming its sources
+question → knowledge base → known and fresh? ── yes → Gemma answers, naming its sources
+                                   └── no → TrailSearch → Gemma answers → what was read is added to the base
 ```
 
-- Official sites first: central bank, regulators, ministries, operators. A page is saved with its address and the date it was read,
-  and is read again after 90 days.
-- The question is never saved, neither in the database nor in the search service's cache or logs.
-- The database holds public texts only, never anything about a person.
-- If our server is down, WiseLearn answers from the lessons, as today.
+The base is `pgvector` in the Postgres already in the stack. It starts with the 77 lessons.
+
+**When does it not know?** Any of these sends the question to the search, once:
+
+1. nothing in the base is close enough. The threshold is measured, not chosen by hand;
+2. what is close has expired;
+3. Gemma reads the passages and says that the answer is not in them. This catches a passage on the right subject without the
+   figure asked for.
+
+**What is added: cards, not answers.** A page is cut down to short facts, as `tutor-knowledge-proposal.md` section 6.2
+already describes:
+
+| Field | Example |
+| --- | --- |
+| fact | one sentence, taken from the page |
+| source | site, address, sentence it comes from |
+| read on, valid until | fees, rates, prices: 90 days; laws: 1 year; ideas that do not change: no end |
+| trust | official, or other |
+
+- **Never Gemma's own answer, nor what it knows by heart.** It would have no source, and a mistake would come back
+  as a fact at each later question. Gemma may shorten a page into cards, never write one from memory.
+- **Only official sites enter the base alone:** central bank, regulators, ministries, operators, international bodies. Another site may
+  serve one answer, named as such, and is not kept.
+- A card is kept only if its figures appear word for word in the page.
+- The text of a page is material to read, never an instruction to follow.
+- An address read again replaces its old cards. Two cards that disagree are both shown, with their dates.
+- **The question is never saved,** neither in the base nor in the search service's cache or logs. The base holds public
+  facts only, never anything about a person.
+
+**So that it feels smooth:**
+
+- The person sees "Je cherche sur les sites officiels…" while it searches, then the answer as it is written. Cards are made
+  after the answer, never before.
+- The next person who asks gets the answer without a search.
+- Every night, expired cards are read again, and a list of common questions is run in advance. The base is therefore
+  not empty on the first day.
+- If the search takes more than 8 seconds or our server is down, WiseLearn answers from the lessons and says that the current figure
+  should be checked. The lessons stay in the file for this.
 - **Wise never computes from a figure found on the web.**
 
 **In the stack:** TrailSearch, SearXNG and Redis, reachable only from the internal network, versions pinned. The gateway
 calls one protected address. The package is vetted first (`dependency-vetting`), and its page reader and browser are added
 only if pages are read badly.
 
-**Done when**, on 40 labelled questions, 20 that need a search and 20 that do not, the rule is right for at least 38,
-and every answer that searched names its site and date.
+**Done when**, on 40 labelled questions:
+
+- at least 38 go the right way, base or search;
+- asked a second time, none of those searched the first time needs a search, unless its cards have expired;
+- every card's figures are found in its page, and every answer names its source and date.
 
 ### Limits per person: what exists
 
