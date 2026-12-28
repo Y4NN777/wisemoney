@@ -24,7 +24,7 @@ import {
 import { matchingPhrase, phraseCandidates } from "@/vault/privatePhrase.ts";
 import PassphraseInput from "@/ui/KeyUnlock/PassphraseInput.tsx";
 import RecoveryKeyCard from "@/ui/KeyUnlock/RecoveryKeyCard.tsx";
-import { DEVICE_UNLOCK_QUERY_KEY } from "@/ui/Home/DeviceUnlockOffer.tsx";
+import { DEVICE_UNLOCK_QUERY_KEY } from "@/vault/deviceUnlockQuery.ts";
 
 const RECOVERY_KEY_QUERY_KEY = ["keyMeta", "recoveryKey"] as const;
 

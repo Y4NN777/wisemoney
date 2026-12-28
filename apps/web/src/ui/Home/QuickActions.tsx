@@ -1,32 +1,23 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowUp, ArrowDown, ArrowRightLeft, CalendarDays } from "lucide-react";
+import { ArrowDown, ArrowRightLeft, ArrowUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button.tsx";
 import { useOpenCaptureSheet } from "@/ui/CaptureSheet/index.tsx";
 
-/** The four words are those of the capture sheet (Dépense, Revenu, Transfert). */
+/** What is done every day is the biggest key. */
 export function QuickActions() {
   const { t } = useTranslation();
   const openCapture = useOpenCaptureSheet();
-  const tile = "flex min-h-[4.5rem] min-w-0 flex-col items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-1 py-2 text-center text-xs font-medium leading-tight text-foreground transition-colors hover:bg-muted";
-  const icon = "flex h-9 w-9 items-center justify-center rounded-full";
   return (
-    <nav aria-label={t("dashboard.quickActions")} className="grid grid-cols-4 gap-2">
-      <button type="button" className={tile} onClick={() => openCapture("transaction", "expense")}>
-        <span className={`${icon} bg-negative-wash text-negative`} aria-hidden="true"><ArrowUp className="h-4 w-4" /></span>
-        {t("dashboard.addExpense")}
-      </button>
-      <button type="button" className={tile} onClick={() => openCapture("transaction", "income")}>
-        <span className={`${icon} bg-positive-wash text-positive`} aria-hidden="true"><ArrowDown className="h-4 w-4" /></span>
-        {t("dashboard.addIncome")}
-      </button>
-      <button type="button" className={tile} onClick={() => openCapture("transfer")}>
-        <span className={`${icon} bg-ocean-wash text-ocean-primary`} aria-hidden="true"><ArrowRightLeft className="h-4 w-4" /></span>
-        {t("dashboard.makeTransfer")}
-      </button>
-      <Link to="/planned-expenses" className={tile}>
-        <span className={`${icon} bg-ocean-wash text-ocean-primary`} aria-hidden="true"><CalendarDays className="h-4 w-4" /></span>
-        {t("dashboard.planExpense")}
-      </Link>
+    <nav aria-label={t("dashboard.quickActions")} className="grid grid-cols-2 gap-3.5 pb-1 [&_svg]:size-5">
+      <Button type="button" className="col-span-2 h-auto min-h-16 rounded-lg text-[1.1875rem]" onClick={() => openCapture("transaction", "expense")}>
+        <ArrowUp aria-hidden="true" />{t("dashboard.noteExpense")}
+      </Button>
+      <Button type="button" variant="income" className="h-auto min-h-14 rounded-lg px-2 text-[1.0625rem]" onClick={() => openCapture("transaction", "income")}>
+        <ArrowDown aria-hidden="true" />{t("dashboard.addIncome")}
+      </Button>
+      <Button type="button" variant="transfer" className="h-auto min-h-14 rounded-lg px-2 text-[1.0625rem]" onClick={() => openCapture("transfer")}>
+        <ArrowRightLeft aria-hidden="true" />{t("dashboard.makeTransfer")}
+      </Button>
     </nav>
   );
 }

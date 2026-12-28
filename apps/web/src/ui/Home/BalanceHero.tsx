@@ -1,60 +1,61 @@
-import type { ReactNode } from "react";
+import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
+import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { selectAvailableAfterCommitments } from "@/analytics/dashboard.ts";
+import { selectBalanceTimeline } from "@/analytics/dashboard.ts";
+import { monthOf, monthRange } from "@/analytics/dateRanges.ts";
+import StageAmount from "@/components/StageAmount.tsx";
+import type { FinancialOperation } from "@/domain/financialOperations.ts";
 import type { FinancialStateSnapshot } from "@/domain/financialState.ts";
-import { formatMoney } from "./format.ts";
+import { balanceCurve } from "./balanceCurve.ts";
+import { selectCurrenciesLeftOut } from "./homeSelectors.ts";
 
-/** Three balances fit on one line of a phone; the others are one tap away. */
-const SHOWN_ACCOUNTS = 3;
-/** Beyond this many characters, the amount drops one size to stay on one line. */
-const LONG_AMOUNT = 13;
+/** About one point a day over a month. */
+const CURVE_POINTS = 31;
 
 type BalanceHeroProps = {
-  /** Greeting and period controls, on the same ground as the balance. */
-  header: ReactNode;
   snapshot: FinancialStateSnapshot;
-  isCurrentPeriod: boolean;
-  /** The one account shown, or null for all of them. */
-  accountName: string | null;
+  operations: readonly FinancialOperation[];
+  onOpenAccounts: () => void;
 };
 
-/** The balance is the one loud thing on Home: it opens the page, from one edge of the window to the other. */
-export default function BalanceHero({ header, snapshot, isCurrentPeriod, accountName }: BalanceHeroProps) {
+/** « Vous avez … dans 3 comptes »: all the money, today, whatever month is read below. */
+export default function BalanceHero({ snapshot, operations, onOpenAccounts }: BalanceHeroProps) {
   const { t, i18n } = useTranslation();
-  const { totalBalance, periodExpenses } = snapshot;
-  const month = new Date(snapshot.periodStart).toLocaleDateString(i18n.resolvedLanguage ?? i18n.language, { month: "long" });
-  const balance = formatMoney(totalBalance.minorUnits, totalBalance.currency);
-  const afterCommitments = accountName == null ? selectAvailableAfterCommitments(snapshot) : null;
-  const accounts = accountName == null ? snapshot.accounts.filter((account) => account.isActive) : [];
+  const curve = useMemo(() => {
+    const range = monthRange(monthOf(snapshot.asOfTimestamp), snapshot.asOfTimestamp);
+    return balanceCurve(selectBalanceTimeline(snapshot.totalBalance, operations, range, CURVE_POINTS), range);
+  }, [operations, snapshot.asOfTimestamp, snapshot.totalBalance]);
+  const accountCount = snapshot.accounts.filter((account) => account.isActive).length;
+  const leftOut = selectCurrenciesLeftOut(snapshot);
+  const month = new Date(snapshot.asOfTimestamp).toLocaleDateString(i18n.resolvedLanguage ?? i18n.language, { month: "short" });
+  const dot = `M${curve.end.x} ${curve.end.y}h0`;
 
   return (
-    <div className="home-hero -mt-4 pb-8 pt-3 text-white md:-mt-6 md:pb-10 md:pt-5">
-      {header}
-      <section aria-label={t("dashboard.balanceSummary")} className="mt-4 md:mt-6">
-        <h2 className="text-base font-normal text-white/90">{t(isCurrentPeriod ? "dashboard.availableToday" : "dashboard.balanceAtPeriodEnd")}</h2>
-        <p className={`break-words font-bold leading-[1.05] tracking-tight tabular-nums ${balance.length > LONG_AMOUNT ? "text-[clamp(2rem,9vw,3.5rem)]" : "text-[clamp(2.625rem,12vw,4.25rem)]"}`}>{balance}</p>
-        <p className="mt-1 text-white/90">{t("dashboard.spentIn", { amount: formatMoney(periodExpenses.minorUnits, periodExpenses.currency), month })}</p>
-        {afterCommitments != null && afterCommitments.minorUnits !== totalBalance.minorUnits && (
-          <p className="mt-1 text-sm text-white/90">{t("dashboard.afterCommitments")} <span className="font-semibold tabular-nums">{formatMoney(afterCommitments.minorUnits, afterCommitments.currency)}</span></p>
+    <div className="home-hero -mt-4 pt-9 text-white md:-mt-6 md:pt-10">
+      <section aria-label={t("dashboard.balanceSummary")}>
+        <h1>
+          <span className="block text-lg text-white/90">{t("dashboard.youHave")}</span>{" "}
+          <StageAmount amount={snapshot.totalBalance} />
+        </h1>
+        <button type="button" onClick={onOpenAccounts} aria-haspopup="dialog" className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[1.0625rem] font-semibold">
+          {t("dashboard.inAccounts", { count: accountCount })}<ChevronRight className="h-5 w-5" aria-hidden="true" />
+        </button>
+        {leftOut.length > 0 && (
+          <p><Link to="/settings" search={{ panel: "money" }} className="inline-flex min-h-11 items-center underline underline-offset-4">{t("dashboard.withoutCurrencies", { currencies: leftOut.join(", ") })}</Link></p>
         )}
-        <div className="mt-4 max-w-xl border-t border-white/30 pt-3">
-          {accountName != null && <p className="text-sm">{accountName}</p>}
-          {accounts.length > 0 && (
-            <ul className="grid grid-cols-[repeat(auto-fit,minmax(6.25rem,1fr))] gap-x-4 gap-y-2">
-              {accounts.slice(0, SHOWN_ACCOUNTS).map((account) => (
-                <li key={account.id} className="min-w-0">
-                  <p className="truncate text-sm text-white/90">{account.name}</p>
-                  <p className="break-words text-[0.9375rem] font-bold tabular-nums">{formatMoney(account.balance.minorUnits, account.balance.currency)}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Link to="/settings" search={{ panel: "accounts" }} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
-            {t("dashboard.manageAccounts")}
-          </Link>
-        </div>
       </section>
+      {/* The same figures, dated, are in the month's details. */}
+      <div aria-hidden="true" className="relative left-1/2 mt-1 h-36 w-screen -translate-x-1/2 pb-[7px] text-sm md:h-44">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full fill-none [stroke-linecap:round]">
+          <path d={curve.area} className="fill-white/12" />
+          <path d={curve.line} className="stroke-white stroke-3" vectorEffect="non-scaling-stroke" />
+          <path d={dot} className="stroke-white stroke-[17]" vectorEffect="non-scaling-stroke" />
+          <path d={dot} className="stroke-ochre stroke-[11]" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <span className="absolute bottom-4 left-4 md:left-6">{t("dashboard.monthStart", { month })}</span>
+        <span className="absolute bottom-4 right-4 md:right-6">{t("dashboard.today")}</span>
+      </div>
     </div>
   );
 }

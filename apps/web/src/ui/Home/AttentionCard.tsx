@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { AlertTriangle, Info, SlidersHorizontal, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -20,6 +20,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card.t
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet.tsx";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** The others open from the card. */
+const INLINE_ALERTS = 3;
 
 function alertHref(alert: DashboardAlert): "/settings" | "/operations" | "/budgets" {
   if (alert.kind === "missing_fx") return "/settings";
@@ -94,33 +96,30 @@ function AlertRow({
   );
 }
 
-/** `limit` caps the rows shown inline (Home passes 1); the full list stays reachable from the card. */
-export default function AttentionCard({ snapshot, limit = null }: { snapshot: FinancialStateSnapshot; limit?: number | null }) {
+/** Every alert of the month. Home keeps the revision, so what is put away here is also dropped by Wise, and back. */
+export default function AttentionCard({ snapshot, revision, onChange }: { snapshot: FinancialStateSnapshot; revision: number; onChange: () => void }) {
   const { t } = useTranslation();
-  const [revision, setRevision] = useState(0);
   const alerts = useMemo(() => selectDashboardAlerts(snapshot), [snapshot]);
   const states = useMemo(() => loadAttentionStates(), [revision]);
   const visible = useMemo(() => selectVisibleAlerts(alerts, states), [alerts, states]);
   const allActionable = visible.filter((alert) => alert.severity !== "info");
-  const { actionable, informational } = selectHomeAlerts(visible, limit);
-  const inlineLimit = limit ?? 3;
+  const { actionable, informational } = selectHomeAlerts(visible, null);
 
   if (visible.length === 0) return null;
 
-  const refresh = () => setRevision((value) => value + 1);
-  const markRead = (id: string) => { markAlertRead(id); refresh(); };
+  const markRead = (id: string) => { markAlertRead(id); onChange(); };
   const snooze = (id: string) => {
     snoozeAlert(id, Date.now() + DAY_MS);
-    refresh();
+    onChange();
     toast.success(t("dashboard.attention.snoozed"));
   };
   const dismiss = (id: string) => {
     dismissAlert(id);
-    refresh();
+    onChange();
     toast.success(t("dashboard.attention.dismissed"), {
       action: {
         label: t("common.undo"),
-        onClick: () => { restoreAlert(id); refresh(); },
+        onClick: () => { restoreAlert(id); onChange(); },
       },
     });
   };
@@ -150,7 +149,7 @@ export default function AttentionCard({ snapshot, limit = null }: { snapshot: Fi
           <SlidersHorizontal className="h-4 w-4 text-attention" />
           <CardTitle className="text-base">{t("dashboard.attention.title")}</CardTitle>
         </div>
-        {allActionable.length > inlineLimit && (
+        {allActionable.length > INLINE_ALERTS && (
           <Sheet>
             <SheetTrigger asChild>
               <Button type="button" variant="ghost" size="sm">{t("dashboard.attention.viewAll", { count: allActionable.length })}</Button>
@@ -165,7 +164,7 @@ export default function AttentionCard({ snapshot, limit = null }: { snapshot: Fi
           </Sheet>
         )}
       </CardHeader>
-      <CardContent className="p-0">{actionable.slice(0, inlineLimit).map(renderAlert)}</CardContent>
+      <CardContent className="p-0">{actionable.slice(0, INLINE_ALERTS).map(renderAlert)}</CardContent>
     </Card>}
     </div>
   );

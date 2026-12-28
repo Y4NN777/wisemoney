@@ -50,7 +50,7 @@ describe("localization resources", () => {
       expect(r.settings!.description).toBeUndefined();
       expect(r.operations!.description).toBeUndefined();
       expect((r.keyUnlock!.setup as Record<string, unknown>).description).toBeUndefined();
-      expect((r.dashboard!.greeting as Record<string, unknown>).messages).toBeUndefined();
+      expect(r.dashboard!.greeting).toBeUndefined();
       for (const section of Object.values(r.settings!.sections as Record<string, Record<string, string>>)) {
         expect(section.description).toBeUndefined();
         expect(words(section.title)).toBeLessThanOrEqual(4);

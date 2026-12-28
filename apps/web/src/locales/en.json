@@ -315,10 +315,8 @@
     "viewAll": "View All",
     "viewMonthlyActivity": "View this month’s activity",
     "quickActions": "Quick actions",
-    "addExpense": "Expense",
     "addIncome": "Income",
     "makeTransfer": "Transfer",
-    "planExpense": "Planned expense",
     "missingFxTitle": "Some totals are incomplete",
     "missingFxBody": "Add a {{currencies}} → {{baseCurrency}} rate in Settings to include those amounts.",
     "negativeCashFlow": "Spending above income",
@@ -336,13 +334,7 @@
     "spendingMix": "Spending mix",
     "balanceSummary": "Your money at a glance",
     "totalBalance": "Total balance",
-    "allActiveAccounts": "All active accounts",
-    "availableToday": "Money available today",
-    "balanceAtPeriodEnd": "Balance at the end of the period",
-    "afterCommitments": "Estimate after commitments",
     "periodActivity": "{{month}}'s Activity",
-    "activityCollapse": "Collapse {{month}}'s activity",
-    "activityExpand": "Expand {{month}}'s activity",
     "moneyReceived": "Money received",
     "moneySpent": "Money spent",
     "periodDifference": "Difference",
@@ -368,21 +360,12 @@
       "reached": "Limit reached",
       "exceeded": "Budget exceeded"
     },
-    "noActivityTitle": "No activity in this range",
     "externalAccount": "External account",
     "unknownAccount": "Unknown account",
     "net": "Difference",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
-    "dashboardControls": "Dashboard period and account",
-    "accountFilter": "Account shown",
-    "allAccounts": "All accounts",
     "today": "Today",
-    "greeting": {
-      "morning": "Good morning",
-      "afternoon": "Good afternoon",
-      "evening": "Good evening"
-    },
     "comparison": {
       "newThisMonth": "new this month",
       "noneThisMonth": "none this month",
@@ -392,9 +375,7 @@
     },
     "transactionActions": {
       "edit": "Edit transaction",
-      "editAria": "Edit transaction from {{date}}",
       "delete": "Delete transaction",
-      "deleteAria": "Delete transaction from {{date}}",
       "editTitle": "Edit transaction",
       "editDescription": "The account and original date remain unchanged.",
       "deleteTitle": "Delete transaction?",
@@ -414,18 +395,7 @@
       "updateFailed": "Could not update transaction.",
       "deleteFailed": "Could not delete transaction."
     },
-    "deviceUnlockOffer": {
-      "title": "Unlock faster next time",
-      "body": "Use your screen lock instead of typing your passphrase. Turn it on in Settings.",
-      "action": "Open Settings",
-      "dismiss": "Not now"
-    },
-    "recentMovements": "Recent movements",
-    "fold": {
-      "more": "More about this month",
-      "less": "Less",
-      "aria": "More about this month"
-    },
+    "recentMovements": "Latest movements",
     "manageAccounts": "Manage accounts",
     "months": [
       "January",
@@ -450,18 +420,32 @@
       "receivableIn_one": "{{party}} owes you {{amount}} tomorrow",
       "receivableIn_other": "{{party}} owes you {{amount}} in {{count}} days",
       "receivableLate": "{{party}} was due to pay you {{amount}}",
-      "nothingToday": "Nothing recorded today",
-      "today_one": "Today: {{count}} expense, {{amount}}",
-      "today_other": "Today: {{count}} expenses, {{amount}}",
-      "view": "View",
-      "add": "Add"
+      "view": "View"
     },
-    "spentIn": "{{amount}} spent in {{month}}",
     "tip": {
-      "label": "Tip of the day",
       "source": "From {{source}}",
       "more": "Learn more",
       "hide": "Hide the tip until tomorrow"
+    },
+    "youHave": "You have",
+    "inAccounts_one": "in {{count}} account",
+    "inAccounts_other": "in {{count}} accounts",
+    "withoutCurrencies": "Without your money in {{currencies}}: add a rate",
+    "monthStart": "{{month}} 1",
+    "whereMoneyIs": "Where your money is",
+    "afterPayments": "After your planned payments",
+    "noteExpense": "Note an expense",
+    "spent": "spent",
+    "wholeMonth": "The whole month",
+    "yesterday": "Yesterday",
+    "wise": {
+      "budget": "Budget “{{name}}”: {{percentage}}% already used.",
+      "budgetOver": "Budget “{{name}}” exceeded: {{percentage}}% used.",
+      "viewBudget": "View the budget",
+      "deviceUnlock": "Next time, open WiseMoney with your device's screen lock.",
+      "turnOn": "Turn on",
+      "ask": "A question about money?",
+      "askAction": "Ask me"
     }
   },
   "operations": {
@@ -1640,5 +1624,12 @@
   "aiNotice": {
     "details": "Details",
     "ok": "OK"
+  },
+  "account": {
+    "in": "In",
+    "out": "Out",
+    "movements": "Movements",
+    "from": "From {{account}}",
+    "to": "To {{account}}"
   }
 }

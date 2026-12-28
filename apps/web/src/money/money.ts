@@ -146,6 +146,24 @@ export function formatSignedMoney(amount: Money, locale?: string): string {
   return `${amount.minorUnits > 0 ? "+" : MINUS_SIGN}${absolute}`;
 }
 
+/** An amount in two pieces, for a screen that prints the currency smaller; in the order the language wants. */
+export function moneyParts(amount: Money, locale?: string): { number: string; currency: string; currencyFirst: boolean } {
+  assertValidMoney(amount);
+  const digits = currencyFractionDigits(amount.currency);
+  const parts = new Intl.NumberFormat(displayLocale(locale), {
+    style: "currency",
+    currency: amount.currency,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).formatToParts(amount.minorUnits / 10 ** digits);
+  const firstOf = (type: Intl.NumberFormatPartTypes) => parts.findIndex((part) => part.type === type);
+  return {
+    number: parts.filter((part) => part.type !== "currency" && part.type !== "literal").map((part) => part.value).join("").replace("-", MINUS_SIGN),
+    currency: parts[firstOf("currency")]?.value ?? amount.currency,
+    currencyFirst: firstOf("currency") < firstOf("integer"),
+  };
+}
+
 /** The currency as amounts print it ("F CFA", "€"), for labels and input adornments. */
 export function currencyLabel(currency: string, locale?: string): string {
   assertValidMoney({ minorUnits: 0, currency });

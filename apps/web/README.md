@@ -28,7 +28,7 @@ route, and shared components never import a screen: `eslint.config.js` refuses i
 | Folder in `src/` | What it holds |
 |---|---|
 | `routes/` | One small file per URL. `_vault.tsx` wraps every page that needs the open space |
-| `ui/<Screen>/` | One folder per screen, named after what the user sees: Home, Activity, Plan, CaptureSheet, KeyUnlock, FirstSession, Learn, Help, Settings… `VaultShell` is the header and the bottom bar |
+| `ui/<Screen>/` | One folder per screen, named after what the user sees: Home, Account, Activity, Plan, CaptureSheet, KeyUnlock, FirstSession, Learn, Help, Settings… `VaultShell` is the header and the bottom bar |
 | `components/` | Pieces shared by several screens; `components/ui/` holds the primitives (button, dialog, field) |
 | `mascot/` | The hare: drawing, movement, scenes |
 | `hooks/` `lib/` `theme/` | React hooks, small helpers, light and dark |

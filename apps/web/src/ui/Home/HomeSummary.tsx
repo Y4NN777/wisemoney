@@ -1,39 +1,16 @@
-import { useId, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card.tsx";
 
 import { Button } from "@/components/ui/button.tsx";
 
-import {
-  ArrowUp, ArrowDown, ArrowRightLeft, ChevronDown, } from "lucide-react";
+import type { DateRange } from "@/analytics/dashboard.ts";
+import { ArrowUp, ArrowDown, ArrowRightLeft } from "lucide-react";
 import type { FinancialStateSnapshot } from "@/domain/financialState.ts";
-import type { } from "@/domain/financialOperations.ts";
-
-import type { } from "@/pillars/intelligence/index.ts";
 import { useTranslation } from "react-i18next";
 
 import { type PeriodAmountComparison } from "./periodComparison.ts";
 
 import { formatMoney, formatSignedMoney } from "./format.ts";
-
-const ACTIVITY_OPEN_KEY = "wisemoney.home.activityOpen";
-
-/** Folded until opened: the balance above already says what was spent. */
-function readActivityOpen(): boolean {
-  try {
-    return localStorage.getItem(ACTIVITY_OPEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function writeActivityOpen(open: boolean): void {
-  try {
-    localStorage.setItem(ACTIVITY_OPEN_KEY, open ? "1" : "0");
-  } catch {
-    // Storage can be blocked; the card then simply resets on the next visit.
-  }
-}
 
 export type PeriodComparisonSummary = {
   incomeChange: PeriodAmountComparison;
@@ -43,15 +20,13 @@ export type PeriodComparisonSummary = {
 export function MonthActivity({
   snapshot,
   comparison,
-  activityContext,
+  range,
 }: {
   snapshot: FinancialStateSnapshot;
-  comparison: PeriodComparisonSummary | null;
-  activityContext: { start: number; end: number; accountId: string | null };
+  comparison: PeriodComparisonSummary;
+  range: DateRange;
 }) {
   const { t } = useTranslation();
-  const [activityOpen, setActivityOpen] = useState(readActivityOpen);
-  const activityBodyId = useId();
   const currency = snapshot.totalBalance.currency;
   const net = snapshot.netCashFlow.minorUnits;
   const netTone = net === 0 ? "text-foreground" : net > 0 ? "text-positive" : "text-negative";
@@ -67,27 +42,10 @@ export function MonthActivity({
   return (
     <section aria-label={t("dashboard.periodActivity", { month: contextualMonth })}>
       <Card>
-        <CardHeader className={activityOpen ? "pb-3" : "py-3"}>
-          <CardTitle className="text-base">
-            <button
-              type="button"
-              aria-expanded={activityOpen}
-              aria-controls={activityBodyId}
-              aria-label={t(activityOpen ? "dashboard.activityCollapse" : "dashboard.activityExpand", { month: contextualMonth })}
-              onClick={() => {
-                const next = !activityOpen;
-                setActivityOpen(next);
-                writeActivityOpen(next);
-              }}
-              className="flex min-h-11 w-full items-center justify-between gap-4 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t("dashboard.periodActivity", { month: contextualMonth })}
-              <ChevronDown className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform ${activityOpen ? "rotate-180" : ""}`} aria-hidden="true" />
-            </button>
-          </CardTitle>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">{t("dashboard.periodActivity", { month: contextualMonth })}</CardTitle>
         </CardHeader>
-        {activityOpen && (
-        <CardContent id={activityBodyId} className="space-y-3">
+        <CardContent className="space-y-3">
           <div className="grid divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <div className="py-3 sm:px-3">
               <div className="flex items-center justify-between gap-2">
@@ -97,9 +55,7 @@ export function MonthActivity({
               <p className={`mt-1 text-base font-semibold tabular-nums ${snapshot.periodIncome.minorUnits === 0 ? "text-foreground" : "text-positive"}`}>
                 {formatSignedMoney(snapshot.periodIncome.minorUnits, currency)}
               </p>
-              {comparison != null && (
-                <PeriodComparisonText comparison={comparison.incomeChange} invert={false} currency={currency} />
-              )}
+              <PeriodComparisonText comparison={comparison.incomeChange} invert={false} currency={currency} />
             </div>
             <div className="py-3 sm:px-3">
               <div className="flex items-center justify-between gap-2">
@@ -109,9 +65,7 @@ export function MonthActivity({
               <p className={`mt-1 text-base font-semibold tabular-nums ${snapshot.periodExpenses.minorUnits === 0 ? "text-foreground" : "text-negative"}`}>
                 {formatSignedMoney(-snapshot.periodExpenses.minorUnits, currency)}
               </p>
-              {comparison != null && (
-                <PeriodComparisonText comparison={comparison.expenseChange} invert currency={currency} />
-              )}
+              <PeriodComparisonText comparison={comparison.expenseChange} invert currency={currency} />
             </div>
             <div className="rounded-md bg-ocean-wash/55 p-3">
               <p className="text-xs font-medium text-muted-foreground">{t("dashboard.periodDifference")}</p>
@@ -121,17 +75,12 @@ export function MonthActivity({
             </div>
           </div>
           <Button asChild variant="outline" size="sm" className="w-full justify-between sm:w-auto">
-            <Link to="/operations" search={{
-              start: activityContext.start,
-              end: activityContext.end,
-              accountId: activityContext.accountId ?? undefined,
-            }}>
+            <Link to="/operations" search={{ start: range.start, end: range.end }}>
               {t("dashboard.viewMonthlyActivity")}
               <ArrowRightLeft className="ml-2 h-4 w-4" />
             </Link>
           </Button>
         </CardContent>
-        )}
       </Card>
     </section>
   );

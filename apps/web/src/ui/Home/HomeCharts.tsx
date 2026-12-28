@@ -1,20 +1,18 @@
 import { Link } from "@tanstack/react-router";
 
-import type { } from "@/domain/financialOperations.ts";
-
-import type { } from "@/pillars/intelligence/index.ts";
 import { useTranslation } from "react-i18next";
 
 import {
+  UNCATEGORIZED_CATEGORY_ID,
   type CashFlowPoint,
   type BalancePoint,
 } from "@/analytics/dashboard.ts";
 import { formatMoney } from "./format.ts";
 
-export function SpendingBar({ label, amount, total, currency, categoryId, accountId, start, end }: { label: string; amount: number; total: number; currency: string; categoryId: string; accountId: string | null; start: number; end: number }) {
+export function SpendingBar({ label, amount, total, currency, categoryId, start, end }: { label: string; amount: number; total: number; currency: string; categoryId: string; start: number; end: number }) {
   const pct = total > 0 ? (amount / total) * 100 : 0;
   return (
-    <Link to="/operations" search={{ categoryId, accountId: accountId ?? undefined, start, end }} className="interactive-surface block space-y-1.5 border-l border-transparent py-1 pl-2 hover:border-primary">
+    <Link to="/operations" search={{ ...(categoryId === UNCATEGORIZED_CATEGORY_ID ? { kind: "expense" as const } : { categoryId }), start, end }} className="interactive-surface block space-y-1.5 border-l border-transparent py-1 pl-2 hover:border-primary">
       <div className="flex items-center justify-between text-sm">
         <span className="truncate pr-2 font-medium">{label}</span>
         <span className="shrink-0 text-muted-foreground">{formatMoney(amount, currency)} · {Math.round(pct)}%</span>
@@ -29,7 +27,7 @@ export function SpendingBar({ label, amount, total, currency, categoryId, accoun
   );
 }
 
-export function CashFlowTrendChart({ points, currency, accountId }: { points: CashFlowPoint[]; currency: string; accountId: string | null }) {
+export function CashFlowTrendChart({ points, currency }: { points: CashFlowPoint[]; currency: string }) {
   const { t } = useTranslation();
   const locale = document.documentElement.lang || undefined;
   const maxAmount = Math.max(1, ...points.flatMap((p) => [p.income, p.expenses, Math.abs(p.net)]));
@@ -93,7 +91,7 @@ export function CashFlowTrendChart({ points, currency, accountId }: { points: Ca
         <div className="mt-2 overflow-x-auto">
           <table className="w-full min-w-96 text-left">
             <thead><tr className="border-b border-border"><th className="py-2">{t("operations.date")}</th><th>{t("dashboard.income")}</th><th>{t("dashboard.expenses")}</th><th>{t("dashboard.net")}</th></tr></thead>
-            <tbody>{points.map((point) => <tr key={point.start} className="border-b border-border/70"><td className="py-2"><Link className="font-medium text-ocean-primary underline-offset-2 hover:underline" to="/operations" search={{ start: point.start, end: point.end, accountId: accountId ?? undefined }}>{new Date(point.start).toLocaleDateString(locale)}</Link></td><td>{formatMoney(point.income, currency)}</td><td>{formatMoney(point.expenses, currency)}</td><td>{formatMoney(point.net, currency)}</td></tr>)}</tbody>
+            <tbody>{points.map((point) => <tr key={point.start} className="border-b border-border/70"><td className="py-2"><Link className="font-medium text-ocean-primary underline-offset-2 hover:underline" to="/operations" search={{ start: point.start, end: point.end }}>{new Date(point.start).toLocaleDateString(locale)}</Link></td><td>{formatMoney(point.income, currency)}</td><td>{formatMoney(point.expenses, currency)}</td><td>{formatMoney(point.net, currency)}</td></tr>)}</tbody>
           </table>
         </div>
       </details>
@@ -113,7 +111,7 @@ export function ChartLegend({ label, value, className }: { label: string; value:
   );
 }
 
-export function BalanceTrendChart({ points, currency, periodStart, accountId }: { points: BalancePoint[]; currency: string; periodStart: number; accountId: string | null }) {
+export function BalanceTrendChart({ points, currency, periodStart }: { points: BalancePoint[]; currency: string; periodStart: number }) {
   const { t } = useTranslation();
   const locale = document.documentElement.lang || undefined;
   const width = 520;
@@ -151,7 +149,7 @@ export function BalanceTrendChart({ points, currency, periodStart, accountId }: 
         <div className="mt-2 overflow-x-auto">
           <table className="w-full min-w-80 text-left">
             <thead><tr className="border-b border-border"><th className="py-2">{t("operations.date")}</th><th>{t("dashboard.totalBalance")}</th></tr></thead>
-            <tbody>{points.map((point) => <tr key={point.timestamp} className="border-b border-border/70"><td className="py-2"><Link className="font-medium text-ocean-primary underline-offset-2 hover:underline" to="/operations" search={{ start: periodStart, end: point.timestamp, accountId: accountId ?? undefined }}>{new Date(point.timestamp).toLocaleDateString(locale)}</Link></td><td>{formatMoney(point.balance, currency)}</td></tr>)}</tbody>
+            <tbody>{points.map((point) => <tr key={point.timestamp} className="border-b border-border/70"><td className="py-2"><Link className="font-medium text-ocean-primary underline-offset-2 hover:underline" to="/operations" search={{ start: periodStart, end: point.timestamp }}>{new Date(point.timestamp).toLocaleDateString(locale)}</Link></td><td>{formatMoney(point.balance, currency)}</td></tr>)}</tbody>
           </table>
         </div>
       </details>

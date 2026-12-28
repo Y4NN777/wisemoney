@@ -315,10 +315,8 @@
     "viewAll": "Tout voir",
     "viewMonthlyActivity": "Voir l’activité du mois",
     "quickActions": "Actions rapides",
-    "addExpense": "Dépense",
     "addIncome": "Revenu",
     "makeTransfer": "Transfert",
-    "planExpense": "Dépense prévue",
     "missingFxTitle": "Certains totaux sont incomplets",
     "missingFxBody": "Ajoutez un taux {{currencies}} → {{baseCurrency}} dans les paramètres pour inclure ces montants.",
     "negativeCashFlow": "Dépenses supérieures aux revenus",
@@ -336,13 +334,7 @@
     "spendingMix": "Répartition des dépenses",
     "balanceSummary": "Votre argent en bref",
     "totalBalance": "Solde total",
-    "allActiveAccounts": "Tous les comptes actifs",
-    "availableToday": "Argent disponible aujourd’hui",
-    "balanceAtPeriodEnd": "Solde à la fin de la période",
-    "afterCommitments": "Estimation après engagements",
     "periodActivity": "Activité {{month}}",
-    "activityCollapse": "Réduire l’activité {{month}}",
-    "activityExpand": "Afficher l’activité {{month}}",
     "moneyReceived": "Argent reçu",
     "moneySpent": "Argent dépensé",
     "periodDifference": "Différence",
@@ -368,21 +360,12 @@
       "reached": "Limite atteinte",
       "exceeded": "Budget dépassé"
     },
-    "noActivityTitle": "Aucune activité sur cette période",
     "externalAccount": "Compte externe",
     "unknownAccount": "Compte inconnu",
     "net": "Différence",
     "previousMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
-    "dashboardControls": "Période et compte du tableau de bord",
-    "accountFilter": "Compte affiché",
-    "allAccounts": "Tous les comptes",
     "today": "Aujourd’hui",
-    "greeting": {
-      "morning": "Bonjour",
-      "afternoon": "Bel après-midi",
-      "evening": "Bonsoir"
-    },
     "comparison": {
       "newThisMonth": "nouveau ce mois",
       "noneThisMonth": "aucun ce mois",
@@ -392,9 +375,7 @@
     },
     "transactionActions": {
       "edit": "Modifier la transaction",
-      "editAria": "Modifier la transaction du {{date}}",
       "delete": "Supprimer la transaction",
-      "deleteAria": "Supprimer la transaction du {{date}}",
       "editTitle": "Modifier la transaction",
       "editDescription": "Le compte et la date d’origine restent inchangés.",
       "deleteTitle": "Supprimer la transaction ?",
@@ -414,18 +395,7 @@
       "updateFailed": "Impossible de modifier la transaction.",
       "deleteFailed": "Impossible de supprimer la transaction."
     },
-    "deviceUnlockOffer": {
-      "title": "Déverrouillez plus vite la prochaine fois",
-      "body": "Utilisez le verrouillage d’écran au lieu de saisir votre phrase privée. Activez-le dans Paramètres.",
-      "action": "Ouvrir Paramètres",
-      "dismiss": "Pas maintenant"
-    },
-    "recentMovements": "Mouvements récents",
-    "fold": {
-      "more": "Plus sur ce mois",
-      "less": "Moins",
-      "aria": "Plus sur ce mois"
-    },
+    "recentMovements": "Derniers mouvements",
     "manageAccounts": "Gérer les comptes",
     "months": [
       "Janvier",
@@ -450,18 +420,32 @@
       "receivableIn_one": "{{party}} doit vous rendre {{amount}} demain",
       "receivableIn_other": "{{party}} doit vous rendre {{amount}} dans {{count}} jours",
       "receivableLate": "{{party}} devait vous rendre {{amount}}",
-      "nothingToday": "Rien noté aujourd’hui",
-      "today_one": "Aujourd’hui : {{count}} dépense, {{amount}}",
-      "today_other": "Aujourd’hui : {{count}} dépenses, {{amount}}",
-      "view": "Voir",
-      "add": "Ajouter"
+      "view": "Voir"
     },
-    "spentIn": "{{amount}} dépensés en {{month}}",
     "tip": {
-      "label": "Conseil du jour",
       "source": "D’après {{source}}",
       "more": "En savoir plus",
       "hide": "Masquer le conseil jusqu’à demain"
+    },
+    "youHave": "Vous avez",
+    "inAccounts_one": "dans {{count}} compte",
+    "inAccounts_other": "dans {{count}} comptes",
+    "withoutCurrencies": "Sans votre argent en {{currencies}} : ajoutez un taux",
+    "monthStart": "1er {{month}}",
+    "whereMoneyIs": "Où est votre argent",
+    "afterPayments": "Après vos paiements prévus",
+    "noteExpense": "Noter une dépense",
+    "spent": "dépensés",
+    "wholeMonth": "Tout le mois",
+    "yesterday": "Hier",
+    "wise": {
+      "budget": "Budget « {{name}} » : {{percentage}} % déjà utilisés.",
+      "budgetOver": "Budget « {{name}} » dépassé : {{percentage}} % utilisés.",
+      "viewBudget": "Voir le budget",
+      "deviceUnlock": "La prochaine fois, ouvrez WiseMoney avec le verrouillage de votre appareil.",
+      "turnOn": "Activer",
+      "ask": "Une question sur l’argent ?",
+      "askAction": "Me demander"
     }
   },
   "operations": {
@@ -1640,5 +1624,12 @@
   "aiNotice": {
     "details": "Détails",
     "ok": "OK"
+  },
+  "account": {
+    "in": "Entré",
+    "out": "Sorti",
+    "movements": "Mouvements",
+    "from": "Depuis {{account}}",
+    "to": "Vers {{account}}"
   }
 }

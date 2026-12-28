@@ -2,6 +2,7 @@ import { createRouter } from "@tanstack/react-router";
 import { Route as rootRoute } from "./routes/__root.tsx";
 import { Route as vaultLayoutRoute } from "./routes/_vault.tsx";
 import { Route as indexRoute } from "./routes/index.tsx";
+import { Route as accountRoute } from "./routes/account.tsx";
 import { Route as captureRoute } from "./routes/capture.tsx";
 import { Route as assistantRoute } from "./routes/assistant.tsx";
 import { Route as learnRoute } from "./routes/learn.tsx";
@@ -24,6 +25,7 @@ const routeTree = rootRoute.addChildren([
   labPushRoute,
   vaultLayoutRoute.addChildren([
     indexRoute,
+    accountRoute,
     captureRoute,
     assistantRoute,
     learnRoute,

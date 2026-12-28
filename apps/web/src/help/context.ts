@@ -19,7 +19,7 @@ export type SafeHelpContext = {
 };
 
 export function surfaceFromPathname(pathname: string): SurfaceId {
-  if (pathname === "/") return "dashboard";
+  if (pathname === "/" || pathname.startsWith("/accounts/")) return "dashboard";
   const first = pathname.split("/").filter(Boolean)[0] ?? "global";
   return HELP_SURFACES.includes(first as SurfaceId) ? first as SurfaceId : "global";
 }

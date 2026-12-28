@@ -12,6 +12,11 @@ const buttonVariants = cva(
         // The main action, in the woven art direction: a key that goes down when pressed.
         default:
           "bg-primary font-semibold text-primary-foreground shadow-[0_4px_0_var(--press)] transition-[transform,box-shadow] duration-100 hover:bg-primary-hover active:translate-y-1 active:scale-100 active:shadow-none motion-reduce:active:translate-y-0",
+        /** Money in, and money moved: the same key, in their own colours. */
+        income:
+          "border-2 border-income-edge bg-positive-wash font-semibold text-positive shadow-[0_4px_0_var(--income-edge)] transition-[transform,box-shadow] duration-100 active:translate-y-1 active:scale-100 active:shadow-none motion-reduce:active:translate-y-0",
+        transfer:
+          "border-2 border-transfer-edge bg-transfer font-semibold text-transfer-foreground shadow-[0_4px_0_var(--transfer-edge)] transition-[transform,box-shadow] duration-100 active:translate-y-1 active:scale-100 active:shadow-none motion-reduce:active:translate-y-0",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:

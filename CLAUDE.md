@@ -55,9 +55,10 @@
   Assistant reached from Settings and a Home card once a provider is usable. The header holds
   reminders, help (opens WiseHelp) and Settings. One folder per screen in `src/ui/`; shared pieces in `src/components/`;
   the core never imports the interface (eslint). Routes:
-  `/`, `/operations`, `/planning` (+ `/budgets`, `/goals`, `/planned-expenses`,
+  `/`, `/accounts/$accountId`, `/operations`, `/planning` (+ `/budgets`, `/goals`, `/planned-expenses`,
   `/recurring`, `/debts`), `/assistant`, `/learn`, `/settings`, `/help`, `/updates`, all app
-  routes under the pathless `_vault` layout. The hare (`src/mascot/`) guides setup, gives a daily tip on Home and wears
+  routes under the pathless `_vault` layout. Home is all the money, today; touching « dans 3 comptes » then an account
+  opens that account's page, and the arrows change only the month's part. The hare (`src/mascot/`, named Wise) guides setup, says one thing at a time on Home and wears
   an outfit in WiseLearn and WiseHelp; it stays out of Activity, Plan and Settings. Local
   financial-state flows are event-sourced and covered by domain/pillar tests.
 - **Forgotten passphrase:** replaced with device unlock or a recovery key, offered at setup and in

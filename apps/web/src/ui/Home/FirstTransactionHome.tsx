@@ -9,7 +9,6 @@ import type { } from "@/domain/financialOperations.ts";
 import type { } from "@/pillars/intelligence/index.ts";
 import { useTranslation } from "react-i18next";
 
-import DeviceUnlockOffer from "./DeviceUnlockOffer.tsx";
 import { formatMoney } from "./format.ts";
 
 export function FirstTransactionHome({ snapshot, accountCount }: { snapshot: FinancialStateSnapshot; accountCount: number }) {
@@ -19,7 +18,6 @@ export function FirstTransactionHome({ snapshot, accountCount }: { snapshot: Fin
       <div className="page-head">
         <h1 className="page-title">{t("dashboard.title")}</h1>
       </div>
-      <DeviceUnlockOffer />
       <section aria-label={t("dashboard.balanceSummary")} className="grid max-w-3xl gap-3 sm:grid-cols-2">
         <SummaryCard
           title={t("dashboard.totalBalance")}

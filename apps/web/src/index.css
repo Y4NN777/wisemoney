@@ -69,6 +69,10 @@
   --woven: repeating-linear-gradient(90deg, var(--indigo) 0 7px, var(--cream) 7px 9px, var(--indigo) 9px 13px, var(--cream) 13px 15px, var(--indigo) 15px 23px, var(--ochre) 23px 28px);
   --hare-stage: #005f91;
   --press: #005280;
+  --income-edge: #b5d2c1;
+  --transfer: #ffe9b0;
+  --transfer-foreground: #7a4608;
+  --transfer-edge: #e3ae52;
 
   /* ---------- Focus ring ---------- */
   --ring-offset: 2px;
@@ -208,6 +212,10 @@
   --modal-overlay: rgba(0, 22, 34, 0.72);
   --hare-stage: #0a4a6e;
   --press: #003f63;
+  --income-edge: #315443;
+  --transfer: #3d2f12;
+  --transfer-foreground: #f3c768;
+  --transfer-edge: #6d5320;
 
   /* Ink in dark mode uses white-at-opacity */
   --ink-90: rgba(255, 255, 255, 0.90);
@@ -260,6 +268,11 @@
   --color-ocean-light: var(--ocean-light);
   --color-ocean-wash: var(--ocean-wash);
   --color-hare-stage: var(--hare-stage);
+  --color-ochre: var(--ochre);
+  --color-income-edge: var(--income-edge);
+  --color-transfer: var(--transfer);
+  --color-transfer-foreground: var(--transfer-foreground);
+  --color-transfer-edge: var(--transfer-edge);
 
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
@@ -401,7 +414,7 @@
     background: var(--woven);
   }
 
-  /* The head of Home runs to the edges of the window while its content keeps the page width.
+  /* The head of Home, and of an account, runs to the edges of the window while its content keeps the page width.
      Drawn behind it, so nothing gets wider than the page; the shell clips the rest. */
   .home-hero {
     position: relative;

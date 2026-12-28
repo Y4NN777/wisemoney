@@ -60,6 +60,8 @@ function RootLayout() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  // Home and an account open on a deep blue head that carries the woven band itself.
+  const opensOnStage = pathname === "/" || pathname.startsWith("/accounts/");
   const { reminders, markRead, dismiss, settings: reminderSettings, updateSettings: updateReminderSettings } = useReminders();
   const helpChat = useHelpChat();
   // Inside the app WiseHelp opens from the header's help button; the floating launcher, which
@@ -84,7 +86,7 @@ function RootLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <header className={`sticky top-0 z-40 shrink-0 bg-background px-3 md:px-6 ${pathname === "/" ? "border-b border-border" : "woven-foot pb-[7px]"}`}>
+      <header className={`sticky top-0 z-40 shrink-0 bg-background px-3 md:px-6 ${opensOnStage ? "border-b border-border" : "woven-foot pb-[7px]"}`}>
         <div className="mx-auto flex min-h-14 w-full max-w-5xl flex-wrap items-center justify-between gap-1 py-2">
           <Link to="/" className="flex min-h-11 items-center gap-3">
             <Logo variant="icon" className="h-9 w-9" />
@@ -97,7 +99,7 @@ function RootLayout() {
                 activeOptions={{ exact: item.exact }}
                 className={`${TAB} h-11 gap-2 px-3.5 text-[0.9375rem]`}
                 activeProps={TAB_CURRENT}
-                inactiveProps={TAB_OTHER}
+                inactiveProps={item.to === "/" && opensOnStage ? TAB_CURRENT : TAB_OTHER}
               >
                 <item.icon className="h-5 w-5" aria-hidden="true" />
                 {t(item.labelKey)}
@@ -157,7 +159,7 @@ function RootLayout() {
               activeOptions={{ exact: item.exact }}
               className={`${TAB} h-13 flex-col justify-center gap-0.5 text-xs`}
               activeProps={TAB_CURRENT}
-              inactiveProps={TAB_OTHER}
+              inactiveProps={item.to === "/" && opensOnStage ? TAB_CURRENT : TAB_OTHER}
             >
               <item.icon className="h-[1.375rem] w-[1.375rem]" aria-hidden="true" />
               {t(item.labelKey)}

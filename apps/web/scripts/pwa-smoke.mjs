@@ -341,7 +341,7 @@ try {
   await appPage.screenshot({ path: `${outputDir}/start-guide-budget.png`, fullPage: true });
   await appPage.getByRole("button", { name: "Later", exact: true }).click();
   await appPage.getByRole("heading", { name: "To get started", exact: true }).waitFor({ state: "detached" });
-  await appPage.getByRole("region", { name: "Your money at a glance", exact: true }).getByText("Money available today", { exact: true }).waitFor({ timeout: 90_000 });
+  await appPage.getByRole("region", { name: "Your money at a glance", exact: true }).getByText("You have", { exact: true }).waitFor({ timeout: 90_000 });
   // The coach shows its single per-session tip about 20 s in. It is a card beside the page (no
   // backdrop), announced as a status, and it stays on the page it was chosen for.
   const coachTip = appPage.getByLabel("WiseHelp tip", { exact: true });
@@ -352,7 +352,7 @@ try {
   await appPage.getByRole("heading", { name: "Activity", exact: true }).waitFor();
   await coachTip.waitFor({ state: "detached" });
   await appPage.getByRole("link", { name: "Home", exact: true }).click();
-  await appPage.getByText("Money available today", { exact: true }).first().waitFor();
+  await appPage.getByText("You have", { exact: true }).waitFor();
   assert.equal(await coachTip.count(), 0, "coach tip came back after the user left its page");
   // WiseLearn: a conversation only. No lesson list on the phone; nothing leaves the
   // browser before the tutor notice is accepted; an answer names its source lesson.
@@ -565,14 +565,22 @@ try {
   await appPage.getByText("Smoke Cash → Smoke Savings", { exact: true }).waitFor();
   await appPage.getByText(/Smoke transfer motive/).waitFor();
   const financialOverview = appPage.getByRole("region", { name: "Your money at a glance", exact: true });
-  await financialOverview.getByText("Money available today", { exact: true }).waitFor();
-  // The month's activity is folded until asked for; the balance already says what was spent.
+  await financialOverview.getByText("You have", { exact: true }).waitFor();
+  // The arrows change the month's part only: the money you have is always today's.
+  const balanceToday = await financialOverview.innerText();
+  await appPage.getByRole("heading", { name: smokeMonthName, exact: true }).waitFor();
+  await appPage.getByRole("button", { name: "Previous month", exact: true }).click();
+  await appPage.getByRole("heading", { name: smokeMonthName, exact: true }).waitFor({ state: "detached" });
+  assert.equal(await financialOverview.innerText(), balanceToday, "changing the month changed the balance");
+  await appPage.getByText("The whole month", { exact: true }).click();
+  await appPage.getByText("Balance evolution", { exact: true }).waitFor();
+  await appPage.getByRole("button", { name: "Next month", exact: true }).click();
+  await appPage.getByRole("heading", { name: smokeMonthName, exact: true }).waitFor();
+  // The rest of the month stays folded until asked for, then stays open from one month to the next.
   const monthActivity = appPage.getByRole("region", { name: `${smokeMonthName}'s Activity`, exact: true });
-  await monthActivity.getByRole("button", { name: /^Expand / }).click();
   await monthActivity.getByText("Money received", { exact: true }).waitFor();
   await monthActivity.getByText("Money spent", { exact: true }).waitFor();
   await monthActivity.getByText("Difference", { exact: true }).waitFor();
-  await appPage.getByText("More about this month", { exact: true }).click();
   await appPage.getByText("Balance evolution", { exact: true }).first().waitFor();
   await appPage.getByText("Money in and money out", { exact: true }).first().waitFor();
   await appPage.getByText("Spending mix", { exact: true }).first().waitFor();
@@ -595,11 +603,18 @@ try {
   await appPage.getByPlaceholder("Label, account, or category", { exact: true }).fill("Smoke retained transaction");
   await appPage.getByText("Smoke retained transaction", { exact: true }).waitFor();
   await appPage.getByRole("link", { name: "Home", exact: true }).click();
-  await appPage.getByRole("combobox", { name: "Account shown", exact: true }).click();
-  await appPage.getByRole("option", { name: "Smoke Cash", exact: true }).click();
-  await appPage.getByRole("region", { name: "Your money at a glance", exact: true }).getByText("Smoke Cash", { exact: true }).waitFor();
-  await appPage.getByRole("combobox", { name: "Account shown", exact: true }).click();
-  await appPage.getByRole("option", { name: "All accounts", exact: true }).click();
+  // Touching where the money is, then an account, opens that account's own page.
+  await appPage.getByRole("button", { name: /^in \d+ accounts$/ }).click();
+  await appPage.getByRole("dialog", { name: "Where your money is", exact: true }).getByRole("link", { name: /Smoke Cash/ }).click();
+  await appPage.getByRole("heading", { name: /Smoke Cash/ }).waitFor();
+  assert.match(appPage.url(), /\/accounts\/[^/]+$/, "the account has no page of its own");
+  await appPage.getByText("To Smoke Savings", { exact: true }).waitFor();
+  await appPage.screenshot({ path: `${outputDir}/account.png`, fullPage: true });
+  await appPage.getByRole("main").getByRole("link", { name: "View All", exact: true }).click();
+  assert.match(appPage.url(), /accountId=/, "Activity does not keep the account");
+  await appPage.goBack();
+  await appPage.getByRole("main").getByRole("link", { name: "Home", exact: true }).click();
+  await appPage.getByRole("region", { name: "Your money at a glance", exact: true }).waitFor();
   // "Month" is the default; "All" widens the range.
   await appPage.getByRole("link", { name: "Activity", exact: true }).click();
   const monthPreset = appPage.getByRole("tab", { name: "Month", exact: true });
@@ -628,6 +643,15 @@ try {
   await appPage.screenshot({ path: `${outputDir}/transfer-history.png`, fullPage: true });
   await appPage.setViewportSize({ width: 320, height: 720 });
   assert.equal(await appPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "320px dashboard has horizontal page overflow");
+  // The shell clips what sticks out, so the page width alone does not show a row cut on the right.
+  for (const width of [320, 360, 390]) {
+    await appPage.setViewportSize({ width, height: 720 });
+    const cut = await appPage.evaluate(() => [...document.querySelectorAll("main main :is(p, span, a, button, h1, h2)")]
+      .filter((element) => element.closest("[aria-hidden]") == null && element.getBoundingClientRect().right > window.innerWidth)
+      .map((element) => (element.textContent ?? "").trim().slice(0, 40)));
+    assert.deepEqual(cut, [], `${width}px: Home rows are cut on the right`);
+  }
+  await appPage.setViewportSize({ width: 320, height: 720 });
   await appPage.screenshot({ path: `${outputDir}/dashboard-320.png`, fullPage: true });
   for (const viewport of [
     { width: 375, height: 812 },

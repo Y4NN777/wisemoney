@@ -9,6 +9,7 @@ import {
   formatMoneyPlain,
   formatSignedMoney,
   majorUnitsInput,
+  moneyParts,
   parseMajorUnits,
 } from "./money.ts";
 
@@ -82,5 +83,14 @@ describe("money on screen", () => {
   it("labels a currency the way amounts print it", () => {
     expect(currencyLabel("XOF", "fr").replace(/\s/g, " ")).toBe("F CFA");
     expect(currencyLabel("EUR", "fr")).toBe("€");
+  });
+});
+
+describe("moneyParts", () => {
+  it("separates the number from its currency, in the order of the language", () => {
+    const parts = moneyParts({ minorUnits: -300_000, currency: "XOF" }, "fr");
+    expect(parts.number.replace(/\s/g, " ")).toBe("−300 000");
+    expect(parts.currencyFirst).toBe(false);
+    expect(moneyParts({ minorUnits: 1234, currency: "USD" }, "en")).toEqual({ number: "12.34", currency: "$", currencyFirst: true });
   });
 });
