@@ -21,7 +21,7 @@ export default function Hare({ mood, outfit = "", className = "h-32" }: HareProp
     let gone = false;
     void import("./hareRig.ts").then(({ HareRig: Rig }) => {
       if (gone || host.current == null) return;
-      current = new Rig(host.current);
+      current = new Rig(host.current, true);
       setRig(current);
     }).catch(() => undefined); // Offline before it was cached: the page works without the drawing.
     return () => { gone = true; current?.dispose(); };

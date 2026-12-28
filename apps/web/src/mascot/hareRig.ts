@@ -44,6 +44,10 @@ const ASK_THEN_THINK_MS = 1900;
 const STARTLE_THEN_KIND_MS = 1100;
 const POKE_MS = 850;
 const JUMP_SPEED = 175;
+/** A calm hare settles this long after its last gesture, then only blinks now and then. */
+const SETTLE_MS = 3000;
+const NAP_MS = 4500;
+const BLINK_MS = 400;
 
 const { sin, max, min, hypot, abs, random } = Math;
 const n = (value: number) => value.toFixed(2);
@@ -59,7 +63,7 @@ function tick(now: number) {
   lastFrame = now;
   let moving = false;
   for (const hare of active) {
-    if (!hare.visible || hare.paused) continue;
+    if (!hare.visible || hare.paused || hare.settled(now)) continue;
     moving = true;
     for (let i = 0; i < SUBSTEPS; i += 1) hare.step(dt / SUBSTEPS);
     hare.draw();
@@ -90,6 +94,9 @@ export class HareRig {
   visible = true;
   /** Holds the drawing where it is, until resumed. */
   paused = false;
+  private awakeUntil = Infinity;
+  private nap = 0;
+  private readonly drawn = new Map<string, string>();
   private readonly parts: Record<string, SVGElement> = {};
   private readonly still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   private readonly observer: IntersectionObserver;
@@ -114,7 +121,8 @@ export class HareRig {
   private box: DOMRect | null = null;
   private boxAt = 0;
 
-  constructor(host: Element) {
+  /** `calm`: a small head beside the content. Drawing it without end would keep a phone busy while nothing happens. */
+  constructor(host: Element, private readonly calm = false) {
     if (document.getElementById("lv-fur") == null) document.body.insertAdjacentHTML("afterbegin", HARE_DEFS);
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 -8 200 252");
@@ -129,7 +137,7 @@ export class HareRig {
     if (!this.still) {
       if (active.size === 0) listen(true);
       active.add(this);
-      wake();
+      this.stayAwake(SETTLE_MS);
     }
     this.draw();
   }
@@ -137,6 +145,7 @@ export class HareRig {
   dispose() {
     this.observer.disconnect();
     this.clearTimers();
+    window.clearTimeout(this.nap);
     if (active.delete(this) && active.size === 0) {
       listen(false);
       cancelAnimationFrame(frame);
@@ -154,7 +163,22 @@ export class HareRig {
     }
   }
 
+  private stayAwake(ms: number) {
+    if (this.calm) this.awakeUntil = performance.now() + ms;
+    window.clearTimeout(this.nap);
+    this.nap = 0;
+    wake();
+  }
+
+  /** True once a calm hare has nothing left to finish; the first time, it plans its next blink. */
+  settled(now: number): boolean {
+    if (now < this.awakeUntil || this.blink < 0 || this.height > 0 || this.talking > 0) return false;
+    if (this.nap === 0) this.nap = window.setTimeout(() => { this.blink = 0.05; this.stayAwake(BLINK_MS); }, NAP_MS + random() * NAP_MS);
+    return true;
+  }
+
   react(mood: HareMood) {
+    this.stayAwake(SETTLE_MS);
     this.clearTimers();
     this.talking = 0;
     if (mood === "ask") {
@@ -209,6 +233,7 @@ export class HareRig {
 
   private readonly poke = () => {
     if (this.still) return;
+    this.stayAwake(SETTLE_MS);
     const back = this.base;
     this.hops = 1;
     this.hop(190);
@@ -302,7 +327,13 @@ export class HareRig {
     this.squash += this.squashSpeed * dt;
   }
 
-  private set(part: string, name: string, value: string) { this.parts[part]!.setAttribute(name, value); }
+  /** Written only when it changed: the browser paints again for every write. */
+  private set(part: string, name: string, value: string) {
+    const key = `${part}.${name}`;
+    if (this.drawn.get(key) === value) return;
+    this.drawn.set(key, value);
+    this.parts[part]!.setAttribute(name, value);
+  }
   private move(part: string, transform: string) { this.set(part, "transform", transform); }
 
   draw() {

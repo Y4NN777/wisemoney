@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import type { MasterKey } from "@/crypto/envelope.ts";
+import { forgetEventPayloads } from "@/domain/openedEvents.ts";
 import { db } from "@/db/schema.ts";
 import { lockSession, restoreSession } from "@/auth/session.ts";
 import { useQueryClient } from "@tanstack/react-query";
@@ -71,6 +72,7 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
   const lockVault = () => {
     lockSession();
     clearCachedMasterKey();
+    forgetEventPayloads();
     queryClient.clear();
     setMasterKey(null);
     setError(null);
@@ -129,6 +131,7 @@ export default function VaultGate({ onVaultUnlockedChange, pending, requested, o
   const eraseAndStartOver = async () => {
     await eraseSpace();
     clearCachedMasterKey();
+    forgetEventPayloads();
     queryClient.clear();
     setError(null);
     setVaultUnlockFlow("setup");

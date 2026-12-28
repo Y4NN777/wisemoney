@@ -3,7 +3,8 @@ import { open, seal } from "@/crypto/envelope.ts";
 import type { FinancialEventRecord } from "@/db/schema.ts";
 import { db } from "@/db/schema.ts";
 import { compareFinancialEvents } from "./eventStore.ts";
-import type { FinancialEventPayload, FinancialEventType } from "./eventStore.ts";
+import { readEventPayload } from "./openedEvents.ts";
+import type { FinancialEventType } from "./eventStore.ts";
 import type { CurrencyContext } from "./currencyStore.ts";
 import { loadCurrencyContext } from "./currencyStore.ts";
 import type { FinancialStateSnapshot } from "./financialStateTypes.ts";
@@ -31,15 +32,6 @@ export {
   readTransactionsInRange,
 } from "./transactionReader.ts";
 
-async function decryptPayload(event: FinancialEventRecord, masterKey: MasterKey): Promise<FinancialEventPayload> {
-  const plaintext = await open({ ciphertext: event.ciphertext, iv: event.iv }, masterKey);
-  try {
-    return JSON.parse(new TextDecoder().decode(plaintext)) as FinancialEventPayload;
-  } finally {
-    plaintext.fill(0);
-  }
-}
-
 export async function replayFromInception(
   events: FinancialEventRecord[],
   masterKey: MasterKey,
@@ -50,14 +42,13 @@ export async function replayFromInception(
   const acc = createEmptyAccumulator();
   const sortedEvents = [...events].sort(compareFinancialEvents);
 
-  for (const event of sortedEvents) {
-    applyPayload(acc, event.type as FinancialEventType, await decryptPayload(event, masterKey), event.id, event.timestamp);
-  }
+  const opened = await Promise.all(sortedEvents.map(async (event) => ({ event, payload: await readEventPayload(event, masterKey) })));
+  for (const { event, payload } of opened) applyPayload(acc, event.type as FinancialEventType, payload, event.id, event.timestamp);
 
   // An opening-balance correction fixes a setup mistake, so it holds from the account's creation:
   // a past month shows the corrected balance too. It applies only to accounts open at that date.
   for (const event of [...laterCorrections].sort(compareFinancialEvents)) {
-    const correction = (await decryptPayload(event, masterKey)) as unknown as OpeningBalanceCorrection;
+    const correction = (await readEventPayload(event, masterKey)) as unknown as OpeningBalanceCorrection;
     const account = acc.accounts.get(correction.accountId);
     if (account == null || !account.isActive || account.currency !== correction.openingBalance.currency) continue;
     correctOpeningBalance(account, correction.openingBalance);

@@ -383,7 +383,7 @@
   /* backwards, not both: a kept transform would make this box the containing block of any fixed
      child, and WiseLearn's composer would sit too high. */
   .route-transition {
-    animation: route-transition-in 240ms var(--ease-standard) backwards;
+    animation: route-transition-in var(--dur-fast) var(--ease-standard) backwards;
   }
 
   .help-chat-overlay {
@@ -473,7 +473,6 @@
   from {
     opacity: 0;
     transform: translateY(6px);
-    filter: blur(2px);
   }
   to {
     opacity: 1;

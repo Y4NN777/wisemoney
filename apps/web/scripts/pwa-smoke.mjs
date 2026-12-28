@@ -272,6 +272,13 @@ try {
     viewport: { width: 1280, height: 900 },
     serviceWorkers: "allow",
   });
+  // Counted for the two checks below: work that grows with the history, and drawing while nothing happens.
+  await appContext.addInitScript(() => {
+    window.smokeWork = { opened: 0, drawn: 0 };
+    const decrypt = SubtleCrypto.prototype.decrypt;
+    SubtleCrypto.prototype.decrypt = function (...input) { window.smokeWork.opened += 1; return decrypt.apply(this, input); };
+    new MutationObserver((changes) => { window.smokeWork.drawn += changes.length; }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+  });
   const appPage = await appContext.newPage();
   const appErrors = [];
   appPage.on("pageerror", (error) => appErrors.push(`pageerror: ${error.message}`));
@@ -561,8 +568,12 @@ try {
   await appPage.getByRole("option", { name: "Food & Dining", exact: true }).click();
   await appPage.getByRole("dialog").getByLabel("Amount", { exact: true }).fill("500");
   await appPage.getByRole("dialog").getByLabel("Note", { exact: true }).fill("Smoke retained transaction");
+  await appPage.evaluate(() => { window.smokeWork.opened = 0; });
   await appPage.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click();
   await appPage.getByRole("dialog").waitFor({ state: "detached" });
+  await appPage.waitForTimeout(1500);
+  const opened = await appPage.evaluate(() => window.smokeWork.opened);
+  assert.ok(opened <= 60, `noting one movement decrypted ${opened} records: the history is read again`);
   await appPage.getByRole("button", { name: "Add a movement", exact: true }).click();
   await appPage.getByRole("dialog").getByRole("tab", { name: "Transfer", exact: true }).click();
   await appPage.getByRole("dialog").getByLabel("From Account", { exact: true }).click();
@@ -579,6 +590,12 @@ try {
   await appPage.getByText(/Smoke transfer motive/).waitFor();
   const financialOverview = appPage.getByRole("region", { name: "Your money at a glance", exact: true });
   await financialOverview.getByText("You have", { exact: true }).waitFor();
+  // Once settled, the hare only blinks: a phone must not keep drawing a page nobody touches.
+  await appPage.waitForTimeout(4500);
+  await appPage.evaluate(() => { window.smokeWork.drawn = 0; });
+  await appPage.waitForTimeout(3000);
+  const drawn = await appPage.evaluate(() => window.smokeWork.drawn);
+  assert.ok(drawn < 1500, `Home at rest changed ${drawn} times in 3 s`);
   // The arrows change the month's part only: the money you have is always today's.
   const balanceToday = await financialOverview.innerText();
   await appPage.getByRole("heading", { name: smokeMonthName, exact: true }).waitFor();

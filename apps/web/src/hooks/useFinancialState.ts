@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import Dexie, { type ObservabilitySet } from "dexie";
 import { useMasterKey } from "@/vault/masterKeyContext.ts";
 import { getSnapshot, replayUpTo, readTransactionsInRange } from "@/domain/financialState.ts";
@@ -40,7 +40,7 @@ export function masterKeyScope(masterKey: MasterKey): string {
   return scope;
 }
 
-async function invalidateFinancialData(queryClient: ReturnType<typeof useQueryClient>) {
+async function invalidateFinancialData(queryClient: QueryClient) {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: SNAPSHOT_KEY }),
     queryClient.invalidateQueries({ queryKey: TRANSACTIONS_KEY }),
@@ -59,21 +59,37 @@ export function containsFinancialMutation(parts: ObservabilitySet): boolean {
   );
 }
 
-function useCrossTabFinancialInvalidation(): void {
-  const queryClient = useQueryClient();
-  useEffect(() => {
+const watchers = new WeakMap<QueryClient, { users: number; stop: () => void }>();
+
+/**
+ * Reads again when the stored money changes, here or in another tab. Many components of a screen ask for it at once:
+ * they share one watcher, or a single movement would be read back once per component. Returns how to let go of it.
+ */
+export function watchFinancialData(queryClient: QueryClient): () => void {
+  let watcher = watchers.get(queryClient);
+  if (watcher == null) {
     const onStorageMutated = (parts: ObservabilitySet) => {
       if (containsFinancialMutation(parts)) void invalidateFinancialData(queryClient);
     };
     Dexie.on.storagemutated.subscribe(onStorageMutated);
-    return () => Dexie.on.storagemutated.unsubscribe(onStorageMutated);
-  }, [queryClient]);
+    watcher = { users: 0, stop: () => { Dexie.on.storagemutated.unsubscribe(onStorageMutated); } };
+    watchers.set(queryClient, watcher);
+  }
+  const shared = watcher;
+  shared.users += 1;
+  return () => {
+    shared.users -= 1;
+    if (shared.users > 0) return;
+    shared.stop();
+    watchers.delete(queryClient);
+  };
 }
 
 export function useFinancialState() {
   const masterKey = useMasterKey();
   const scope = masterKeyScope(masterKey);
-  useCrossTabFinancialInvalidation();
+  const queryClient = useQueryClient();
+  useEffect(() => watchFinancialData(queryClient), [queryClient]);
 
   return useQuery<FinancialStateSnapshot>({
     queryKey: [...SNAPSHOT_KEY, scope],

@@ -1,6 +1,6 @@
 import type { MasterKey } from "@/crypto/envelope.ts";
-import { open } from "@/crypto/envelope.ts";
 import { db } from "@/db/schema.ts";
+import { readEventPayload } from "./openedEvents.ts";
 import type { FinancialEventType } from "./eventStore.ts";
 import { compareFinancialEvents, isFinancialEventType } from "./eventStore.ts";
 import { convertUsingContext, loadCurrencyContext } from "./currencyStore.ts";
@@ -246,26 +246,10 @@ export async function readFinancialOperationsInRange(
     throw new Error("operation date range is invalid");
   }
   const records = (await db.financialEvents.orderBy("timestamp").toArray()).sort(compareFinancialEvents);
-  const decoder = new TextDecoder();
-  const decoded: DecodedFinancialEvent[] = [];
-  const batchSize = 32;
-  for (let offset = 0; offset < records.length; offset += batchSize) {
-    const batch = records.slice(offset, offset + batchSize);
-    decoded.push(...await Promise.all(batch.map(async (event) => {
-      if (!isFinancialEventType(event.type)) throw new Error(`unsupported financial event type: ${event.type}`);
-      const plaintext = await open({ ciphertext: event.ciphertext, iv: event.iv }, masterKey);
-      try {
-        return {
-          id: event.id,
-          timestamp: event.timestamp,
-          type: event.type,
-          payload: JSON.parse(decoder.decode(plaintext)) as Record<string, unknown>,
-        };
-      } finally {
-        plaintext.fill(0);
-      }
-    })));
-  }
+  const decoded = await Promise.all(records.map(async ({ id, timestamp, type, ciphertext, iv }): Promise<DecodedFinancialEvent> => {
+    if (!isFinancialEventType(type)) throw new Error(`unsupported financial event type: ${type}`);
+    return { id, timestamp, type, payload: await readEventPayload({ id, ciphertext, iv }, masterKey) };
+  }));
 
   const operations = projectFinancialOperations(decoded).filter(
     (operation) => operation.timestamp >= start && operation.timestamp <= end,
