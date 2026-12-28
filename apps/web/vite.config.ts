@@ -64,7 +64,7 @@ export default defineConfig({
         id: "/",
         name: "WiseMoney",
         short_name: "WiseMoney",
-        description: "Local-first personal finance with AI guidance",
+        description: "Track your money privately on your phone, with Wise to guide you",
         lang: "en",
         theme_color: "#0077b6",
         background_color: "#ffffff",

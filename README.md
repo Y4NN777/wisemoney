@@ -3,7 +3,14 @@
 </p>
 
 <p align="center">
-  Personal finance that stays on your phone, with help you can use without sharing your data.
+  <strong>Financial literacy, made simple.</strong><br />
+  Your money stays on your phone, and Wise, a savanna hare, guides you.
+</p>
+
+<p align="center">
+  <img src="./docs/assets/screen-arrival.png" alt="The arrival page: Wise the hare beside a phone" width="230" />
+  <img src="./docs/assets/screen-home.png" alt="Home: what you have, one word from Wise, and what to note" width="230" />
+  <img src="./docs/assets/screen-wiselearn.png" alt="WiseLearn: Wise in glasses, ready to answer a money question" width="230" />
 </p>
 
 <p align="center">
@@ -18,6 +25,10 @@ WiseMoney is a mobile-first personal finance PWA for people who count in cash, m
 small bank accounts. Your data starts on the device, is kept in an encrypted local event log, and
 stays usable offline without any WiseMoney server. French and English.
 
+**Wise** is the face of the app: a hare in a woven tunic and a straw hat, drawn and moved in code
+(`apps/web/src/mascot/`). It guides the setup, says one thing at a time on Home, puts on glasses to teach
+in WiseLearn and a headset to help in WiseHelp. It stays out of Activity, Plan and Settings.
+
 Live at [wisemoney.y7labs.studio](https://wisemoney.y7labs.studio/). Current version: see
 [CHANGELOG.md](./CHANGELOG.md) and the in-app What's new page.
 
@@ -25,6 +36,8 @@ Live at [wisemoney.y7labs.studio](https://wisemoney.y7labs.studio/). Current ver
 
 - **Track:** accounts, balances, transactions, transfers, budgets, savings goals, planned
   expenses, recurring items, debts and receivables, with reminders computed on the phone.
+- **See at a glance:** what you have in all your accounts, a page for each account, and a page for the
+  month with what came in, what went out and where it went.
 - **Capture fast:** one line ("taxi 2000", "Awa m'a remboursé 12 500") typed or dictated fills the
   amount, direction and note; several purchases in one line are saved one after the other.
 - **Learn:** WiseLearn answers money questions from 77 sourced lessons; WiseHelp explains the app.
