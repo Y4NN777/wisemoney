@@ -112,7 +112,8 @@ refuses a backup containing them; the ADR settles the message shown.
 
 ### Three small networks
 
-Plain JavaScript, no library, one hidden layer, about 900 numbers in all.
+Plain JavaScript, no library, one hidden layer, about 900 numbers in all. WebAssembly is not needed at this size: a year is
+learned in milliseconds on a computer. It stays an option if a cheap phone is too slow.
 
 | Network | Answers | The calculation it must beat |
 | --- | --- | --- |
@@ -248,7 +249,8 @@ at the horizon in the low end of the range. Rounded down to 500 F; nothing is sa
 | Plan, a budget | "dépassé vers le {date}", without the mascot |
 | Settings › Wise | each network: learning, ready, active; the labels given; "Oublier" |
 
-Activity, Plan and Settings stay without the mascot. The balance forecast is hidden under 28 known days.
+**His name is Wise**, on every screen and in the help. The landing page and one help topic still say "le lièvre"; the setup introduces
+him by name. Activity, Plan and Settings stay without the mascot. The balance forecast is hidden under 28 known days.
 
 ## 7b. Wise and WiseLearn
 
@@ -320,7 +322,8 @@ Each step is usable alone, and the next one starts when its check passes.
 | 1 | Capture: ADR-0017 and the sentences of `voice-capture-spec.md`, step 1 | the phrase bank passes in CI, with no wrong entry marked sure |
 | 2 | The six events; the daily table | replay, backup and restore give the same table; tests on every column |
 | 3 | The mentor, with calculations only | one test per line of section 6; same input, same message; seen at 360 px, light and dark |
-| 3b | "Chez vous" | no figure in any request, checked by a test || 4 | The networks, silent, with their exam | targets of section 8; same weights in three browsers |
+| 3b | "Chez vous" | no figure in any request, checked by a test |
+| 4 | The networks, silent, with their exam | targets of section 8; same weights in three browsers |
 | 5 | Settings › Wise and activation | on, off, fall back and "Oublier" tested |
 
 Wise is useful from step 3, without any network. If step 4 fails, steps 1 to 3 stay.

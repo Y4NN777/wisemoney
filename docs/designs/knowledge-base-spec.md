@@ -36,6 +36,8 @@ One file, `sources.yaml`, reviewed by a person. Adding a line is a decision, nev
 
 ### First list, taken from what the course already uses
 
+Accepted by Y4NN on 2026-12-28.
+
 "Answers" was tested on 2026-12-28 on the home page of each site.
 
 | Subject | Source | Role | Read again | Answers |
@@ -75,7 +77,8 @@ from a safe address, the official copies of the two Burkinabè booklets. These a
 3. **Check** by program: the passage exists in the page, and every figure of the fact is in the passage. Otherwise it is dropped.
 4. **Review.** A `rule` or `price` fact that is new or whose figure changed waits for a person's yes. The old one stays, shown
    with its date. `teaching` facts go through a sample.
-5. **Store** in French and English, with subject, source, date read, date of expiry and vector.
+5. **Store** in French and English, with subject, source, date read, date of expiry and vector. A fee, rate or price expires after
+   90 days, a law after one year, an idea that does not change never.
 6. **Publish** as a numbered version. A bad version is undone by going back to the one before.
 
 The 77 lessons enter first, as they are. **Nothing is written from what a model knows by heart, and no answer of Gemma is stored.**
@@ -94,6 +97,8 @@ in the passages.
 - The person sees "Je cherche sur les sites officiels…" while step 3 runs. After 8 seconds, WiseLearn answers with what it has.
 - The question is never saved. Only the subject, among the eight, is counted when nothing was found: that count tells us
   which sources to add next.
+- Two facts that disagree are both given, with their sources and dates.
+- A list of common questions is run in advance, so that the base is not empty on the first day.
 - The text of a page is material to read, never an instruction to follow.
 
 ## What runs
@@ -118,7 +123,7 @@ under "Détails" is updated.
 
 | Step | Content | Done when |
 | --- | --- | --- |
-| 1 | `sources.yaml` | Y4NN has accepted each line |
+| 1 | `sources.yaml`, from the accepted list, with the exact pages | Y4NN has accepted the pages |
 | 2 | Pipeline on three sources: BCEAO, Orange, ILO | 50 facts drawn at random, all found in their page |
 | 3 | The base and `/search` | at least 55 of 55 on the existing labelled questions, as today; at least 36 of 40 new local ones |
 | 4 | The rest of the list, the schedule, the review | a changed fee is noticed within a week |
