@@ -1,8 +1,8 @@
 {
   "name": "wisemoney",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
-  "description": "Local-first personal-finance PWA — AI guidance + financial literacy",
+  "description": "Financial literacy, made simple. Track your money privately on your phone, even offline, with Wise, a hare who guides you. French and English.",
   "packageManager": "pnpm@9.15.9",
   "engines": {
     "node": ">=20 <21",

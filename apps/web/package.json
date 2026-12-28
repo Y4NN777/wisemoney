@@ -1,8 +1,8 @@
 {
   "name": "@wisemoney/web",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
-  "description": "WiseMoney PWA client — local-first personal finance with AI guidance",
+  "description": "The WiseMoney web app: money tracked privately on the phone, with Wise, a hare who guides",
   "type": "module",
   "scripts": {
     "dev": "vite",

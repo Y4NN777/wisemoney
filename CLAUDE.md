@@ -99,6 +99,8 @@
 
 ### Recently Closed
 
+- 1.5.0, « Votre argent en un coup d’œil » (2026-12-28): Home as one sentence, a page per account and per month, past months
+  counted by the day things happened, the history decrypted once per session (`src/domain/openedEvents.ts`).
 - 1.4.0, « Un nouveau visage » (2026-12-27): new look, step-by-step setup, recovery key, updates that install when the space is
   closed; then a code pass (one folder per screen, one file per subject, layer rules) and a documentation pass.
 - S0 design baseline and ADRs through ADR-0012.

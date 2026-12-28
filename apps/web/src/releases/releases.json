@@ -1,5 +1,70 @@
 [
   {
+    "version": "1.5.0",
+    "releasedAt": "2026-12-28",
+    "githubUrl": "https://github.com/Y4NN777/wisemoney/releases/tag/v1.5.0",
+    "content": {
+      "fr": {
+        "title": "Votre argent en un coup d’œil",
+        "highlights": [
+          {
+            "id": "homeSentence",
+            "title": "L’Accueil dit d’abord ce que vous avez"
+          },
+          {
+            "id": "accountPages",
+            "title": "Une page pour chaque compte"
+          },
+          {
+            "id": "monthPage",
+            "title": "Une page pour tout le mois"
+          },
+          {
+            "id": "slideBalance",
+            "title": "Glissez sur la courbe pour voir votre solde"
+          },
+          {
+            "id": "oneWord",
+            "title": "Wise dit une seule chose à la fois"
+          },
+          {
+            "id": "faster",
+            "title": "Une application plus rapide"
+          }
+        ]
+      },
+      "en": {
+        "title": "Your money at a glance",
+        "highlights": [
+          {
+            "id": "homeSentence",
+            "title": "Home first says what you have"
+          },
+          {
+            "id": "accountPages",
+            "title": "A page for each account"
+          },
+          {
+            "id": "monthPage",
+            "title": "A page for the whole month"
+          },
+          {
+            "id": "slideBalance",
+            "title": "Slide over the curve: your balance that day"
+          },
+          {
+            "id": "oneWord",
+            "title": "Wise says one thing at a time"
+          },
+          {
+            "id": "faster",
+            "title": "A faster app"
+          }
+        ]
+      }
+    }
+  },
+  {
     "version": "1.4.0",
     "releasedAt": "2026-12-27",
     "githubUrl": "https://github.com/Y4NN777/wisemoney/releases/tag/v1.4.0",
