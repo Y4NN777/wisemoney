@@ -4,7 +4,7 @@
 | -------- | ----- |
 | Date     | 2026-12-28 |
 | Diátaxis | Explanation |
-| Status   | Background. What will be built is in `wise-spec.md`, which wins when the two disagree |
+| Status   | Background. What will be built is in `wise-learning-spec.md`, which wins when the two disagree |
 | Owner    | Y4NN |
 | Builds on | `docs/INTELLIGENCE.md` (guidance needs a layer without a provider key), CONTRACT INV-EVT-01/02, INV-EGR-01/02 |
 
@@ -30,7 +30,7 @@ Two gaps in today's data:
 
 ## The daily table
 
-Its columns are in `wise-spec.md`, section 3. It is a projection, like the snapshot: rebuilt at unlock, held in
+Its columns are in `wise-learning-spec.md`, "The daily table". It is a projection, like the snapshot: rebuilt at unlock, held in
 memory, never stored (INV-EVT-02). Two choices behind it need explaining.
 
 ### An empty day is not a zero

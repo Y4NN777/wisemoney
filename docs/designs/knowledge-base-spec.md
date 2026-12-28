@@ -6,6 +6,7 @@
 | Diátaxis | Reference |
 | Status   | Proposed, to be accepted by Y4NN before any code |
 | Owner    | Y4NN |
+| Part of  | `intelligence-overview.md` |
 | Rests on | `tutor-knowledge-proposal.md` (sources, claims), ADR-0013, the research logs of 2026-10-03, `docs/literacy/course-v1.md` |
 
 ## What it is

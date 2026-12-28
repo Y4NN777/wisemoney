@@ -6,6 +6,7 @@
 | Diátaxis | Reference |
 | Status   | Proposed, to be accepted by Y4NN before any code |
 | Owner    | Y4NN |
+| Part of  | `intelligence-overview.md` |
 | Rests on | ADR-0014 (on the device only), ADR-0017 (kind of movement), ADR-0018 (words of the person), the two voice plans in `docs/plans/` |
 
 Wise learns from what is noted. A wrong entry teaches him something false, so capture comes first.
