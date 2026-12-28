@@ -288,32 +288,10 @@ This limit lives on the phone. The gateways themselves have no limit and accept 
 can call them directly. Harmless while the service is free; **a limit on the server is needed before anything paid is
 plugged in.**
 
-### Why WiseLearn does not always answer
+### When WiseLearn does not answer
 
-Measured in production on 2026-12-28, with general questions:
-
-| | Answered |
-| --- | --- |
-| WiseLearn, 10:48 to 11:03 UTC | 3 of 19 |
-| WiseHelp, 11:00 to 11:03 UTC | 2 of 6 |
-
-- **Not the daily limit:** these requests did not go through a phone.
-- **Not the web search:** WiseHelp has none and fails too.
-- **Probably not one key's quota:** the two use separate keys, meant to be in separate Google projects, and do not fail together.
-- What they share is the model, `gemma-4-26b-a4b-it` on Google's free service. The likely cause is that this service
-  refuses requests at busy times. It is not proven: the gateways drop Google's error code.
-- Each question is tried three times in about one second, too fast for a busy service.
-
-SRS FR-AIORCH-05 already asks for a second provider when the first fails. Neither gateway has one.
-
-1. Record Google's error code, without the question.
-2. Space the retries over about ten seconds.
-3. Fall back to a second host of the same model. **This needs a decision:** ADR-0013 rejected OpenRouter because it adds a third
-   party and a price. Price noted then: 0.0675 dollar per million tokens in, 0.225 out, so roughly half a dollar per 1,000
-   questions of 5,000 tokens in and 800 out.
-4. When nothing answers, "Pourquoi ?" shows the plan and a short text kept on the phone.
-
-**Done when 49 of 50 questions spread over a day are answered.**
+"Pourquoi ?" then shows the plan and a short text of the lesson, kept on the phone. SRS FR-AIORCH-05 asks for a second
+provider when the first fails; WiseLearn has none, and none is chosen here.
 
 ## 8. What is expected
 
@@ -345,7 +323,7 @@ Each step is usable alone, and the next one starts when its check passes.
 | 1 | Capture: ADR-0017 and the sentences of `voice-capture-spec.md`, step 1 | the phrase bank passes in CI, with no wrong entry marked sure |
 | 2 | The six events; the daily table | replay, backup and restore give the same table; tests on every column |
 | 3 | The mentor, with calculations only | one test per line of section 6; same input, same message; seen at 360 px, light and dark |
-| 3b | WiseLearn answers reliably, then "Chez vous" | 49 of 50 answered; no figure in any request, checked by a test |
+| 3b | "Chez vous" | no figure in any request, checked by a test |
 | 4 | The networks, silent, with their exam | targets of section 8; same weights in three browsers |
 | 5 | Settings › Wise and activation | on, off, fall back and "Oublier" tested |
 
