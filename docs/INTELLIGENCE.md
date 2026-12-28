@@ -123,6 +123,8 @@ person's own figures, and that choice is made on the phone.
 | Learning | The tutor itself | None |
 | Reminders and tips | The Home line, the bell, the hare's tip of the day | None |
 
+What Wise, the mentor on the phone, will be: `docs/designs/wise-spec.md` (proposed 2026-12-28).
+
 Direction (decided 2026-10-31):
 
 1. Make capture outcomes visible without inventing numbers (a count of entries saved from one line,
