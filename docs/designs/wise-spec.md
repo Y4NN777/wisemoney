@@ -267,16 +267,44 @@ server.** INV-EGR-04 and the closed schema of `api/learn` do not change.
 - The person may type a figure themselves; it then goes with the question, as the consent notice says.
 - Google receives the question, so it can guess the subject.
 
-### Web search: what exists
+### How WiseLearn finds its answer
 
-`LITERACY_WEB_SEARCH=on` gives Gemma Google Search (ADR-0013, on in production). The answer names its sites, and "official"
-is kept for official sites. Nothing is added to it here. **Wise never computes from a figure found on the web.**
+Today it is already retrieval-augmented (RAG): the question becomes a vector (`gemini-embedding-001`, 768 numbers), the
+four closest of the 77 lessons are found, and Gemma writes from them. The vectors sit in a file of the server
+(`api/learn/_lessonVectors.ts`). Gemma may also use Google Search, and decides alone whether to.
 
-- **Cost today: none.** Gemma is served free only on the Gemini API, and the key has no paid tier for it. Google's pages
-  disagree on whether search is allowed with Gemma, so it may be withdrawn; the gateway then answers from the lessons.
-- **Cost if we moved to a paid Gemini model:** search is reported at 14 dollars per 1,000 queries after 5,000 free a month
-  (third-party pages, to be read on Google's own before any decision). Search would then be limited to questions about
-  a current fee, rate or rule.
+What changes:
+
+| Part | Today | Then |
+| --- | --- | --- |
+| Lessons | vectors in a file | the same, plus a copy in the vector database |
+| Vector database | none | `pgvector` in the Postgres already in the stack: lessons and official pages already read |
+| Web search | Google, tied to Gemma | TrailSearch (https://github.com/jianjungki/tavily-open), in our Docker stack |
+| Who decides to search | Gemma | a fixed rule, before Gemma is called |
+
+**The rule.** The server searches when one of these holds, and not otherwise:
+
+1. the question asks for something that changes: a fee, a rate, a price, a limit, a law, a date, "today", "now";
+2. the best lesson is marked as changing and its "as of" date is more than 90 days old;
+3. no lesson is close enough to the question. The threshold is measured, not chosen by hand.
+
+```
+question → vector → closest lessons and saved pages → rule → search if needed → Gemma writes, naming its sources
+```
+
+- Official sites first: central bank, regulators, ministries, operators. A page is saved with its address and the date it was read,
+  and is read again after 90 days.
+- The question is never saved, neither in the database nor in the search service's cache or logs.
+- The database holds public texts only, never anything about a person.
+- If our server is down, WiseLearn answers from the lessons, as today.
+- **Wise never computes from a figure found on the web.**
+
+**In the stack:** TrailSearch, SearXNG and Redis, reachable only from the internal network, versions pinned. The gateway
+calls one protected address. The package is vetted first (`dependency-vetting`), and its page reader and browser are added
+only if pages are read badly.
+
+**Done when**, on 40 labelled questions, 20 that need a search and 20 that do not, the rule is right for at least 38,
+and every answer that searched names its site and date.
 
 ### Limits per person: what exists
 
@@ -290,8 +318,11 @@ plugged in.**
 
 ### When WiseLearn does not answer
 
-"Pourquoi ?" then shows the plan and a short text of the lesson, kept on the phone. SRS FR-AIORCH-05 asks for a second
-provider when the first fails; WiseLearn has none, and none is chosen here.
+The person never sees an error code or a technical reason.
+
+1. The app keeps trying on its own for about 20 seconds, with "Rédaction…" as today.
+2. Then one line, "Je n'arrive pas à répondre pour le moment.", with **[Réessayer]**. The question stays written.
+3. A failed question does not count in the daily limit, as today.
 
 ## 8. What is expected
 
@@ -324,6 +355,7 @@ Each step is usable alone, and the next one starts when its check passes.
 | 2 | The six events; the daily table | replay, backup and restore give the same table; tests on every column |
 | 3 | The mentor, with calculations only | one test per line of section 6; same input, same message; seen at 360 px, light and dark |
 | 3b | "Chez vous" | no figure in any request, checked by a test |
+| 3c | The search service and the vector database, in Docker, then connected | the 40 labelled questions of section 7b |
 | 4 | The networks, silent, with their exam | targets of section 8; same weights in three browsers |
 | 5 | Settings › Wise and activation | on, off, fall back and "Oublier" tested |
 
