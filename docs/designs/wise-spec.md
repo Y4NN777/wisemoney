@@ -269,66 +269,8 @@ server.** INV-EGR-04 and the closed schema of `api/learn` do not change.
 
 ### How WiseLearn finds its answer
 
-Today it is already retrieval-augmented (RAG): the question becomes a vector (`gemini-embedding-001`, 768 numbers), the
-four closest of the 77 lessons are found, and Gemma writes from them. The vectors sit in a file of the server
-(`api/learn/_lessonVectors.ts`). Gemma may also use Google Search, and decides alone whether to.
-
-What changes: **one knowledge base that grows, and every question goes through it.**
-
-```
-question → knowledge base → known and fresh? ── yes → Gemma answers, naming its sources
-                                   └── no → TrailSearch → Gemma answers → what was read is added to the base
-```
-
-The base is `pgvector` in the Postgres already in the stack. It starts with the 77 lessons.
-
-**When does it not know?** Any of these sends the question to the search, once:
-
-1. nothing in the base is close enough. The threshold is measured, not chosen by hand;
-2. what is close has expired;
-3. Gemma reads the passages and says that the answer is not in them. This catches a passage on the right subject without the
-   figure asked for.
-
-**What is added: cards, not answers.** A page is cut down to short facts, as `tutor-knowledge-proposal.md` section 6.2
-already describes:
-
-| Field | Example |
-| --- | --- |
-| fact | one sentence, taken from the page |
-| source | site, address, sentence it comes from |
-| read on, valid until | fees, rates, prices: 90 days; laws: 1 year; ideas that do not change: no end |
-| trust | official, or other |
-
-- **Never Gemma's own answer, nor what it knows by heart.** It would have no source, and a mistake would come back
-  as a fact at each later question. Gemma may shorten a page into cards, never write one from memory.
-- **Only official sites enter the base alone:** central bank, regulators, ministries, operators, international bodies. Another site may
-  serve one answer, named as such, and is not kept.
-- A card is kept only if its figures appear word for word in the page.
-- The text of a page is material to read, never an instruction to follow.
-- An address read again replaces its old cards. Two cards that disagree are both shown, with their dates.
-- **The question is never saved,** neither in the base nor in the search service's cache or logs. The base holds public
-  facts only, never anything about a person.
-
-**So that it feels smooth:**
-
-- The person sees "Je cherche sur les sites officiels…" while it searches, then the answer as it is written. Cards are made
-  after the answer, never before.
-- The next person who asks gets the answer without a search.
-- Every night, expired cards are read again, and a list of common questions is run in advance. The base is therefore
-  not empty on the first day.
-- If the search takes more than 8 seconds or our server is down, WiseLearn answers from the lessons and says that the current figure
-  should be checked. The lessons stay in the file for this.
-- **Wise never computes from a figure found on the web.**
-
-**In the stack:** TrailSearch, SearXNG and Redis, reachable only from the internal network, versions pinned. The gateway
-calls one protected address. The package is vetted first (`dependency-vetting`), and its page reader and browser are added
-only if pages are read badly.
-
-**Done when**, on 40 labelled questions:
-
-- at least 38 go the right way, base or search;
-- asked a second time, none of those searched the first time needs a search, unless its cards have expired;
-- every card's figures are found in its page, and every answer names its source and date.
+Today: the four closest of the 77 lessons, then Gemma. What replaces it, with its curated sources, is a project of its own:
+`knowledge-base-spec.md`. Wise does not depend on it, and **never computes from a figure it returns.**
 
 ### Limits per person: what exists
 
@@ -378,9 +320,7 @@ Each step is usable alone, and the next one starts when its check passes.
 | 1 | Capture: ADR-0017 and the sentences of `voice-capture-spec.md`, step 1 | the phrase bank passes in CI, with no wrong entry marked sure |
 | 2 | The six events; the daily table | replay, backup and restore give the same table; tests on every column |
 | 3 | The mentor, with calculations only | one test per line of section 6; same input, same message; seen at 360 px, light and dark |
-| 3b | "Chez vous" | no figure in any request, checked by a test |
-| 3c | The search service and the vector database, in Docker, then connected | the 40 labelled questions of section 7b |
-| 4 | The networks, silent, with their exam | targets of section 8; same weights in three browsers |
+| 3b | "Chez vous" | no figure in any request, checked by a test || 4 | The networks, silent, with their exam | targets of section 8; same weights in three browsers |
 | 5 | Settings › Wise and activation | on, off, fall back and "Oublier" tested |
 
 Wise is useful from step 3, without any network. If step 4 fails, steps 1 to 3 stay.
