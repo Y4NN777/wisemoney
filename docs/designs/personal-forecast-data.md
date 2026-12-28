@@ -151,7 +151,7 @@ not. Adaptive conformal inference [4] does this one day at a time, with a single
 | --- | --- | --- |
 | Event log | yes | as today |
 | Daily table | no | rebuilt |
-| Weights (about 900 numbers) and exam results | cache only | sealed with the master key, like the settings |
+| Weights (about 900 numbers) and exam results | cache only | sealed with the master key, in a store of their own |
 
 The hare can be **rebuilt from the log**: same events, same seed, same lessons. So it needs no backup and
 nothing extra to synchronise; a second device grows the same one. Small rounding differences between
@@ -223,8 +223,35 @@ serve to **test**; using them to build the shipped starting point depends on the
 2. ADR for the personal forecast.
 3. ADR-0017, so that transfers stop being saved as spending.
 4. The daily table, its three statuses and the evening question.
-5. The simple calculations of all seven, and "Et si j'achète…": useful from the first weeks.
+5. The simple calculations, one at a time, each only once someone has been seen to need it (see below).
 6. The network of 1, learning silently, then its exam and its activation. Then 2 and 3.
+
+## What is assumed, not known
+
+The measurements say what can be predicted. They do not say what anyone will use.
+
+- A prediction is built only when it helps at a moment that already exists: opening the app to note an
+  expense, or looking at a budget one has set.
+- Anything that asks for a new habit waits until real people have been seen doing it. The evening question
+  is in this case. A "what if I buy this" question was drawn and removed: nobody had asked for it.
+
+## Where prediction 1 plugs in
+
+The capture sheet already shows three buttons with the person's most frequent purchases
+(`src/domain/frequentPurchases.ts`). They are the same at 7 a.m. and at 9 p.m. Prediction 1 changes which
+three are shown, by hour and weekday. No new screen, no new gesture.
+
+1. The person opens the sheet: the network ranks the purchases. Nothing is trained at that moment.
+2. They save, with a button or by hand. The event is written as today, and it is the answer to the exam.
+3. When the app is idle, a worker trains on the closed days.
+4. Until the exam is passed, the sheet keeps today's three buttons and the network only notes what it
+   would have shown. If it later does worse, today's buttons come back.
+
+- **The opponent is these three buttons**, not only the count by time of day used in `tools/forecast/`.
+  That comparison has not been run.
+- It orders buttons. It never saves a movement by itself.
+- The weights need a store of their own: a write to `appSettings` reloads every financial query
+  (`containsFinancialMutation`) and goes into the backup.
 
 ## Open decisions
 
