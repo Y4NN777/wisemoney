@@ -1,6 +1,6 @@
 {
   "name": "@wisemoney/web",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "description": "The WiseMoney web app: money tracked privately on the phone, with Wise, a hare who guides",
   "type": "module",

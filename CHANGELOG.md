@@ -5,6 +5,26 @@ All notable changes to WiseMoney are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-28
+
+### Added
+
+- **231 tips from Wise** — three per lesson, in French and English, each naming its
+  source. A new one appears each time the space opens, and "Another" shows the next;
+  all of them come up before one returns. They work offline, and nothing is sent.
+
+### Changed
+
+- **First tip of the day** — it follows your own figures when they call for one: a
+  budget gone over, a debt, or no goal yet.
+- **Learn more** — every tip opens WiseLearn with its lesson's question typed in.
+- **WiseLearn's question box** — it now asks "What do you want to understand?".
+
+### Fixed
+
+- The tip about helping relatives rested on a press article; three others, from the
+  International Labour Organization, replace it.
+
 ## [1.5.0] - 2026-12-28
 
 ### Added

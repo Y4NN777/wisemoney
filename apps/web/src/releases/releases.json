@@ -1,5 +1,54 @@
 [
   {
+    "version": "1.6.0",
+    "releasedAt": "2026-12-28",
+    "githubUrl": "https://github.com/Y4NN777/wisemoney/releases/tag/v1.6.0",
+    "content": {
+      "fr": {
+        "title": "Wise a plus à vous dire",
+        "highlights": [
+          {
+            "id": "moreTips",
+            "title": "231 conseils, un nouveau à chaque ouverture"
+          },
+          {
+            "id": "anotherTip",
+            "title": "« Un autre » pour passer au suivant"
+          },
+          {
+            "id": "yourSituation",
+            "title": "Le premier du jour suit votre situation"
+          },
+          {
+            "id": "tipSources",
+            "title": "Chaque conseil cite sa source"
+          }
+        ]
+      },
+      "en": {
+        "title": "Wise has more to say",
+        "highlights": [
+          {
+            "id": "moreTips",
+            "title": "231 tips, a new one at each opening"
+          },
+          {
+            "id": "anotherTip",
+            "title": "“Another” shows the next one"
+          },
+          {
+            "id": "yourSituation",
+            "title": "The first of the day fits your situation"
+          },
+          {
+            "id": "tipSources",
+            "title": "Every tip names its source"
+          }
+        ]
+      }
+    }
+  },
+  {
     "version": "1.5.0",
     "releasedAt": "2026-12-28",
     "githubUrl": "https://github.com/Y4NN777/wisemoney/releases/tag/v1.5.0",

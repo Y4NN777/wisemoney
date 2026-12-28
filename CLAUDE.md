@@ -99,6 +99,8 @@
 
 ### Recently Closed
 
+- 1.6.0, « Wise a plus à vous dire » (2026-12-28): 231 tips from the lessons (`src/literacy/tips.fr.json`, `tips.en.json`), a new one at
+  each opening and "Another" on demand; money due still speaks first (Y4NN's choice).
 - 1.5.0, « Votre argent en un coup d’œil » (2026-12-28): Home as one sentence, a page per account and per month, past months
   counted by the day things happened, the history decrypted once per session (`src/domain/openedEvents.ts`).
 - 1.4.0, « Un nouveau visage » (2026-12-27): new look, step-by-step setup, recovery key, updates that install when the space is
