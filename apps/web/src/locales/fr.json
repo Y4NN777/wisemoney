@@ -388,7 +388,7 @@
       "viewBudget": "Voir le budget",
       "deviceUnlock": "La prochaine fois, ouvrez WiseMoney avec le verrouillage de votre appareil.",
       "turnOn": "Activer",
-      "ask": "Une question sur l’argent ?",
+      "ask": "Que voulez-vous comprendre aujourd’hui ?",
       "askAction": "Me demander"
     }
   },
@@ -1498,7 +1498,7 @@
     "title": "WiseLearn",
     "disclosure": "De l’éducation, pas du conseil.",
     "tutor": {
-      "placeholder": "Une question sur l’argent ?",
+      "placeholder": "Que voulez-vous comprendre ?",
       "send": "Demander au tuteur",
       "stop": "Arrêter la réponse",
       "clear": "Nouvelle conversation",
