@@ -10,21 +10,45 @@
 
 ## In one line
 
-A very small neural network, one per person, trained on the phone, that answers one question: **how much
-will everyday spending be on each day until the next pay?** The rest is arithmetic.
+Seven predictions made on the phone from the person's own log. Very small neural networks, one set per
+person, learn the ones where learning helps; plain arithmetic gives the others. Each prediction is
+examined on its own and unlocked on its own.
 
-## What it predicts
+## The seven predictions
 
-| | |
-| --- | --- |
-| Input | one day: its weekday, and where it falls between two pays |
-| Output | the expected spending of that day, as a multiple of the person's usual day (1 = as usual) |
-| Range | the person's own past errors, replayed around that number |
-| Shown | the likely balance, its low and high, and the day it may run out |
+| # | Question | Example | Made by |
+| --- | --- | --- | --- |
+| 1 | What will be noted next? | Monday, 7 a.m.: offers "Essence, 1 000 F" in one tap | network |
+| 2 | What comes back soon? | airtime every six days, so tomorrow | network |
+| 3 | How much until the pay? | the likely balance, its low and high, the day it may run out | network |
+| 4 | Will this budget break? | "Repas" passes its limit around the 19th | 2, then arithmetic |
+| 5 | Is this week unusual? | transport is twice its normal range | arithmetic |
+| 6 | Was a day forgotten? | this person almost always writes on Mondays | arithmetic first; the network adds little |
+| 7 | What may come in? | between 20 000 and 45 000 F a week, for irregular income | arithmetic: a range, not a date |
 
-It does **not** predict irregular income, large one-off purchases, spending per category, or why someone
-spends. It gives no advice. Irregular income is the first candidate for a second model, because many
-people here have no fixed pay day; until then the forecast needs a known pay or a chosen date.
+"Made by" follows the measurements below, not a preference: a network that does not beat the simple
+calculation is not shipped. Nothing predicts the date of a breakdown or an illness. No prediction gives advice.
+
+## From the log to each lesson
+
+Most predictions need no labelling: the next entries are the answers.
+
+| # | Read from the log | One lesson | The answer |
+| --- | --- | --- | --- |
+| 1 | everyday expenses: hour, weekday, category, the one before | one purchase | its category |
+| 2 | dates of each category | one day and one category: days since the last one, usual gap | bought or not |
+| 3 | daily table, known money | one day | spending against the usual day |
+| 4 | 2, amounts, `budget_created` | none of its own | over the limit at month end |
+| 5 | weekly totals per category | none | none in the log; "C'est normal" in one tap would give it |
+| 6 | status of each day | one day | something written, or nothing confirmed |
+| 7 | income without the `recurring` tag | one week | income against the usual week |
+
+- The only new thing to store is the evening answer: an event `day_confirmed_empty` (new type, in the ADR).
+- An entry's hour is when it was **written**. For prediction 1 that is the right hour, since the offer appears
+  when the person comes to write. An entry dated to another day has no true hour and is left out of 1.
+- The shared starting point knows only the built-in categories. A category of one's own starts from nothing.
+- Once 1 makes an offer, people may accept it out of habit and teach it its own answer. Its exam must keep
+  some entries without an offer.
 
 ## Three kinds of money
 
@@ -86,7 +110,7 @@ it for free: replay the events up to that moment.
 - A recurring payment confirmed for a past date takes that date as its `timestamp`, so its real entry
   time is lost. It is known money, so the model is not affected.
 
-## The lesson
+## The lesson of prediction 3
 
 One lesson is one closed day: twelve numbers and one answer.
 
@@ -102,7 +126,7 @@ One lesson is one closed day: twelve numbers and one answer.
   spends 10,000. BBVA scales each customer's series the same way before learning [1].
 - **Why the pay.** Studies of finance-app data report a sharp rise in spending on pay day [2]. They cover
   richer countries with regular pay; whether it holds here is to be checked.
-- **Never given to the model:** notes, merchants, names, places, categories, account names.
+- **Never given to any network:** notes, merchants, names, places, account names. Categories go to 1 and 2 only.
 - **Later:** Ramadan, Tabaski, the return to school. They come once a year, so one person's history
   cannot teach them; only a shared starting point or a known date can.
 
@@ -127,13 +151,42 @@ not. Adaptive conformal inference [4] does this one day at a time, with a single
 | --- | --- | --- |
 | Event log | yes | as today |
 | Daily table | no | rebuilt |
-| Weights (169 numbers) and exam results | cache only | sealed with the master key, like the settings |
+| Weights (about 900 numbers) and exam results | cache only | sealed with the master key, like the settings |
 
 The hare can be **rebuilt from the log**: same events, same seed, same lessons. So it needs no backup and
 nothing extra to synchronise; a second device grows the same one. Small rounding differences between
 browsers are possible and must be tested.
 
 ## What was measured
+
+### The seven predictions, by how much is noted
+
+40 invented people per column, 26 weeks, starting from a shared point. Code and tests: `tools/forecast/`
+(`node tools/forecast/exam.mjs 40`). Share of people for whom the network beat the simple calculation
+clearly, at 13 / 26 weeks:
+
+| # | Notes everything (17 a week) | Notes 60 % (10 a week) | Notes 25 % (4 a week) | No habits |
+| --- | --- | --- | --- | --- |
+| 1 next | **90 / 100 %** | 70 / 88 % | 58 / 70 % | 0 / 0 % |
+| 2 comes back | 28 / 60 % | 5 / 28 % | 0 / 15 % | 0 / 18 % |
+| 3 until the pay | 18 / 50 % | 10 / 23 % | 3 / 3 % | 3 / 5 % |
+| 4 budget | 15 / 30 % | 5 / 28 % | 0 / 28 % | 18 / 35 % |
+| 5 unusual | 18 / 38 % | 10 / 13 % | 0 / 5 % | 25 / 33 % |
+| 6 forgotten | 25 / 40 % | 30 / 53 % | 28 / 35 % | 20 / 30 % |
+| 7 income | 3 / 3 % | 0 / 0 % | 0 / 0 % | 0 / 0 % |
+
+- **Use is felt.** In 1, 2 and 3 the person who notes more gets a better hare, sooner.
+- **1 comes first.** After 8 weeks it is ready for 63 % of those who note everything, and its first guess
+  is right 80 % of the time against 73 % for the simple calculation.
+- **From nothing, 1 is ready for nobody at 13 weeks**; 2 almost never is within 26 weeks.
+- **4, 5 and 6 are not proven.** They pass almost as often for people without habits, so the network adds
+  nothing dependable. The simple calculation already tells a doubled week from a normal one well (0.85,
+  where 0.5 is chance).
+- **7 is a range.** The simple one held the real week 79 % of the time.
+- The passing rule is stricter here than below (at least 6 weeks, 2.5 standard errors, counted by week), so
+  the two tables cannot be compared line by line.
+
+### Prediction 3 alone: the starting point and the forgotten days
 
 100 invented people of each kind, one year each, none used for tuning. "Ready" is the rule above.
 
@@ -170,14 +223,14 @@ serve to **test**; using them to build the shipped starting point depends on the
 2. ADR for the personal forecast.
 3. ADR-0017, so that transfers stop being saved as spending.
 4. The daily table, its three statuses and the evening question.
-5. The simple forecast and "Et si j'achète…", useful on their own.
-6. The model, learning silently, then its exams and its activation.
+5. The simple calculations of all seven, and "Et si j'achète…": useful from the first weeks.
+6. The network of 1, learning silently, then its exam and its activation. Then 2 and 3.
 
 ## Open decisions
 
 - A shared starting point, or a hare that starts from nothing.
 - The evening question "Rien dépensé aujourd'hui ?".
-- What people without a fixed pay see: a date they choose, or the end of the month.
+- What people without a fixed pay see in 3: a date they choose, or the end of the month.
 
 ## Sources
 
