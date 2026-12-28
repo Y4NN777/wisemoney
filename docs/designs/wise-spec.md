@@ -75,6 +75,7 @@ one. None of these events changes a balance.
 
 | Event | Payload | Written when |
 | --- | --- | --- |
+| `budget_limits_changed` | `{ changes: [{ budgetId, limit }], adviceEventId }` | "Ajuster mes budgets" |
 | `day_confirmed_empty` | `{ day }` | "Rien dépensé" |
 | `spending_labelled` | `{ categoryId, from, to, label: "usual" \| "exceptional" }` | the answer to an unusual week |
 | `advice_shown` | `{ situation, subjectId, adviceId, until }` | once per advice, not at each display |
@@ -150,8 +151,8 @@ applies wins. The thresholds are starting values, kept in one file.
 
 | Situation | French | English | Taps |
 | --- | --- | --- | --- |
-| 3 | À ce rythme, il manquera environ {amount} avant le {date}. | At this pace, you will be about {amount} short before {date}. | D’accord · Pourquoi ? |
-| 4 | Budget {name} : dépassé vers le {date}. | {name} budget: over by {date}. | D’accord · Pourquoi ? |
+| 3 | À ce rythme, il manquera environ {amount} avant le {date}. | At this pace, you will be about {amount} short before {date}. | the plan’s button · Pourquoi ? |
+| 4 | Budget {name} : dépassé vers le {date}. | {name} budget: over by {date}. | the plan’s button · Pourquoi ? |
 | 5, for 3 | Vous avez tenu jusqu’au {date}. | You made it to {date}. | – |
 | 5, for 4 | Vous avez tenu votre budget {name}. | You kept to your {name} budget. | – |
 | 6 | Votre argent est arrivé. | Your money has arrived. | Mettre de côté · Pas cette fois |
@@ -160,22 +161,58 @@ applies wins. The thresholds are starting values, kept in one file.
 | 9 | {category} : d’habitude tous les {n} jours. La dernière fois, il y a {m} jours. | {category}: usually every {n} days. Last time, {m} days ago. | Noter |
 | 10 | Comme d’habitude ? {note}, {amount} | The usual? {note}, {amount} | Noter · Autre chose |
 
-### What he advises
+### What he advises: a plan with figures
 
-Only 3, 4 and 6 carry advice. It is a sentence of an existing lesson made shorter, never written from
-nothing. "Pourquoi ?" opens that lesson's question in WiseLearn, without any figure.
+An advice names what to change, by how much, and does it in one tap. A sentence alone is not an advice.
+Situations 3, 4 and 6 carry one. The rule behind each comes from a lesson; the figures come from the phone.
 
-| Situation | First advice | If it did not work | Lesson | Check |
-| --- | --- | --- | --- | --- |
-| 3 | Payez d’abord les besoins, renoncez à certaines envies. | Mettez une petite somme à part chaque semaine. | `essential-and-non-essential`, then `emergency-fund` | the balance never fell below zero before the horizon |
-| 4 | Dépensez moins sur une autre ligne pour compenser. | Votre situation a changé ? Ajustez le budget. | `stick-to-your-budget` | spending at the end of the month within the limit |
-| 6, regular income | Mettez votre épargne de côté le jour où l’argent arrive. | – | `pay-yourself-first` | a goal contribution within 3 days |
-| 6, irregular income, above the average month | Gardez le surplus pour les mois faibles. | – | `irregular-income` | a goal contribution within 14 days |
+**4. A budget will break.** The missing amount is the foreseen spending minus the limit.
 
+1. *Move.* Take from the other budgets of the month what they are not foreseen to use, the largest spare first,
+   rounded down to 500 F. A budget is never cut below what it is foreseen to need.
+2. *Slow down.* If that is not enough, spread the rest over the days left. Never ask for more than a quarter less
+   per day than now: beyond that nobody holds.
+3. *Say the budget is too low.* If 1 and 2 do not cover it, propose the limit the person really needs, the median
+   of the last three months, for next month.
+
+Worked example, 16 days before the end of the month:
+
+| Budget | Limit | Spent | Pace | Foreseen | Spare |
+| --- | --- | --- | --- | --- | --- |
+| Repas | 40 000 | 24 800 | 1 750 a day | 52 800 | **12 800 short** |
+| Transport | 25 000 | 9 000 | 640 a day | 19 240 | 5 500 |
+| Loisirs | 10 000 | 3 500 | 250 a day | 7 500 | 2 500 |
+
+> Prenez 5 500 F sur Transport et 2 500 F sur Loisirs. Repas passe à 48 000 F, soit 1 450 F par jour au lieu de 1 750.
+> **[Ajuster mes budgets]** [Autre solution] [Pourquoi ?]
+
+The total stays at 75 000 F. "Autre solution" gives the next plan that works.
+
+**3. Money will run short.** In this order, until the gap is closed:
+
+1. *Postpone* planned expenses of low, then medium priority to after the next income: "Reportez Chaussures (15 000 F)
+   après le 28." **[Reporter]**
+2. *Ask back* money owed whose date has passed: "Awa vous doit 12 500 F depuis le 10." **[Voir]**
+3. *Slow down* on the categories the person has budgeted as leisure or left without a budget, by a quarter at most.
+4. If a gap remains, say the amount and stop. He never suggests borrowing.
+
+**6. Money has arrived.** The amount is the smallest of: what the nearest goal needs per pay period, and what is left
+at the horizon in the low end of the range. Rounded down to 500 F; nothing is said under 500 F.
+"Mettez 5 000 F sur Moto." **[Mettre de côté]** opens the contribution, filled in.
+
+| Situation | Lesson behind the rule | Check |
+| --- | --- | --- |
+| 3 | `essential-and-non-essential` | the balance never fell below zero before the horizon |
+| 4 | `stick-to-your-budget` | spending at the end of the month within the adjusted limit |
+| 6, regular income | `pay-yourself-first` | a goal contribution within 3 days |
+| 6, irregular income, above the average month | `irregular-income` | a goal contribution within 14 days |
+
+- **Nothing changes before the tap**, and every tap can be undone.
+- **Moving a limit** needs a new event, `budget_limits_changed { changes: [{ budgetId, limit }], adviceEventId }`:
+  one event for all the budgets, so a plan is never half applied. Today a limit can only be archived and recreated.
 - **Repetition.** The same situation on the same subject speaks once per budget month or pay period.
 - **Declined** ("Pas cette fois"): silent on this situation for 14 days.
-- **Accepted, then failed:** he does not reproach. Next time he gives the second advice.
-- **Failed twice:** he states the fact without advice.
+- **Accepted, then failed:** no reproach; next time he starts from the next plan. Failed twice: he states the fact alone.
 - "It went better" says what happened. It does not claim that the advice caused it.
 - He never says what to invest in, which loan to take or what to buy.
 
@@ -189,6 +226,39 @@ nothing. "Pourquoi ?" opens that lesson's question in WiseLearn, without any fig
 | Settings › Wise | each network: learning, ready, active; the labels given; "Oublier" |
 
 Activity, Plan and Settings stay without the mascot. The balance forecast is hidden under 28 known days.
+
+## 7b. Wise and WiseLearn
+
+WiseLearn knows finance and is remote. Wise knows the person and is local. **They meet on the screen, never on the
+server.** INV-EGR-04 and the closed schema of `api/learn` do not change.
+
+1. "Pourquoi ?" opens WiseLearn with a general question already typed, one per situation, written in advance. The
+   person sends it. This is how the tip of the day works already.
+2. The answer comes back with the lessons it used (`meta.lessons[].id`, sent today).
+3. Under the answer, the phone adds a block **"Chez vous"**: the plan of section 6 for the lesson that matches, with its
+   button. It is marked "Calculé sur votre téléphone, jamais envoyé", is not part of the conversation, and is never
+   put in `history`.
+4. The tap goes to the log. Wise checks later.
+
+- First version: the four lessons of section 6. An answer without one of them has no block.
+- The person may type a figure themselves; it then goes with the question, as the consent notice says.
+- Google receives the question, so it can guess the subject.
+
+### Web search
+
+It exists: `LITERACY_WEB_SEARCH=on` gives Gemma Google Search, and the answer names its sites. Its role is
+**current facts** (fees, rates, rules, prices), never the person's situation. What is added:
+
+- the lessons first, the web for what they do not hold or what changes;
+- official sites before press, and the date of the page when it is known;
+- **Wise never computes from a figure found on the web.** His plans use the log only.
+
+### WiseLearn must answer first
+
+On 2026-12-28, 6 of 7 questions sent to production came back 503. The gateway hides the provider's reason, so the
+cause is not known. Before this section is built: log the provider's status without the question, then choose between
+longer waits, a second model, or a paid quota. **Done when 49 of 50 questions spread over a day are answered.** When it
+does not answer, "Pourquoi ?" shows the plan and a short text of the lesson, kept on the phone.
 
 ## 8. What is expected
 
@@ -217,9 +287,10 @@ Each step is usable alone, and the next one starts when its check passes.
 | Step | Content | Done when |
 | --- | --- | --- |
 | 0 | ADR-0020: this decision and the new events | accepted by Y4NN |
-| 1 | ADR-0017: a transfer is no longer saved as an expense | its phrase bank passes in CI |
-| 2 | The five events; the daily table | replay, backup and restore give the same table; tests on every column |
+| 1 | Capture: ADR-0017 and the sentences of `voice-capture-spec.md`, step 1 | the phrase bank passes in CI, with no wrong entry marked sure |
+| 2 | The six events; the daily table | replay, backup and restore give the same table; tests on every column |
 | 3 | The mentor, with calculations only | one test per line of section 6; same input, same message; seen at 360 px, light and dark |
+| 3b | WiseLearn answers reliably, then "Chez vous" | 49 of 50 answered; no figure in any request, checked by a test |
 | 4 | The networks, silent, with their exam | targets of section 8; same weights in three browsers |
 | 5 | Settings › Wise and activation | on, off, fall back and "Oublier" tested |
 
