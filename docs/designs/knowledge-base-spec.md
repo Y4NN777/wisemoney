@@ -14,7 +14,7 @@
 A base of sourced facts on money for Burkina Faso and the WAEMU, that WiseLearn reads before every answer. **We choose the
 sources.** The machine reads only those.
 
-It is a separate project, with its own repository, its own database and its own rhythm. WiseMoney is one client of it. It
+It belongs to WiseMoney Intelligence (working name), a separate project with its own repository, database and rhythm. WiseMoney is one client of it. It
 holds public knowledge only: nothing about a person ever enters it.
 
 ```

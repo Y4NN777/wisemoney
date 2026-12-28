@@ -24,7 +24,7 @@ Each part is designed, built and tested alone. This page says only how they conn
 
 | Part | Document | Receives | Gives | Needs first |
 | --- | --- | --- | --- | --- |
-| 1. Capture | `voice-capture-spec.md` | a voice or a line | a right entry in the log | nothing |
+| 1. Capture | `voice-capture-spec.md` | a voice or a line | the fields of an entry | its two models |
 | 2. Learning | `wise-learning-spec.md` | the log | estimates | 1 |
 | 3. Advice | `wise-advice-spec.md` | estimates | one message | the calculations of 2 |
 | 4. Link with WiseLearn | `wiselearn-link-spec.md` | a message, an answer | both on one screen | 3 |
@@ -33,8 +33,19 @@ Each part is designed, built and tested alone. This page says only how they conn
 
 5 and 6 advance beside the others. Before any code of parts 2 and 3, ADR-0020 records their new events.
 
+## Two projects
+
+| Project | What it holds | What it gives the other |
+| --- | --- | --- |
+| **WiseMoney** | the app, and all that runs on the phone | nothing: no user data goes to the other |
+| **WiseMoney Intelligence** (working name) | notebooks, training data, the voice and extraction models, the knowledge base | finished models with their measures, and an address to search the base |
+
+Decided by Y4NN on 2026-12-28. Wise's own training stays in WiseMoney: it happens on each person's phone.
+
 ## Still to decide
 
+- WiseMoney Intelligence: its final name, whether it is public, and whether the category model (ADR-0015) and the invented people of
+  `tools/forecast/` move there.
 - Which advice Wise gives (part 3).
 - What synchronisation is for, and which database the edge uses: Postgres as today, or SQLite (part 6).
 

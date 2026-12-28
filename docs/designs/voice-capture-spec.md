@@ -4,79 +4,72 @@
 | -------- | ----- |
 | Date     | 2026-12-28 |
 | Diátaxis | Reference |
-| Status   | Proposed, to be accepted by Y4NN before any code |
+| Status   | Design accepted by Y4NN on 2026-12-28. Speed on a cheap phone is to be measured before any other work |
 | Owner    | Y4NN |
 | Part of  | `intelligence-overview.md` |
-| Rests on | ADR-0014 (on the device only), ADR-0017 (kind of movement), ADR-0018 (words of the person), the two voice plans in `docs/plans/` |
+| Rests on | ADR-0014 (on the device only), ADR-0017 (kind of movement), ADR-0018 (words of the person) |
 
-Wise learns from what is noted. A wrong entry teaches him something false, so capture comes first.
+**In:** a voice or a typed line. **Out:** the fields of an entry, filled when they are sure, empty otherwise.
 
-## The promise
+## Decided by Y4NN
 
-No recogniser hears right every time, in a market, in every accent. What can be promised is this:
+- Voice must work, with very few errors.
+- It is a transcription, from which the essential is taken, and what can be filled is filled.
+- The models are made in a separate project, WiseMoney Intelligence (working name).
 
-1. **There is always a way in.** On every phone, one of: microphone, keyboard microphone, typing.
-2. **Nothing false is saved in silence.** The app shows what it understood; when it doubts, it asks.
-3. **Correcting takes one tap,** and the app remembers the correction (ADR-0018).
+```
+voice → transcription → the essential → check of the amount → fields → the person taps "Ajouter"
+```
 
-## The three links
+## 1. Transcription: a model that knows our accents
 
-| Link | Today | Known fault |
+Whisper small, taught on French as it is spoken here, running on the phone.
+
+- **Why it should work.** Researchers in Togo taught the same model on 8 hours of French spoken in Togo: word errors went from about
+  50 % to 10 %. Their test set is not described, so this encourages and does not prove.
+  (https://aclanthology.org/2026.africanlp-main.28)
+- **To learn from:** the African Accented French corpus, about 22 hours from Cameroon, Chad, Congo, Gabon and Niger, Apache 2.0
+  (https://www.openslr.org/57/), then our own recordings from Burkina Faso, which it lacks.
+- **Size:** about 250 MB, downloaded once, only if the person wants it.
+- **Without it,** the keyboard microphone and typing stay. Both go through steps 2 and 3 as well.
+
+## 2. The essential: a small model instead of rules
+
+It marks, in the sentence, the amount, the thing, the person, and whether money comes in, goes out or moves. The kinds are those of
+ADR-0017.
+
+- It learns from many sentences, badly transcribed ones included. A mistake on "voilà" or "euh" then costs nothing.
+- Today's rules (`capture/quickEntry.ts`) stay until the model does better on the same test.
+- The corrections of the person are kept on the phone (ADR-0018).
+
+## 3. The amount is checked twice
+
+The model finds it, and a fixed calculation reads it. If they agree, the field is filled. If not, it stays empty and the
+person completes it. The same rule holds for each field: **when in doubt, empty.**
+
+## How it is judged
+
+On real recordings of real people, whose voices were never used to teach the models: quiet and noisy, several ages and accents.
+
+| Measure | Target |
+| --- | --- |
+| Wrong amount filled without warning | close to zero; the exact limit is set with the first recordings |
+| Fields filled rightly | set with the first recordings |
+| Time after the end of the sentence | 3 seconds at most, as in ADR-0014 |
+
+## Order
+
+| Step | Content | Done when |
 | --- | --- | --- |
-| Voice to text | the browser on the device, else the keyboard microphone; Whisper tiny built and off | Whisper tiny and base: 1 of 5 on synthetic French. Never tested with real voices |
-| Text to entry | rules, 362 phrases in CI | trained on short lines ("Taxi 2000"), not on the way people talk |
-| Entry to save | the understood line, then "Ajouter" | says "sure" when it is wrong |
+| 1 | Whisper small, as published, on a cheap phone and on an iPhone | time and memory measured; if too slow, this design is discussed again |
+| 2 | Recordings from volunteers in Burkina Faso, with their written consent | a set to teach and a separate set to judge, no speaker in both |
+| 3 | The two models | the targets above, on the judging set |
+| 4 | In the app, in place of Whisper tiny and the rules | the same recordings give the same result in the app |
 
-### Text to entry, on 20 spoken sentences
-
-Run on 2026-12-28 with perfect text, so the recogniser is not involved. **6 of 20 were wrong and marked sure:**
-
-| Said | Read | Should be |
-| --- | --- | --- |
-| on m'a donné dix mille | expense | income |
-| ma sœur m'a envoyé quinze mille | expense | income |
-| j'ai mis mille cinq de carburant | 1 005 F | 1 500 F, asked |
-| non, pas deux mille, trois mille pour le taxi | 5 000 F | 3 000 F |
-| riz, sac de vingt-cinq kilos à dix-huit mille | 450 000 F | 18 000 F |
-| j'ai retiré vingt mille | expense by default | a withdrawal (ADR-0017) |
-
-The notes also keep the filler: "voilà j'ai fait un achat de au marché" instead of "marché".
-
-## What is built
-
-### Step 1. Understand spoken sentences
-
-- Who gives and who receives: "m'a donné", "m'a envoyé", "j'ai donné".
-- A correction inside the sentence: the last amount wins and the app asks.
-- A weight or a size is not a quantity to multiply.
-- "Mille cinq", "deux mille trois": two readings, one tap to choose.
-- An amount ten times above the usual one for this note: asked.
-- Fillers leave the note: "euh", "voilà", "j'ai fait un achat de", "ici".
-- **Done when** 100 spoken sentences, written by people and not by the code's author, give at least 90 right, and
-  **no wrong one is marked sure**.
-
-### Step 2. Know what each phone can do
-
-Settings › Voice already tests the phone with five phrases. The first tap on the microphone runs that choice, so
-nobody has to find it. If nothing on the phone listens, the keyboard microphone is shown, not an error.
-**Done when** the microphone leads to text or to a clear next move on Android Chrome, Samsung Internet, Safari and
-the iPhone home-screen app.
-
-### Step 3. Choose the engine with real voices
-
-`docs/plans/2026-10-w3-voice-real-phone-test.md` is ready: three people, two phones, quiet and street. It has never
-been run. The bar stays 24 of 30, median under 3 seconds.
-
-One candidate is added: **Whisper small, taught on French**. Its card reports about 1 word in 10 wrong on
-African-accented French, against 1 of 5 phrases for tiny in our test; the two figures do not measure the same thing.
-It weighs several times more than tiny, so size and speed on a cheap phone decide. Vetting comes before any download.
-
-### Step 4. Learn the person's words
-
-ADR-0018, as written: corrections become rules the person can see and remove. No voice is kept.
+ADR-0014 names Whisper tiny and a test of five phrases: it is amended before step 4.
 
 ## Limits
 
-- The app cannot repair the phone's keyboard microphone, nor see its mistakes.
-- Audio never leaves the phone through the app (ADR-0014), which excludes the most accurate cloud services.
+- The voice never leaves the phone. A larger model on our server would transcribe better, and is set aside for this reason.
+- Recordings of volunteers are personal data: never in a public repository, and erased when the person asks.
 - Mooré and Dioula are not covered.
