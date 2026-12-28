@@ -369,6 +369,7 @@
     "tip": {
       "source": "D’après {{source}}",
       "more": "En savoir plus",
+      "another": "Un autre",
       "hide": "Masquer le conseil jusqu’à demain"
     },
     "youHave": "Vous avez",

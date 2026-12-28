@@ -111,8 +111,9 @@ retrieves from the 77 lessons by `gemini-embedding-001` vectors (keyword search 
 cites its source. The request schemas are closed and the app adds nothing from the vault (ADR-0013). WiseHelp
 also accepts a picture the person attaches; the screen asks them to leave financial information out.
 
-The tip of the day on Home is a sentence of a lesson made shorter. Which one appears depends on the
-person's own figures, and that choice is made on the phone.
+Wise's tips on Home are sentences of the lessons made shorter: 231, three per lesson, each with its source. A new one
+appears each time the space opens, and "Another" shows the next. The first of the day follows the person's own figures (a
+budget gone over, a debt, no goal yet); that choice is made on the phone.
 
 ## 5. What the user perceives, and what should be
 
@@ -121,7 +122,7 @@ person's own figures, and that choice is made on the phone.
 | Capture | The "understood" line, the "Suggested" tag | Nothing says it saved effort; voice outcome differs per phone |
 | Guidance | Nothing for most users | A first layer that needs no key |
 | Learning | The tutor itself | None |
-| Reminders and tips | The Home line, the bell, the hare's tip of the day | None |
+| Reminders and tips | The Home line, the bell, Wise's tips | None |
 
 What comes next, part by part: `docs/designs/intelligence-overview.md` (2026-12-28).
 
@@ -147,7 +148,7 @@ Direction (decided 2026-10-31):
 | AI orchestration (BYO and managed) | `apps/web/src/ai/orchestration.ts` |
 | AI availability | `apps/web/src/lib/capabilities.ts` |
 | WiseLearn and WiseHelp gateways | `apps/web/api/learn/`, `apps/web/api/help/` |
-| Tips from the lessons, reminders | `apps/web/src/literacy/tips.ts`, `apps/web/src/reminders/` |
+| Tips from the lessons, reminders | `apps/web/src/literacy/tips.ts`, `tips.fr.json`, `tips.en.json`, `apps/web/src/reminders/` |
 | Managed edge (not deployed) | `services/edge/` |
 
 Related: ADR-0001, 0002, 0008, 0011, 0013, 0014, 0015; `docs/plans/2026-10-roadmap.md`;

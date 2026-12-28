@@ -1,0 +1,1369 @@
+{
+  "publishers": {
+    "oecd-infe-2023": "l’OCDE",
+    "cfpb-ymyg": "le CFPB (États-Unis)",
+    "finscope-bf-2016": "l’enquête FinScope Burkina Faso",
+    "ilo-ci-2023": "l’Organisation internationale du Travail",
+    "st-pif-2023": "le ST-PIF (Burkina Faso)",
+    "fdic-money-smart": "la FDIC (États-Unis)",
+    "banque-de-france": "la Banque de France",
+    "asic-moneysmart": "Moneysmart (Australie)",
+    "fcac-budget": "l’Agence de la consommation en matière financière du Canada",
+    "cfpb-building-blocks": "le CFPB (États-Unis)",
+    "fdic-money-smart-adults": "la FDIC (États-Unis)",
+    "ilo-iyb": "l’Organisation internationale du Travail",
+    "banque-de-france-mqda": "la Banque de France",
+    "findex-2025": "la Banque mondiale",
+    "cfpb-emergency-fund": "le CFPB (États-Unis)",
+    "dgjep-2018": "le ministère de la Jeunesse du Burkina Faso",
+    "jpal-ipa": "les chercheurs du J-PAL",
+    "care-vsla": "CARE",
+    "umoa-savings-2014": "le Conseil des ministres de l’UMOA",
+    "amf-fr": "l’AMF (France)",
+    "iefp": "La finance pour tous (France)",
+    "ecb": "la Banque centrale européenne",
+    "umoa-usury-2025": "le Conseil des ministres de l’UMOA",
+    "umoa-microfinance-law": "la loi sur la microfinance de l’UMOA",
+    "cerise-sptf": "Cerise+SPTF",
+    "bceao": "la BCEAO",
+    "creditinfo": "Creditinfo West Africa",
+    "cima-code": "le Code des assurances CIMA",
+    "bf-social-security-law-2021": "la loi sur la sécurité sociale du Burkina Faso",
+    "bf-cnss-rates-decree-2023": "un décret de 2023 du Burkina Faso",
+    "bclcc": "la BCLCC (Burkina Faso)",
+    "amf-umoa": "l’AMF-UMOA",
+    "sec-roadmap": "la SEC (États-Unis)",
+    "commission-bancaire": "la Commission bancaire de l’UMOA",
+    "umoa-banking-law": "la loi bancaire de l’UMOA",
+    "fdic-msya": "la FDIC (États-Unis)",
+    "bceao-free-services-2014": "la BCEAO",
+    "fgdr-umoa-ceilings-2017": "le Conseil des ministres de l’UMOA",
+    "fgdr-umoa-circular-2022": "le Fonds de garantie des dépôts de l’UMOA",
+    "bceao-emoney-2015": "la BCEAO",
+    "commission-bancaire-complaints-2020": "la Commission bancaire de l’UMOA",
+    "bceao-payment-services-2024": "la BCEAO",
+    "brvm": "la BRVM",
+    "sec-investor-gov": "la SEC (États-Unis)",
+    "umoa-titres": "UMOA-Titres",
+    "cgi-bf-2024": "le Code des impôts du Burkina Faso",
+    "mes-questions-dargent": "la Banque de France",
+    "wikifin": "Wikifin (Belgique)",
+    "cgi-bf": "le Code des impôts du Burkina Faso",
+    "vie-publique": "Vie-publique.fr (France)",
+    "bf-law-004-2021": "la loi sur la sécurité sociale du Burkina Faso",
+    "bf-decree-2023-0129": "un décret de 2023 du Burkina Faso",
+    "bf-decree-2023-0132": "un décret de 2023 du Burkina Faso",
+    "mebf-cefore": "la Maison de l’Entreprise du Burkina Faso"
+  },
+  "lessons": {
+    "what-financial-literacy-is": {
+      "ask": "C’est quoi, l’éducation financière, et à quoi ça me sert ?",
+      "tips": [
+        {
+          "source": "oecd-infe-2023",
+          "text": "Savoir ne suffit pas. Choisissez une seule habitude d’argent à changer cette semaine."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "Avant d’ouvrir un compte, demandez ce qu’il coûte. C’est une question normale."
+        },
+        {
+          "source": "finscope-bf-2016",
+          "text": "En 2016, trois jeunes Burkinabè sur cinq voulaient mieux comprendre la gestion de l’argent. Et vous ?"
+        }
+      ]
+    },
+    "set-goals": {
+      "ask": "Comment transformer une envie en objectif ?",
+      "tips": [
+        {
+          "source": "cfpb-ymyg",
+          "text": "« Épargner plus » ne se mesure pas. « Épargner 500 F par semaine », si."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Un téléphone à 45 000 F dans 9 mois, c’est 5 000 F par mois. Divisez votre projet en mois."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "Une envie devient un objectif avec deux choses : un montant et une date."
+        }
+      ]
+    },
+    "cost-your-goals": {
+      "ask": "Comment calculer ce que mon projet va vraiment coûter ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Avant d’épargner pour un achat, demandez deux prix : le neuf et l’occasion."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Plusieurs projets ? Numérotez-les, en commençant par le plus important."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Un projet à 50 000 F ? Visez un peu plus, par exemple 55 000 F : le prix peut monter."
+        }
+      ]
+    },
+    "savings-plan": {
+      "ask": "Comment faire un plan d’épargne ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "48 000 F dans 12 mois, c’est 4 000 F par mois. Écrivez ce chiffre à côté de votre projet."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "30 000 F en 6 mois, c’est trop dur ? En 10 mois, il suffit de 3 000 F par mois."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Votre plan d’épargne ne tient plus ? Ajustez-le : un coût plus bas, ou une date plus loin."
+        }
+      ]
+    },
+    "talk-about-money-at-home": {
+      "ask": "Comment parler d’argent en famille sans se fâcher ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Parler d’argent en famille ? Choisissez un moment calme et dites clairement ce que vous voulez."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Pas d’accord sur une dépense ? Cherchez ensemble une solution bonne pour toute la famille."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Les discussions d’argent vous pèsent ? Parlez-en avec une personne de confiance."
+        }
+      ]
+    },
+    "answer-requests-for-money": {
+      "ask": "Comment répondre à un proche qui me demande de l’argent ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Un proche demande de l’argent ? Parlez d’abord de son besoin, avant de dire oui ou non."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Vous envoyez de l’argent à la famille ? Gardez-en une partie pour vos propres besoins."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "On vous demande 10 000 F et vous pouvez en donner 4 000 ? Donnez 4 000, sans toucher à votre épargne."
+        }
+      ]
+    },
+    "money-in-money-out": {
+      "ask": "Comment savoir ce qui entre et ce qui sort chaque mois ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Reçu 45 000 F, dépensé 38 000 F ? Il reste 7 000 F : décidez tout de suite où ils vont."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "La première règle : dépenser moins que ce qu’on gagne. Est-ce le cas ce mois-ci ?"
+        },
+        {
+          "source": "fdic-money-smart",
+          "text": "Il manque de l’argent ce mois-ci ? Avant d’emprunter, voyez si vous pouvez gagner plus ou dépenser moins."
+        }
+      ]
+    },
+    "essential-and-non-essential": {
+      "ask": "Comment distinguer un besoin d’une envie ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Avant d’acheter, faites deux colonnes : besoins et envies. Payez d’abord les besoins."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "L’argent des urgences n’est pas une envie. Comptez-le avec la nourriture et le transport."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Un téléphone est un besoin si vous travaillez avec. Sinon, c’est peut-être une envie."
+        }
+      ]
+    },
+    "build-a-budget": {
+      "ask": "Comment faire mon premier budget ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Un budget a trois parties : ce qui entre, ce qui sort et ce que vous épargnez."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "Budget terminé ? Vérifiez que les dépenses prévues ne dépassent pas les revenus."
+        },
+        {
+          "source": "banque-de-france",
+          "text": "Le loyer reste le même, la nourriture varie. Séparez les dépenses fixes des autres."
+        }
+      ]
+    },
+    "track-your-spending": {
+      "ask": "Comment suivre mes petites dépenses ?",
+      "tips": [
+        {
+          "source": "asic-moneysmart",
+          "text": "Payé en espèces ? Notez-le tout de suite : les petits achats s’additionnent vite."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "À côté de chaque dépense, notez « prévu » ou « pas prévu »."
+        },
+        {
+          "source": "fcac-budget",
+          "text": "À la fin du mois, comparez ce que vous aviez prévu et ce que vous avez dépensé."
+        }
+      ]
+    },
+    "keep-your-papers": {
+      "ask": "Quels reçus et quels papiers faut-il garder ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Pas de reçu imprimé ? Demandez-en un écrit à la main et signé."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Gardez le reçu : sans lui, il est difficile de rendre un produit qui ne marche pas."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Mettez tous vos papiers d’argent au même endroit, par exemple dans une pochette en plastique."
+        }
+      ]
+    },
+    "stick-to-your-budget": {
+      "ask": "Comment tenir mon budget quand une dépense déborde ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Le transport a coûté 2 000 F de trop ? Enlevez 2 000 F aux sorties."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Gardez votre épargne à part, loin de l’argent de tous les jours."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Les chiffres sont mauvais ? Regardez-les quand même : les éviter aggrave le problème."
+        }
+      ]
+    },
+    "irregular-income": {
+      "ask": "Comment faire un budget quand mes revenus changent chaque mois ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "60 000 F un mois, 40 000 F le suivant ? Faites votre budget sur 50 000 F."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Vos revenus changent avec la saison ? Essayez un budget sur six mois."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Un bon mois ? Gardez le surplus pour les mois faibles."
+        }
+      ]
+    },
+    "responsible-money-habits": {
+      "ask": "Quelles habitudes aident à bien gérer son argent ?",
+      "tips": [
+        {
+          "source": "cfpb-building-blocks",
+          "text": "Un téléphone à 40 000 F ? Avec 8 000 F de côté par mois, vous l’avez dans 5 mois, sans emprunter."
+        },
+        {
+          "source": "oecd-infe-2023",
+          "text": "Avant d’acheter, posez-vous la question : est-ce que j’en ai vraiment les moyens ?"
+        },
+        {
+          "source": "fcac-budget",
+          "text": "Choisissez un jour pour revoir votre budget, et mettez un rappel."
+        }
+      ]
+    },
+    "spending-pressure": {
+      "ask": "Comment résister à l’envie d’acheter ?",
+      "tips": [
+        {
+          "source": "fdic-money-smart-adults",
+          "text": "Des chaussures à 15 000 F, quand on gagne 2 500 F par jour, c’est 6 jours de travail."
+        },
+        {
+          "source": "fdic-money-smart-adults",
+          "text": "On vous presse d’acheter ? La fausse urgence est une technique de vente. Revenez demain."
+        },
+        {
+          "source": "fdic-money-smart-adults",
+          "text": "Pendant une semaine, notez chaque envie d’achat imprévu : où, et quand."
+        }
+      ]
+    },
+    "business-money-apart": {
+      "ask": "Comment séparer l’argent de mon activité du mien ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Vous avez une activité ? Payez-vous une somme fixe chaque mois : vous verrez si elle gagne vraiment."
+        },
+        {
+          "source": "ilo-iyb",
+          "text": "5 000 F pris dans la caisse pour la maison ? Notez-les comme un crédit et remettez-les vite."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Votre activité et votre foyer, ce sont deux budgets. Écrivez-les séparément."
+        }
+      ]
+    },
+    "business-records": {
+      "ask": "Comment tenir les comptes d’une petite activité ?",
+      "tips": [
+        {
+          "source": "ilo-iyb",
+          "text": "120 000 F de ventes avec 95 000 F de coûts, c’est 25 000 F gagnés, pas 120 000."
+        },
+        {
+          "source": "ilo-iyb",
+          "text": "Le soir, comparez l’argent de la caisse et votre cahier. S’ils diffèrent, cherchez pourquoi."
+        },
+        {
+          "source": "ilo-iyb",
+          "text": "Une vente à crédit ? Notez-la tout de suite : personne ne se souvient de tout."
+        }
+      ]
+    },
+    "why-save": {
+      "ask": "Pourquoi épargner, même avec un petit revenu ?",
+      "tips": [
+        {
+          "source": "banque-de-france-mqda",
+          "text": "L’épargne sert aux imprévus, aux projets et aux vieux jours. Par quoi commencez-vous ?"
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "60 000 F dans 6 mois, c’est 10 000 F par mois. Trop ? Avec 6 000 F par mois, c’est 10 mois."
+        },
+        {
+          "source": "findex-2025",
+          "text": "En 2024, 56 % des adultes du Burkina Faso disaient avoir épargné. Même peu, ça compte."
+        }
+      ]
+    },
+    "emergency-fund": {
+      "ask": "Comment constituer un fonds d’urgence avec de petites sommes ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "500 F les bons jours, 200 F les jours calmes : votre épargne peut suivre vos gains."
+        },
+        {
+          "source": "cfpb-emergency-fund",
+          "text": "L’argent gardé à la maison peut être volé ou perdu. Mettez votre réserve en lieu sûr, mais accessible."
+        },
+        {
+          "source": "cfpb-emergency-fund",
+          "text": "Vous avez utilisé votre réserve d’urgence ? C’est fait pour ça. Recommencez à la remplir."
+        }
+      ]
+    },
+    "pay-yourself-first": {
+      "ask": "Pourquoi épargner dès que l’argent arrive ?",
+      "tips": [
+        {
+          "source": "dgjep-2018",
+          "text": "45 000 F de paie ? Mettez 4 500 F de côté le jour même, avant toute dépense."
+        },
+        {
+          "source": "dgjep-2018",
+          "text": "Épargner 10 % de vos revenus, c’est trop ? Commencez avec moins, mais commencez."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "Chaque fois que l’argent arrive, mettez-en un peu de côté."
+        }
+      ]
+    },
+    "give-savings-a-name": {
+      "ask": "Est-ce que donner un but à mon épargne aide vraiment ?",
+      "tips": [
+        {
+          "source": "jpal-ipa",
+          "text": "Donnez un nom à votre épargne : école, moto, santé. Une étiquette peut aider autant qu’un blocage."
+        },
+        {
+          "source": "jpal-ipa",
+          "text": "Au Kenya, une simple boîte réservée à la santé a aidé des gens à y consacrer plus d’argent."
+        },
+        {
+          "source": "jpal-ipa",
+          "text": "Vous bloquez votre épargne ? Gardez un moyen d’y accéder en cas d’urgence."
+        }
+      ]
+    },
+    "reminders-and-small-amounts": {
+      "ask": "Est-ce que de petites sommes et des rappels aident à épargner ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "100 F par jour, c’est 3 000 F par mois, et environ 36 000 F par an."
+        },
+        {
+          "source": "jpal-ipa",
+          "text": "Un rappel peut aider à épargner : environ 6 % de plus dans trois pays, rien dans d’autres. Essayez."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "Pour trouver de l’argent à épargner, il y a deux chemins : dépenser moins ou gagner plus."
+        }
+      ]
+    },
+    "ways-to-save": {
+      "ask": "Où garder mon épargne : maison, tontine ou compte ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Où garder votre épargne ? Comparez quatre choses : sécurité, accès, frais, intérêts."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Un animal ou un bijou, c’est aussi de l’épargne. Mais c’est difficile à vendre dans l’urgence."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "De gros gains, vite et sans risque ? Aucun produit d’épargne ne fait ça."
+        }
+      ]
+    },
+    "savings-groups": {
+      "ask": "Comment marche une tontine ou un groupe d’épargne ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Avant d’entrer dans une tontine, demandez ce qui se passe si un membre ne paie plus."
+        },
+        {
+          "source": "care-vsla",
+          "text": "Dans un groupe d’épargne, les retards créent la méfiance. Fixez les règles dès le début."
+        },
+        {
+          "source": "jpal-ipa",
+          "text": "Au Mali, entre 2008 et 2011, l’épargne des femmes a monté de 31 % dans les villages où des groupes ont été lancés."
+        }
+      ]
+    },
+    "savings-accounts-in-burkina": {
+      "ask": "Qu’est-ce qu’un compte d’épargne rapporte au Burkina Faso ?",
+      "tips": [
+        {
+          "source": "umoa-savings-2014",
+          "text": "40 000 F pendant un an à 3,5 % rapportent 1 400 F, avant impôt et frais."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Un compte d’épargne ? Demandez le taux, les frais, et quand vous pouvez retirer."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "On vous annonce un taux d’épargne ? Demandez s’il est avant ou après impôt."
+        }
+      ]
+    },
+    "interest-and-time": {
+      "ask": "Comment les intérêts font-ils grandir l’épargne ?",
+      "tips": [
+        {
+          "source": "amf-fr",
+          "text": "Commencez tôt, même petit : le temps est le meilleur allié de l’épargne."
+        },
+        {
+          "source": "iefp",
+          "text": "Laissez vos intérêts sur le compte : l’année suivante, ils rapportent aussi."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "L’intérêt, c’est ce que la banque vous verse quand vous lui laissez votre argent. Demandez le taux par an."
+        }
+      ]
+    },
+    "rising-prices": {
+      "ask": "Que devient mon épargne quand les prix montent ?",
+      "tips": [
+        {
+          "source": "ecb",
+          "text": "À 2 % de hausse par an, les prix montent de plus de 20 % en dix ans. Pensez-y pour un long projet."
+        },
+        {
+          "source": "banque-de-france",
+          "text": "Quand les prix montent, 50 000 F dans une boîte restent 50 000 F, mais achètent moins."
+        },
+        {
+          "source": "banque-de-france",
+          "text": "L’épargne rapporte 3,5 % et les prix montent de 5 % ? Vous perdez du pouvoir d’achat."
+        }
+      ]
+    },
+    "ways-to-fund-a-project": {
+      "ask": "Comment financer un projet : épargner ou emprunter ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Payer avec son épargne ne coûte pas d’intérêts. Mais gardez de quoi faire face à une urgence."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Il manque 30 000 F ? Comparez : épargner 10 000 F pendant 3 mois, ou emprunter et payer des intérêts."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Un prêteur informel va vite, mais il peut coûter très cher et rien ne vous protège en cas d’abus."
+        }
+      ]
+    },
+    "words-of-credit": {
+      "ask": "Que veulent dire capital, intérêt, durée et garantie dans un prêt ?",
+      "tips": [
+        {
+          "source": "st-pif-2023",
+          "text": "Une ligne du contrat de prêt n’est pas claire ? Ne signez pas avant d’avoir compris."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Un bien donné en garantie peut être pris si vous ne remboursez pas. Choisissez-le avec soin."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "Un prêt, ce n’est pas que l’intérêt. Demandez aussi les frais de dossier, l’assurance et les pénalités."
+        }
+      ]
+    },
+    "what-a-loan-really-costs": {
+      "ask": "Comment calculer ce qu’un prêt coûte vraiment ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "100 000 F empruntés, 10 mensualités de 10 900 F : le prêt vous coûte 9 000 F."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Une petite mensualité sur longtemps peut coûter plus cher. Regardez le total à rembourser."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "Le transport pour aller rembourser fait partie du prix du prêt. Comptez-le."
+        }
+      ]
+    },
+    "the-legal-ceiling": {
+      "ask": "Quel est le taux maximum légal pour un prêt ?",
+      "tips": [
+        {
+          "source": "umoa-usury-2025",
+          "text": "Dans l’UEMOA, depuis juin 2026, un prêt de banque ne peut pas coûter plus de 14 % par an."
+        },
+        {
+          "source": "umoa-usury-2025",
+          "text": "Dans l’UEMOA, depuis juin 2026, un prêt de microfinance ne peut pas coûter plus de 24 % par an."
+        },
+        {
+          "source": "umoa-microfinance-law",
+          "text": "On vous annonce le prix d’un prêt ? Demandez le taux par an, et par écrit."
+        }
+      ]
+    },
+    "how-much-can-you-repay": {
+      "ask": "Combien puis-je rembourser chaque mois ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Il reste 10 000 F après vos dépenses ? Vous ne pouvez pas rembourser plus que ça par mois."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Additionnez tous vos remboursements : restez sous 30 % de votre revenu régulier."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Avant d’emprunter, gardez une petite épargne : un imprévu ne doit pas bloquer vos remboursements."
+        }
+      ]
+    },
+    "choose-a-lender": {
+      "ask": "Comment comparer deux prêteurs avant de signer ?",
+      "tips": [
+        {
+          "source": "st-pif-2023",
+          "text": "« Prêt valable aujourd’hui seulement » ? Un prêteur sérieux garde les mêmes conditions demain."
+        },
+        {
+          "source": "cerise-sptf",
+          "text": "Avant de signer un prêt, demandez ce qui se passe si vous payez en retard."
+        },
+        {
+          "source": "bceao",
+          "text": "Un prêt de groupe ? Demandez si vous devrez payer pour un membre qui ne rembourse pas."
+        }
+      ]
+    },
+    "when-debt-becomes-too-much": {
+      "ask": "Que faire quand mes dettes deviennent trop lourdes ?",
+      "tips": [
+        {
+          "source": "dgjep-2018",
+          "text": "Écrivez toutes vos dettes : à qui, combien, et pour quand."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Vous ne pourrez pas payer à temps ? Parlez-en tôt au prêteur et demandez à étaler la dette."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Vous empruntez pour les dépenses de tous les jours ? C’est un signe d’alerte."
+        }
+      ]
+    },
+    "your-credit-record": {
+      "ask": "Comment demander mon rapport de crédit ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Vous demandez un prêt ? Demandez aussi si le prêteur vérifie vos crédits ailleurs."
+        },
+        {
+          "source": "creditinfo",
+          "text": "Dans l’UEMOA, vous pouvez demander votre propre rapport de crédit."
+        },
+        {
+          "source": "creditinfo",
+          "text": "Une erreur dans votre rapport de crédit ? Vous pouvez la contester."
+        }
+      ]
+    },
+    "borrow-for-what": {
+      "ask": "Pour quoi est-ce utile d’emprunter ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Emprunter pour du stock peut valoir la peine si le bénéfice dépasse le coût du prêt et si les ventes paient les mensualités."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "Un prêt pour une fête ne rapporte rien : il se rembourse avec d’autres revenus. Lesquels ?"
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Pour demander un prêt, ne gonflez pas vos ventes prévues."
+        }
+      ]
+    },
+    "risks-around-you": {
+      "ask": "Quels risques dois-je prévoir pour mon argent ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Notez trois risques et ce que chacun coûterait. Le plus rare peut être le plus cher."
+        },
+        {
+          "source": "fdic-money-smart",
+          "text": "Téléphone, moto, marchandises : que feriez-vous si l’un d’eux disparaissait demain ?"
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Les risques font partie de la vie. Choisissez-en un, et préparez-vous cette semaine."
+        }
+      ]
+    },
+    "ways-to-face-a-risk": {
+      "ask": "Comment me préparer à un coup dur ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "200 F par jour, 6 jours par semaine : en 10 semaines, vous avez 12 000 F pour une panne."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Épargnez pour vos propres urgences : la famille ne pourra pas toujours aider."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Pour une panne, l’épargne suffit souvent. Pour une longue maladie, pensez à une assurance."
+        }
+      ]
+    },
+    "how-insurance-works": {
+      "ask": "Comment marche une assurance ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "L’assurance n’est pas une épargne : si rien n’arrive, l’argent versé n’est pas rendu."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Dans un contrat d’assurance, cherchez les « exclusions » : c’est ce qui n’est pas couvert."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Une assurance ne couvre que la personne inscrite au contrat, pas un ami ni un parent."
+        }
+      ]
+    },
+    "read-and-use-a-policy": {
+      "ask": "Que faut-il lire dans un contrat d’assurance avant de signer ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Un accident couvert par votre assurance ? Déclarez-le le plus vite possible."
+        },
+        {
+          "source": "cima-code",
+          "text": "Une microassurance refuse de payer ? Elle doit vous donner la raison par écrit."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "L’assurance a payé ? Vérifiez que la somme est celle prévue au contrat."
+        }
+      ]
+    },
+    "health-and-social-cover-in-burkina": {
+      "ask": "Quelle protection sociale existe au Burkina Faso ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Vous avez un employeur ? Demandez-lui de quoi vous êtes déjà protégé."
+        },
+        {
+          "source": "bf-social-security-law-2021",
+          "text": "Au Burkina Faso, on peut s’assurer volontairement à la CNSS quand on travaille à son compte."
+        },
+        {
+          "source": "bf-cnss-rates-decree-2023",
+          "text": "Au Burkina Faso, un salarié à la CNSS verse 5,5 % de son salaire pour sa pension. Cherchez la ligne sur la fiche de paie."
+        }
+      ]
+    },
+    "spot-a-scam": {
+      "ask": "Comment reconnaître une arnaque ?",
+      "tips": [
+        {
+          "source": "cfpb-ymyg",
+          "text": "De gros gains, vite et sans risque ? C’est un signe d’arnaque."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "Un emploi qui demande de payer d’abord ? Méfiez-vous."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "Un ami vous propose un placement ? Demandez-lui d’où vient l’information, et s’il gagne de l’argent dessus."
+        }
+      ]
+    },
+    "phone-and-mobile-money-fraud": {
+      "ask": "Comment protéger mon compte mobile money ?",
+      "tips": [
+        {
+          "source": "bclcc",
+          "text": "Ne donnez jamais votre code secret, même à quelqu’un qui dit être votre opérateur."
+        },
+        {
+          "source": "bclcc",
+          "text": "Un lien reçu par SMS au nom de votre opérateur ? Ça peut être un piège. Ne donnez aucun code."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "Un e-mail de « votre banque » demande vos informations ? Une vraie banque ne fait pas ça."
+        }
+      ]
+    },
+    "check-before-you-trust": {
+      "ask": "Comment vérifier qu’une société a un agrément ?",
+      "tips": [
+        {
+          "source": "amf-umoa",
+          "text": "Un courtier vous propose de placer votre argent ? Sur la liste de l’AMF-UMOA, il doit être marqué « Agr. valide »."
+        },
+        {
+          "source": "sec-roadmap",
+          "text": "Un agrément dit que la société est autorisée, pas que son placement est bon."
+        },
+        {
+          "source": "cima-code",
+          "text": "Une microassurance doit avoir un agrément. Demandez son numéro par écrit."
+        }
+      ]
+    },
+    "complain-and-get-help": {
+      "ask": "Comment réclamer auprès d’une banque ou d’une assurance ?",
+      "tips": [
+        {
+          "source": "commission-bancaire",
+          "text": "Une réclamation à la banque ? Demandez un récépissé : dans l’UEMOA, elle a un mois pour répondre."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "Devant un banquier ou un assureur, c’est vous le client. Vous avez le droit de réclamer."
+        },
+        {
+          "source": "amf-umoa",
+          "text": "Un problème avec un courtier en bourse ? Réclamez par un moyen qui prouve la date."
+        }
+      ]
+    },
+    "what-a-bank-does": {
+      "ask": "À quoi sert une banque ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Entrer dans une banque ne vous engage à rien. Posez vos questions : y répondre est leur travail."
+        },
+        {
+          "source": "umoa-banking-law",
+          "text": "L’argent déposé à la banque reste à vous rendre, selon les conditions convenues. Lisez-les."
+        },
+        {
+          "source": "commission-bancaire",
+          "text": "Fin 2025, le Burkina Faso comptait 16 banques. Comparez avant d’ouvrir un compte."
+        }
+      ]
+    },
+    "what-microfinance-is": {
+      "ask": "C’est quoi, une institution de microfinance ou une caisse populaire ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Un petit revenu ? Les institutions de microfinance sont faites pour les petites sommes."
+        },
+        {
+          "source": "umoa-microfinance-law",
+          "text": "Dans l’UEMOA, une institution de microfinance doit avoir un agrément. Demandez à le voir."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Une caisse populaire appartient à ses membres. Vous êtes membre ? Demandez comment elle est gérée."
+        }
+      ]
+    },
+    "formal-and-informal-finance": {
+      "ask": "Quelle différence entre une banque, une tontine et garder l’argent chez soi ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Notez où dort votre argent : maison, tontine, compte. Lequel de ces endroits est sûr ?"
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Confier son argent à un ami, c’est facile. Mais rien ne garantit qu’il vous revienne."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "Une tontine est organisée, mais l’État ne la contrôle pas. N’y mettez pas toute votre épargne."
+        }
+      ]
+    },
+    "open-an-account": {
+      "ask": "Que faut-il pour ouvrir un compte ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Avant d’ouvrir un compte, demandez : quel dépôt minimum, et quels frais ?"
+        },
+        {
+          "source": "fdic-msya",
+          "text": "Un compte courant pour l’argent qui bouge, un compte d’épargne pour l’argent mis de côté."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Ouverture gratuite ? Demandez aussi les frais de gestion de chaque mois."
+        }
+      ]
+    },
+    "free-banking-services": {
+      "ask": "Quels services bancaires sont gratuits ?",
+      "tips": [
+        {
+          "source": "bceao-free-services-2014",
+          "text": "Dans l’UEMOA, votre banque vous doit un relevé gratuit par mois. Lisez-le."
+        },
+        {
+          "source": "bceao-free-services-2014",
+          "text": "Dans l’UEMOA, retirer au distributeur de votre propre banque est gratuit."
+        },
+        {
+          "source": "bceao-free-services-2014",
+          "text": "Dans l’UEMOA, ouvrir ou fermer un compte en banque est gratuit. On vous facture ? Demandez pourquoi."
+        }
+      ]
+    },
+    "is-my-money-protected": {
+      "ask": "Mon argent est-il protégé si la banque fait faillite ?",
+      "tips": [
+        {
+          "source": "fgdr-umoa-ceilings-2017",
+          "text": "Dans l’UEMOA, vos dépôts sont garantis jusqu’à 1 400 000 F par banque agréée, 300 000 F par microfinance agréée."
+        },
+        {
+          "source": "fgdr-umoa-circular-2022",
+          "text": "Dans l’UEMOA, la garantie des dépôts compte ensemble tous vos comptes dans la même banque."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "L’argent gardé à la maison n’a aucune garantie. N’y laissez que le nécessaire."
+        }
+      ]
+    },
+    "mobile-money-basics": {
+      "ask": "Comment bien utiliser le mobile money ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Avant de taper votre code, lisez le nom et le montant."
+        },
+        {
+          "source": "bceao-emoney-2015",
+          "text": "Dans l’UEMOA, l’argent sur le mobile money ne rapporte pas d’intérêts. Pour épargner, comparez avec un compte."
+        },
+        {
+          "source": "bceao-emoney-2015",
+          "text": "Dans l’UEMOA, chaque opération mobile money doit donner un reçu avec un numéro. Gardez-le."
+        }
+      ]
+    },
+    "send-and-receive-money": {
+      "ask": "Comment envoyer de l’argent en sécurité ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Envoyer de l’argent a deux prix : celui de l’envoi et celui du retrait. Demandez les deux."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "L’argent liquide confié à un voyageur ne laisse aucune preuve. Préférez un envoi avec reçu."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Vous envoyez de l’argent ? Dites à la personne la somme exacte qu’elle doit recevoir."
+        }
+      ]
+    },
+    "choose-your-institution": {
+      "ask": "Comment choisir ma banque ou ma caisse ?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Le taux d’intérêt ne fait pas tout. Regardez aussi les frais, la distance et l’accueil."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "Avant de choisir une banque, partez de votre besoin : garder, recevoir, payer ou envoyer ?"
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "L’employé de banque est souvent aussi un vendeur. Prenez le temps de comparer."
+        }
+      ]
+    },
+    "your-rights-as-a-client": {
+      "ask": "Quels sont mes droits de client dans une banque ?",
+      "tips": [
+        {
+          "source": "commission-bancaire-complaints-2020",
+          "text": "Dans l’UEMOA, réclamer auprès de votre banque est gratuit. Gardez le récépissé."
+        },
+        {
+          "source": "umoa-microfinance-law",
+          "text": "Dans l’UEMOA, une institution de microfinance doit garder vos données confidentielles, même après votre départ."
+        },
+        {
+          "source": "bceao-payment-services-2024",
+          "text": "Dans l’UEMOA, les frais des services de paiement doivent être affichés sur place. Cherchez l’affiche."
+        }
+      ]
+    },
+    "saving-or-investing": {
+      "ask": "Quand suis-je prêt à investir ?",
+      "tips": [
+        {
+          "source": "sec-roadmap",
+          "text": "Une dette qui coûte cher ? Remboursez-la avant d’investir."
+        },
+        {
+          "source": "brvm",
+          "text": "N’investissez que l’argent dont vous n’avez pas besoin tous les jours."
+        },
+        {
+          "source": "sec-investor-gov",
+          "text": "Vous aurez besoin de cet argent avant cinq ans ? Évitez les placements risqués."
+        }
+      ]
+    },
+    "risk-and-return": {
+      "ask": "Pourquoi un gain élevé veut-il dire plus de risque ?",
+      "tips": [
+        {
+          "source": "amf-fr",
+          "text": "Un rendement élevé et garanti, ça n’existe pas."
+        },
+        {
+          "source": "sec-roadmap",
+          "text": "Tout placement peut perdre. Première question : combien puis-je perdre ?"
+        },
+        {
+          "source": "amf-umoa",
+          "text": "Un robot qui multiplie votre argent ? L’autorité des marchés a alerté sur ces plateformes en décembre 2025."
+        }
+      ]
+    },
+    "shares": {
+      "ask": "C’est quoi, une action ?",
+      "tips": [
+        {
+          "source": "amf-umoa",
+          "text": "Acheter une action, c’est acheter une petite part d’une entreprise."
+        },
+        {
+          "source": "iefp",
+          "text": "Si l’entreprise fait faillite, son action peut tomber à zéro."
+        },
+        {
+          "source": "amf-fr",
+          "text": "Les actions, c’est pour longtemps : dix ans au moins, recommande le régulateur français."
+        }
+      ]
+    },
+    "bonds-and-treasury-securities": {
+      "ask": "C’est quoi, une obligation ou un titre du Trésor ?",
+      "tips": [
+        {
+          "source": "amf-umoa",
+          "text": "Une obligation est un prêt que vous faites : on vous verse des intérêts, puis on vous rembourse."
+        },
+        {
+          "source": "umoa-titres",
+          "text": "Dans l’UEMOA, un particulier peut prêter à l’État, en passant par une banque ou un courtier agréé."
+        },
+        {
+          "source": "umoa-titres",
+          "text": "Une obligation a aussi des risques : si vous revendez avant la fin, le prix n’est pas connu d’avance."
+        }
+      ]
+    },
+    "funds": {
+      "ask": "Comment marche un fonds de placement ?",
+      "tips": [
+        {
+          "source": "amf-umoa",
+          "text": "Un fonds réunit l’argent de nombreux épargnants. Lisez son document officiel avant d’acheter."
+        },
+        {
+          "source": "amf-umoa",
+          "text": "Un fonds répartit le risque, mais ses frais peuvent être élevés. Demandez-les avant."
+        },
+        {
+          "source": "amf-umoa",
+          "text": "Dans un fonds, ce n’est pas vous qui choisissez les titres. Demandez où va votre argent."
+        }
+      ]
+    },
+    "spread-your-risk": {
+      "ask": "Pourquoi répartir son argent entre plusieurs placements ?",
+      "tips": [
+        {
+          "source": "amf-fr",
+          "text": "Ne mettez pas toute votre épargne dans un seul placement."
+        },
+        {
+          "source": "amf-fr",
+          "text": "Deux entreprises du même secteur peuvent baisser ensemble. Variez les secteurs."
+        },
+        {
+          "source": "sec-roadmap",
+          "text": "Répartir son argent réduit le risque, mais ne protège pas de toute perte."
+        }
+      ]
+    },
+    "the-brvm": {
+      "ask": "Comment fonctionne la BRVM ?",
+      "tips": [
+        {
+          "source": "brvm",
+          "text": "À la BRVM, la bourse régionale, on peut commencer avec une seule action."
+        },
+        {
+          "source": "brvm",
+          "text": "À la bourse régionale, seul un courtier agréé, appelé SGI, peut acheter pour vous."
+        },
+        {
+          "source": "brvm",
+          "text": "À la BRVM, on n’achète pas à crédit : l’argent doit être là avant l’ordre."
+        }
+      ]
+    },
+    "start-from-burkina": {
+      "ask": "Comment commencer à investir depuis le Burkina Faso ?",
+      "tips": [
+        {
+          "source": "brvm",
+          "text": "Vous ouvrez un compte-titres ? Demandez les tarifs : le courtier doit vous les donner."
+        },
+        {
+          "source": "amf-umoa",
+          "text": "Une application pour investir ? Vérifiez d’abord que la société est agréée par l’AMF-UMOA."
+        },
+        {
+          "source": "brvm",
+          "text": "Pour la bourse, tout commence par un courtier agréé et un compte-titres."
+        }
+      ]
+    },
+    "what-investing-costs": {
+      "ask": "Quels frais paie-t-on quand on investit ?",
+      "tips": [
+        {
+          "source": "sec-roadmap",
+          "text": "On vous annonce 2 % de frais ? Comptez en francs : sur 100 000 F, c’est 2 000 F."
+        },
+        {
+          "source": "sec-investor-gov",
+          "text": "De petits frais, année après année, finissent par peser lourd."
+        },
+        {
+          "source": "amf-fr",
+          "text": "Un placement peut coûter à l’achat, à la vente et chaque année. Demandez les trois."
+        }
+      ]
+    },
+    "tax-on-investment-income": {
+      "ask": "Quel impôt paie-t-on sur les dividendes et les intérêts ?",
+      "tips": [
+        {
+          "source": "brvm",
+          "text": "Vous avez des actions ? Demandez à votre courtier le relevé des dividendes de l’année."
+        },
+        {
+          "source": "cgi-bf-2024",
+          "text": "Selon le code des impôts 2024 du Burkina Faso, les intérêts des obligations de l’État ne sont pas imposés."
+        },
+        {
+          "source": "cgi-bf-2024",
+          "text": "Au Burkina Faso, selon le code des impôts 2024, 10 000 F de dividende d’une société du pays laissent 8 750 F."
+        }
+      ]
+    },
+    "questions-before-investing": {
+      "ask": "Quelles questions poser avant d’investir ?",
+      "tips": [
+        {
+          "source": "sec-roadmap",
+          "text": "On vous vend un placement ? Demandez combien il vous coûte, et comment le vendeur est payé."
+        },
+        {
+          "source": "sec-roadmap",
+          "text": "On vous presse d’investir aujourd’hui ? La pression est un signe d’arnaque."
+        },
+        {
+          "source": "amf-umoa",
+          "text": "Avant de signer pour un placement, lisez tout et demandez un temps de réflexion."
+        }
+      ]
+    },
+    "what-a-portfolio-is": {
+      "ask": "C’est quoi, un portefeuille de placements ?",
+      "tips": [
+        {
+          "source": "sec-investor-gov",
+          "text": "Un placement baisse, un autre monte : regardez l’ensemble, pas un seul morceau."
+        },
+        {
+          "source": "brvm",
+          "text": "Vous avez des titres ? Votre courtier vous remet un relevé chaque trimestre. Lisez-le."
+        },
+        {
+          "source": "sec-roadmap",
+          "text": "Même bien répartis, vos placements peuvent perdre de la valeur."
+        }
+      ]
+    },
+    "choose-your-mix": {
+      "ask": "Comment répartir mes placements selon mes projets ?",
+      "tips": [
+        {
+          "source": "sec-investor-gov",
+          "text": "L’argent dont vous aurez besoin bientôt doit rester en lieu sûr."
+        },
+        {
+          "source": "sec-investor-gov",
+          "text": "Un marché monte vite ? Ce n’est pas une raison pour changer vos placements."
+        },
+        {
+          "source": "amf-fr",
+          "text": "Un projet dans moins de 3 ans, c’est du court terme. Gardez cet argent disponible."
+        }
+      ]
+    },
+    "know-your-risk-profile": {
+      "ask": "Quel risque puis-je supporter ?",
+      "tips": [
+        {
+          "source": "asic-moneysmart",
+          "text": "Si 50 000 F placés tombaient à 40 000 F demain, que feriez-vous ? Répondez avant de placer."
+        },
+        {
+          "source": "mes-questions-dargent",
+          "text": "Avant de placer de l’argent, décidez la somme que vous acceptez de perdre."
+        },
+        {
+          "source": "wikifin",
+          "text": "Un test de profil sur le site d’un vendeur peut pencher vers ses propres produits."
+        }
+      ]
+    },
+    "keep-your-mix-in-balance": {
+      "ask": "Quand faut-il rééquilibrer ses placements ?",
+      "tips": [
+        {
+          "source": "sec-investor-gov",
+          "text": "Vous investissez déjà ? Revoyez votre répartition tous les six ou douze mois."
+        },
+        {
+          "source": "asic-moneysmart",
+          "text": "Quand vos actions montent beaucoup, votre risque monte aussi. Vérifiez votre répartition."
+        },
+        {
+          "source": "sec-investor-gov",
+          "text": "Avant de vendre un placement pour en acheter un autre, comptez les frais et l’impôt."
+        }
+      ]
+    },
+    "manage-it-yourself-or-delegate": {
+      "ask": "Gérer mes placements moi-même ou les confier ?",
+      "tips": [
+        {
+          "source": "amf-umoa",
+          "text": "Vous confiez vos placements à un professionnel ? Lisez le mandat avant de signer."
+        },
+        {
+          "source": "sec-roadmap",
+          "text": "Demandez à votre conseiller financier comment il est payé."
+        },
+        {
+          "source": "amf-umoa",
+          "text": "Gérer ses placements soi-même, c’est tout voir, mais aussi risquer de mal décider."
+        }
+      ]
+    },
+    "invest-regularly": {
+      "ask": "Pourquoi investir la même somme régulièrement ?",
+      "tips": [
+        {
+          "source": "wikifin",
+          "text": "Placer la même somme à dates régulières réduit le risque de tout acheter au mauvais moment."
+        },
+        {
+          "source": "amf-fr",
+          "text": "À 5 % par an, une somme est multipliée par environ 4 en 30 ans. Rien n’est garanti, mais le temps aide."
+        },
+        {
+          "source": "jpal-ipa",
+          "text": "En Afghanistan, des salariés inscrits d’office ont épargné plus souvent. Votre banque propose-t-elle l’épargne automatique ?"
+        }
+      ]
+    },
+    "measure-your-return": {
+      "ask": "Comment calculer ce que mon placement a vraiment rapporté ?",
+      "tips": [
+        {
+          "source": "mes-questions-dargent",
+          "text": "Un rendement se regarde après les frais et l’impôt. Demandez le net."
+        },
+        {
+          "source": "banque-de-france",
+          "text": "Vous gagnez 4 % et les prix montent de 3 % ? Votre vrai gain est d’environ 1 %."
+        },
+        {
+          "source": "amf-fr",
+          "text": "Dans un exemple du régulateur français, 5 % par an ne laissent que 1,7 % après les frais."
+        }
+      ]
+    },
+    "know-what-you-own-and-owe": {
+      "ask": "Comment calculer ce que je possède vraiment, dettes comprises ?",
+      "tips": [
+        {
+          "source": "sec-investor-gov",
+          "text": "Ce que vous avez, moins ce que vous devez : faites ce calcul une fois par an."
+        },
+        {
+          "source": "sec-investor-gov",
+          "text": "345 000 F de biens et 130 000 F de dettes, cela fait 215 000 F vraiment à vous. Et chez vous ?"
+        },
+        {
+          "source": "sec-investor-gov",
+          "text": "Vous devez plus que vous n’avez ? Ne baissez pas les bras : un plan aide à remonter."
+        }
+      ]
+    },
+    "taxes-in-plain-words": {
+      "ask": "Comment marche l’impôt sur le salaire au Burkina Faso ?",
+      "tips": [
+        {
+          "source": "cgi-bf",
+          "text": "Au Burkina Faso, l’employeur retient l’impôt sur le salaire chaque mois. Cherchez la ligne IUTS."
+        },
+        {
+          "source": "vie-publique",
+          "text": "L’impôt est obligatoire : il finance les services publics."
+        },
+        {
+          "source": "vie-publique",
+          "text": "Une cotisation sociale n’est pas un impôt : elle vous ouvre un droit. Demandez lequel."
+        }
+      ]
+    },
+    "retirement-in-burkina": {
+      "ask": "Comment marche la retraite au Burkina Faso ?",
+      "tips": [
+        {
+          "source": "bf-law-004-2021",
+          "text": "Au Burkina Faso, une pension de la CNSS demande au moins 15 ans de cotisations. Comptez les vôtres."
+        },
+        {
+          "source": "bf-decree-2023-0129",
+          "text": "Au Burkina Faso, sur 100 000 F de salaire, 5 500 F vont à votre pension et l’employeur ajoute 8 500 F."
+        },
+        {
+          "source": "bf-decree-2023-0132",
+          "text": "Au Burkina Faso, l’âge de la retraite des salariés va de 56 à 63 ans selon l’emploi."
+        }
+      ]
+    },
+    "make-your-activity-official": {
+      "ask": "Comment déclarer une petite activité au Burkina Faso ?",
+      "tips": [
+        {
+          "source": "mebf-cefore",
+          "text": "Au Burkina Faso, déclarer une activité à son nom coûte 46 000 F au guichet (juin 2026). Vérifiez le prix du jour."
+        },
+        {
+          "source": "mebf-cefore",
+          "text": "La Maison de l’Entreprise du Burkina Faso propose deux formations gratuites pour créer et gérer son activité."
+        },
+        {
+          "source": "cgi-bf",
+          "text": "Au Burkina Faso (code des impôts 2024), à son compte et sous 15 millions de F de ventes par an, on paie une seule contribution."
+        }
+      ]
+    }
+  }
+}

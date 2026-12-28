@@ -369,6 +369,7 @@
     "tip": {
       "source": "From {{source}}",
       "more": "Learn more",
+      "another": "Another",
       "hide": "Hide the tip until tomorrow"
     },
     "youHave": "You have",

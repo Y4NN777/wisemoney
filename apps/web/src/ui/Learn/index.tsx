@@ -20,7 +20,7 @@ import { splitAnswer } from "@/literacy/answerText.ts";
 import { conversationTitle, loadLearnConversation, saveLearnConversation, type StoredTutorMessage } from "@/literacy/conversationStore.ts";
 import LearnHistory from "./LearnHistory.tsx";
 import { LITERACY_STARTERS } from "@/literacy/starters.ts";
-import { tipById } from "@/literacy/tips.ts";
+import { loadTipQuestion } from "@/literacy/tips.ts";
 import { Route as LearnRoute, type LearnSearch } from "@/routes/learn.tsx";
 import { TutorUnavailableError, askTutor, type TutorAnswer } from "@/pillars/literacy/index.ts";
 
@@ -56,8 +56,7 @@ export default function Learn() {
   const capability = useQuery({ queryKey: AI_CAPABILITY_QUERY_KEY, queryFn: getAICapability });
 
   const [messages, setMessages] = useState<TutorMessage[]>([]);
-  // A tip read on Home opens the tutor with its question typed in; nothing is sent until the learner sends it.
-  const [input, setInput] = useState(() => tipById(tip)?.ask[locale] ?? "");
+  const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [consent, setConsent] = useState(() => hasLearnProviderConsent());
@@ -93,6 +92,14 @@ export default function Learn() {
   }, [messages]);
 
   useEffect(() => () => controller.current?.abort(), []);
+
+  // A tip read on Home opens the tutor with its question typed in; nothing is sent until the learner sends it.
+  useEffect(() => {
+    if (tip == null) return;
+    let left = false;
+    void loadTipQuestion(tip, locale).then((question) => { if (!left) setInput((current) => (current === "" ? question : current)); });
+    return () => { left = true; };
+  }, [locale, tip]);
 
   // Saved once an answer is complete (or has failed), sealed in the vault.
   useEffect(() => {

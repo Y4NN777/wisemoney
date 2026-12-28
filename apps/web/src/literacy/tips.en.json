@@ -1,0 +1,1369 @@
+{
+  "publishers": {
+    "oecd-infe-2023": "the OECD",
+    "cfpb-ymyg": "the CFPB (United States)",
+    "finscope-bf-2016": "the FinScope Burkina Faso survey",
+    "ilo-ci-2023": "the International Labour Organization",
+    "st-pif-2023": "the ST-PIF (Burkina Faso)",
+    "fdic-money-smart": "the FDIC (United States)",
+    "banque-de-france": "the Banque de France",
+    "asic-moneysmart": "Moneysmart (Australia)",
+    "fcac-budget": "the Financial Consumer Agency of Canada",
+    "cfpb-building-blocks": "the CFPB (United States)",
+    "fdic-money-smart-adults": "the FDIC (United States)",
+    "ilo-iyb": "the International Labour Organization",
+    "banque-de-france-mqda": "the Banque de France",
+    "findex-2025": "the World Bank",
+    "cfpb-emergency-fund": "the CFPB (United States)",
+    "dgjep-2018": "the Ministry of Youth of Burkina Faso",
+    "jpal-ipa": "J-PAL researchers",
+    "care-vsla": "CARE",
+    "umoa-savings-2014": "the WAMU Council of Ministers",
+    "amf-fr": "the AMF (France)",
+    "iefp": "La finance pour tous (France)",
+    "ecb": "the European Central Bank",
+    "umoa-usury-2025": "the WAMU Council of Ministers",
+    "umoa-microfinance-law": "the WAMU microfinance law",
+    "cerise-sptf": "Cerise+SPTF",
+    "bceao": "the BCEAO",
+    "creditinfo": "Creditinfo West Africa",
+    "cima-code": "the CIMA insurance code",
+    "bf-social-security-law-2021": "the social security law of Burkina Faso",
+    "bf-cnss-rates-decree-2023": "a 2023 decree of Burkina Faso",
+    "bclcc": "the BCLCC (Burkina Faso)",
+    "amf-umoa": "the AMF-UMOA",
+    "sec-roadmap": "the SEC (United States)",
+    "commission-bancaire": "the WAMU Banking Commission",
+    "umoa-banking-law": "the WAMU banking law",
+    "fdic-msya": "the FDIC (United States)",
+    "bceao-free-services-2014": "the BCEAO",
+    "fgdr-umoa-ceilings-2017": "the WAMU Council of Ministers",
+    "fgdr-umoa-circular-2022": "the WAMU deposit guarantee fund",
+    "bceao-emoney-2015": "the BCEAO",
+    "commission-bancaire-complaints-2020": "the WAMU Banking Commission",
+    "bceao-payment-services-2024": "the BCEAO",
+    "brvm": "the BRVM",
+    "sec-investor-gov": "the SEC (United States)",
+    "umoa-titres": "UMOA-Titres",
+    "cgi-bf-2024": "the tax code of Burkina Faso",
+    "mes-questions-dargent": "the Banque de France",
+    "wikifin": "Wikifin (Belgium)",
+    "cgi-bf": "the tax code of Burkina Faso",
+    "vie-publique": "Vie-publique.fr (France)",
+    "bf-law-004-2021": "the social security law of Burkina Faso",
+    "bf-decree-2023-0129": "a 2023 decree of Burkina Faso",
+    "bf-decree-2023-0132": "a 2023 decree of Burkina Faso",
+    "mebf-cefore": "the Maison de l’Entreprise of Burkina Faso"
+  },
+  "lessons": {
+    "what-financial-literacy-is": {
+      "ask": "What is financial literacy, and how does it help me?",
+      "tips": [
+        {
+          "source": "oecd-infe-2023",
+          "text": "Knowing is not enough. Pick one money habit to change this week."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "Before opening an account, ask what it costs. It is a normal question."
+        },
+        {
+          "source": "finscope-bf-2016",
+          "text": "In 2016, three in five young people in Burkina Faso wanted to know more about managing money. And you?"
+        }
+      ]
+    },
+    "set-goals": {
+      "ask": "How do I turn a wish into a goal?",
+      "tips": [
+        {
+          "source": "cfpb-ymyg",
+          "text": "“Save more” cannot be measured. “Save 500 F a week” can."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "A 45,000 F phone in 9 months is 5,000 F a month. Divide your project into months."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "A wish becomes a goal with two things: an amount and a date."
+        }
+      ]
+    },
+    "cost-your-goals": {
+      "ask": "How do I work out what my project will really cost?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Before saving for something, ask for two prices: new and second-hand."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Several projects? Number them, starting with the most important."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "A 50,000 F project? Aim a little higher, say 55,000 F: the price may go up."
+        }
+      ]
+    },
+    "savings-plan": {
+      "ask": "How do I make a savings plan?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "48,000 F in 12 months is 4,000 F a month. Write that figure next to your project."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "30,000 F in 6 months is too hard? Over 10 months, 3,000 F a month is enough."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Your savings plan no longer works? Adjust it: a lower cost, or a later date."
+        }
+      ]
+    },
+    "talk-about-money-at-home": {
+      "ask": "How do we talk about money at home without fighting?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Talking about money at home? Pick a calm moment and say clearly what you want."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "You disagree on a purchase? Look together for a solution that is good for the whole family."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Do talks about money weigh on you? Speak with someone you trust."
+        }
+      ]
+    },
+    "answer-requests-for-money": {
+      "ask": "How do I answer a relative who asks me for money?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "A relative asks for money? Talk about what they need first, before saying yes or no."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Sending money to family? Keep a part for your own needs."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "You are asked for 10,000 F and can give 4,000? Give 4,000, and leave your savings alone."
+        }
+      ]
+    },
+    "money-in-money-out": {
+      "ask": "How do I know what comes in and goes out each month?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "45,000 F in, 38,000 F out? 7,000 F is left: decide right away where it goes."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "The first rule: spend less than you earn. Is that so this month?"
+        },
+        {
+          "source": "fdic-money-smart",
+          "text": "Short of money this month? Before borrowing, see if you can earn more or spend less."
+        }
+      ]
+    },
+    "essential-and-non-essential": {
+      "ask": "How do I tell a need from a want?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Before buying, draw two columns: needs and wants. Pay for the needs first."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Emergency money is not a want. Count it with food and transport."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "A phone is a need if you work with it. If not, it may be a want."
+        }
+      ]
+    },
+    "build-a-budget": {
+      "ask": "How do I make my first budget?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "A budget has three parts: what comes in, what goes out and what you save."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "Budget done? Check that planned spending does not go over income."
+        },
+        {
+          "source": "banque-de-france",
+          "text": "Rent stays the same, food varies. Keep fixed expenses apart from the others."
+        }
+      ]
+    },
+    "track-your-spending": {
+      "ask": "How do I track my small purchases?",
+      "tips": [
+        {
+          "source": "asic-moneysmart",
+          "text": "Paid in cash? Write it down right away: small purchases add up fast."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Next to each expense, write “planned” or “not planned”."
+        },
+        {
+          "source": "fcac-budget",
+          "text": "At the end of the month, compare what you planned with what you spent."
+        }
+      ]
+    },
+    "keep-your-papers": {
+      "ask": "Which receipts and papers should I keep?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "No printed receipt? Ask for one written by hand and signed."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Keep the receipt: without it, returning something that does not work is hard."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Keep all your money papers in one place, for example a plastic folder."
+        }
+      ]
+    },
+    "stick-to-your-budget": {
+      "ask": "How do I keep to my budget when one line goes over?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Transport cost 2,000 F too much? Take 2,000 F off going out."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Keep your savings apart, away from everyday money."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "The figures look bad? Look at them anyway: avoiding them makes it worse."
+        }
+      ]
+    },
+    "irregular-income": {
+      "ask": "How do I budget when my income changes every month?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "60,000 F one month, 40,000 F the next? Build your budget on 50,000 F."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Does your income change with the season? Try a six-month budget."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "A good month? Keep the extra for the weak ones."
+        }
+      ]
+    },
+    "responsible-money-habits": {
+      "ask": "Which habits help manage money well?",
+      "tips": [
+        {
+          "source": "cfpb-building-blocks",
+          "text": "A 40,000 F phone? With 8,000 F set aside a month, you have it in 5 months, without borrowing."
+        },
+        {
+          "source": "oecd-infe-2023",
+          "text": "Before buying, ask yourself: can I really afford it?"
+        },
+        {
+          "source": "fcac-budget",
+          "text": "Pick a day to go over your budget, and set a reminder."
+        }
+      ]
+    },
+    "spending-pressure": {
+      "ask": "How do I resist the urge to buy?",
+      "tips": [
+        {
+          "source": "fdic-money-smart-adults",
+          "text": "15,000 F shoes, when you earn 2,500 F a day, cost 6 days of work."
+        },
+        {
+          "source": "fdic-money-smart-adults",
+          "text": "Pushed to buy now? False urgency is a sales tactic. Come back tomorrow."
+        },
+        {
+          "source": "fdic-money-smart-adults",
+          "text": "For a week, write down each urge to buy something unplanned: where, and when."
+        }
+      ]
+    },
+    "business-money-apart": {
+      "ask": "How do I keep my business money apart from mine?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Run a small business? Pay yourself a fixed sum each month: you will see if it really earns."
+        },
+        {
+          "source": "ilo-iyb",
+          "text": "Took 5,000 F from the till for home? Record it as a credit and put it back soon."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Your business and your home are two budgets. Write them separately."
+        }
+      ]
+    },
+    "business-records": {
+      "ask": "How do I keep the books of a small business?",
+      "tips": [
+        {
+          "source": "ilo-iyb",
+          "text": "120,000 F of sales with 95,000 F of costs is 25,000 F earned, not 120,000."
+        },
+        {
+          "source": "ilo-iyb",
+          "text": "In the evening, compare the cash box with your notebook. If they differ, find out why."
+        },
+        {
+          "source": "ilo-iyb",
+          "text": "Sold on credit? Write it down right away: nobody remembers everything."
+        }
+      ]
+    },
+    "why-save": {
+      "ask": "Why save, even on a small income?",
+      "tips": [
+        {
+          "source": "banque-de-france-mqda",
+          "text": "Savings are for surprises, projects and old age. Which one do you start with?"
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "60,000 F in 6 months is 10,000 F a month. Too much? At 6,000 F a month, it takes 10 months."
+        },
+        {
+          "source": "findex-2025",
+          "text": "In 2024, 56% of adults in Burkina Faso said they had saved. Even a little counts."
+        }
+      ]
+    },
+    "emergency-fund": {
+      "ask": "How do I build an emergency fund with small sums?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "500 F on good days, 200 F on quiet ones: your savings can follow what you earn."
+        },
+        {
+          "source": "cfpb-emergency-fund",
+          "text": "Cash at home can be stolen or lost. Keep your reserve somewhere safe, but within reach."
+        },
+        {
+          "source": "cfpb-emergency-fund",
+          "text": "Used your emergency fund? That is what it is for. Start filling it again."
+        }
+      ]
+    },
+    "pay-yourself-first": {
+      "ask": "Why save as soon as money arrives?",
+      "tips": [
+        {
+          "source": "dgjep-2018",
+          "text": "45,000 F of pay? Put 4,500 F aside the same day, before any spending."
+        },
+        {
+          "source": "dgjep-2018",
+          "text": "Saving 10% of your income is too much? Start with less, but start."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "Every time money comes in, put a little aside."
+        }
+      ]
+    },
+    "give-savings-a-name": {
+      "ask": "Does giving my savings a purpose really help?",
+      "tips": [
+        {
+          "source": "jpal-ipa",
+          "text": "Give your savings a name: school, motorbike, health. A label can help as much as a lock."
+        },
+        {
+          "source": "jpal-ipa",
+          "text": "In Kenya, a simple box kept for health helped people put more money towards it."
+        },
+        {
+          "source": "jpal-ipa",
+          "text": "Locking your savings away? Keep a way to reach them in an emergency."
+        }
+      ]
+    },
+    "reminders-and-small-amounts": {
+      "ask": "Do small sums and reminders help you save?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "100 F a day is 3,000 F a month, and about 36,000 F a year."
+        },
+        {
+          "source": "jpal-ipa",
+          "text": "A reminder can help you save: about 6% more in three countries, nothing in others. Try it."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "There are two ways to find money to save: spend less or earn more."
+        }
+      ]
+    },
+    "ways-to-save": {
+      "ask": "Where should I keep my savings: home, tontine or account?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Where to keep your savings? Compare four things: safety, access, fees, interest."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "An animal or a jewel is savings too. But it is hard to sell in an emergency."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Big gains, fast and without risk? No savings product does that."
+        }
+      ]
+    },
+    "savings-groups": {
+      "ask": "How does a tontine or a savings group work?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Before joining a tontine, ask what happens if a member stops paying."
+        },
+        {
+          "source": "care-vsla",
+          "text": "In a savings group, late payments breed mistrust. Agree on the rules from the start."
+        },
+        {
+          "source": "jpal-ipa",
+          "text": "In Mali, between 2008 and 2011, women’s savings rose by 31% in villages where groups were started."
+        }
+      ]
+    },
+    "savings-accounts-in-burkina": {
+      "ask": "What does a savings account earn in Burkina Faso?",
+      "tips": [
+        {
+          "source": "umoa-savings-2014",
+          "text": "40,000 F for a year at 3.5% earns 1,400 F, before tax and fees."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "A savings account? Ask for the rate, the fees, and when you can withdraw."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Told a savings rate? Ask whether it is before or after tax."
+        }
+      ]
+    },
+    "interest-and-time": {
+      "ask": "How does interest make savings grow?",
+      "tips": [
+        {
+          "source": "amf-fr",
+          "text": "Start early, even small: time is the best friend of savings."
+        },
+        {
+          "source": "iefp",
+          "text": "Leave your interest in the account: the next year, it earns too."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Interest is what the bank pays you when you leave your money with it. Ask for the yearly rate."
+        }
+      ]
+    },
+    "rising-prices": {
+      "ask": "What happens to my savings when prices rise?",
+      "tips": [
+        {
+          "source": "ecb",
+          "text": "At 2% a year, prices rise by more than 20% in ten years. Keep it in mind for a long project."
+        },
+        {
+          "source": "banque-de-france",
+          "text": "When prices rise, 50,000 F in a box is still 50,000 F, but it buys less."
+        },
+        {
+          "source": "banque-de-france",
+          "text": "Savings earn 3.5% and prices rise by 5%? You are losing buying power."
+        }
+      ]
+    },
+    "ways-to-fund-a-project": {
+      "ask": "How do I fund a project: save or borrow?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Paying with your savings costs no interest. But keep enough for an emergency."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "30,000 F short? Compare: save 10,000 F for 3 months, or borrow and pay interest."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "An informal lender is quick, but can cost a lot, and nothing protects you from abuse."
+        }
+      ]
+    },
+    "words-of-credit": {
+      "ask": "What do principal, interest, term and guarantee mean in a loan?",
+      "tips": [
+        {
+          "source": "st-pif-2023",
+          "text": "A line in the loan contract is unclear? Do not sign until you understand it."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Something given as a guarantee can be taken if you do not repay. Choose it with care."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "A loan is more than interest. Ask about file fees, insurance and late penalties too."
+        }
+      ]
+    },
+    "what-a-loan-really-costs": {
+      "ask": "How do I work out what a loan really costs?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "100,000 F borrowed, 10 instalments of 10,900 F: the loan costs you 9,000 F."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "A small instalment over a long time can cost more. Look at the total to repay."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "Travel to go and repay is part of the price of the loan. Count it."
+        }
+      ]
+    },
+    "the-legal-ceiling": {
+      "ask": "What is the legal maximum rate for a loan?",
+      "tips": [
+        {
+          "source": "umoa-usury-2025",
+          "text": "In the WAEMU, since June 2026, a bank loan cannot cost more than 14% a year."
+        },
+        {
+          "source": "umoa-usury-2025",
+          "text": "In the WAEMU, since June 2026, a microfinance loan cannot cost more than 24% a year."
+        },
+        {
+          "source": "umoa-microfinance-law",
+          "text": "Told the price of a loan? Ask for the rate per year, in writing."
+        }
+      ]
+    },
+    "how-much-can-you-repay": {
+      "ask": "How much can I repay each month?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "10,000 F left after your expenses? You cannot repay more than that a month."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Add up all your repayments: stay under 30% of your regular income."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Before borrowing, keep some savings: a surprise should not stop your repayments."
+        }
+      ]
+    },
+    "choose-a-lender": {
+      "ask": "How do I compare two lenders before signing?",
+      "tips": [
+        {
+          "source": "st-pif-2023",
+          "text": "“Loan offer for today only”? A serious lender keeps the same terms tomorrow."
+        },
+        {
+          "source": "cerise-sptf",
+          "text": "Before signing a loan, ask what happens if you pay late."
+        },
+        {
+          "source": "bceao",
+          "text": "A group loan? Ask if you will have to pay for a member who does not repay."
+        }
+      ]
+    },
+    "when-debt-becomes-too-much": {
+      "ask": "What do I do when my debts become too heavy?",
+      "tips": [
+        {
+          "source": "dgjep-2018",
+          "text": "Write down all your debts: to whom, how much, and by when."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Cannot pay on time? Tell the lender early and ask to spread the debt."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Borrowing for everyday spending? That is a warning sign."
+        }
+      ]
+    },
+    "your-credit-record": {
+      "ask": "How do I ask for my credit report?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Applying for a loan? Ask if the lender checks your loans elsewhere."
+        },
+        {
+          "source": "creditinfo",
+          "text": "In the WAEMU, you can ask for your own credit report."
+        },
+        {
+          "source": "creditinfo",
+          "text": "A mistake in your credit report? You can dispute it."
+        }
+      ]
+    },
+    "borrow-for-what": {
+      "ask": "What is borrowing useful for?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Borrowing for stock can be worth it if the profit is more than the loan costs and sales cover the repayments."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "A loan for a party earns nothing: it is repaid from other income. Which one?"
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "When asking for a loan, do not inflate your expected sales."
+        }
+      ]
+    },
+    "risks-around-you": {
+      "ask": "Which risks should I plan for with my money?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Write down three risks and what each would cost. The rarest can be the most expensive."
+        },
+        {
+          "source": "fdic-money-smart",
+          "text": "Phone, motorbike, goods: what would you do if one of them were gone tomorrow?"
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Risks are part of life. Pick one, and get ready for it this week."
+        }
+      ]
+    },
+    "ways-to-face-a-risk": {
+      "ask": "How do I prepare for a hard blow?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "200 F a day, 6 days a week: in 10 weeks, you have 12,000 F for a repair."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Save for your own emergencies: family cannot always help."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "For a repair, savings are often enough. For a long illness, think about insurance."
+        }
+      ]
+    },
+    "how-insurance-works": {
+      "ask": "How does insurance work?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Insurance is not savings: if nothing happens, what you paid is not given back."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "In an insurance contract, look for the “exclusions”: that is what is not covered."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Insurance covers only the person named in the contract, not a friend or a relative."
+        }
+      ]
+    },
+    "read-and-use-a-policy": {
+      "ask": "What should I read in an insurance contract before signing?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "An accident covered by your insurance? Report it as soon as you can."
+        },
+        {
+          "source": "cima-code",
+          "text": "A micro-insurer refuses to pay? It must give you the reason in writing."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Insurance has paid? Check that the sum is the one in the contract."
+        }
+      ]
+    },
+    "health-and-social-cover-in-burkina": {
+      "ask": "What social cover exists in Burkina Faso?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Do you have an employer? Ask what you are already covered for."
+        },
+        {
+          "source": "bf-social-security-law-2021",
+          "text": "In Burkina Faso, self-employed people can join the CNSS social security by choice."
+        },
+        {
+          "source": "bf-cnss-rates-decree-2023",
+          "text": "In Burkina Faso, an employee under the CNSS pays 5.5% of their wages towards a pension. Look for it on the payslip."
+        }
+      ]
+    },
+    "spot-a-scam": {
+      "ask": "How do I spot a scam?",
+      "tips": [
+        {
+          "source": "cfpb-ymyg",
+          "text": "Big gains, fast and without risk? That is a sign of a scam."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "A job that asks you to pay first? Beware."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "A friend offers you an investment? Ask where the information comes from, and if they make money on it."
+        }
+      ]
+    },
+    "phone-and-mobile-money-fraud": {
+      "ask": "How do I protect my mobile money account?",
+      "tips": [
+        {
+          "source": "bclcc",
+          "text": "Never give your secret code, even to someone who says they are your operator."
+        },
+        {
+          "source": "bclcc",
+          "text": "A link by SMS in your operator’s name? It may be a trap. Give no code."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "An email from “your bank” asks for your details? A real bank does not do that."
+        }
+      ]
+    },
+    "check-before-you-trust": {
+      "ask": "How do I check that a company is licensed?",
+      "tips": [
+        {
+          "source": "amf-umoa",
+          "text": "A broker offers to invest your money? On the AMF-UMOA list, it must be marked “Agr. valide” (valid licence)."
+        },
+        {
+          "source": "sec-roadmap",
+          "text": "A licence says the company is authorised, not that its investment is good."
+        },
+        {
+          "source": "cima-code",
+          "text": "A micro-insurer must have a licence. Ask for its number in writing."
+        }
+      ]
+    },
+    "complain-and-get-help": {
+      "ask": "How do I complain to a bank or an insurer?",
+      "tips": [
+        {
+          "source": "commission-bancaire",
+          "text": "A complaint to the bank? Ask for a receipt: in the WAEMU, it has one month to answer."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "With a banker or an insurer, you are the customer. You have the right to complain."
+        },
+        {
+          "source": "amf-umoa",
+          "text": "A problem with a stockbroker? Complain in a way that proves the date."
+        }
+      ]
+    },
+    "what-a-bank-does": {
+      "ask": "What does a bank do?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Walking into a bank commits you to nothing. Ask your questions: answering is their job."
+        },
+        {
+          "source": "umoa-banking-law",
+          "text": "Money you deposit must be returned to you, on the agreed terms. Read them."
+        },
+        {
+          "source": "commission-bancaire",
+          "text": "At the end of 2025, Burkina Faso had 16 banks. Compare before opening an account."
+        }
+      ]
+    },
+    "what-microfinance-is": {
+      "ask": "What is a microfinance institution or a savings cooperative?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "A small income? Microfinance institutions are made for small sums."
+        },
+        {
+          "source": "umoa-microfinance-law",
+          "text": "In the WAEMU, a microfinance institution must have a licence. Ask to see it."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "A savings cooperative belongs to its members. Are you a member? Ask how it is run."
+        }
+      ]
+    },
+    "formal-and-informal-finance": {
+      "ask": "What is the difference between a bank, a tontine and keeping money at home?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Write down where your money sleeps: home, tontine, account. Which of them is safe?"
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Leaving money with a friend is easy. But nothing guarantees you get it back."
+        },
+        {
+          "source": "st-pif-2023",
+          "text": "A tontine is organised, but the State does not supervise it. Do not put all your savings there."
+        }
+      ]
+    },
+    "open-an-account": {
+      "ask": "What do I need to open an account?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Before opening an account, ask: what minimum deposit, and what fees?"
+        },
+        {
+          "source": "fdic-msya",
+          "text": "A current account for money that moves, a savings account for money set aside."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Free to open? Ask about the monthly management fees too."
+        }
+      ]
+    },
+    "free-banking-services": {
+      "ask": "Which banking services are free?",
+      "tips": [
+        {
+          "source": "bceao-free-services-2014",
+          "text": "In the WAEMU, your bank owes you one free statement a month. Read it."
+        },
+        {
+          "source": "bceao-free-services-2014",
+          "text": "In the WAEMU, withdrawing from your own bank’s cash machine is free."
+        },
+        {
+          "source": "bceao-free-services-2014",
+          "text": "In the WAEMU, opening or closing a bank account is free. Charged for it? Ask why."
+        }
+      ]
+    },
+    "is-my-money-protected": {
+      "ask": "Is my money protected if the bank fails?",
+      "tips": [
+        {
+          "source": "fgdr-umoa-ceilings-2017",
+          "text": "In the WAEMU, deposits are guaranteed up to 1,400,000 F per licensed bank, 300,000 F per licensed microfinance."
+        },
+        {
+          "source": "fgdr-umoa-circular-2022",
+          "text": "In the WAEMU, the deposit guarantee counts all your accounts in the same bank together."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Money kept at home has no guarantee. Leave only what you need there."
+        }
+      ]
+    },
+    "mobile-money-basics": {
+      "ask": "How do I use mobile money well?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Before typing your code, read the name and the amount."
+        },
+        {
+          "source": "bceao-emoney-2015",
+          "text": "In the WAEMU, money in a mobile wallet earns no interest. To save, compare it with an account."
+        },
+        {
+          "source": "bceao-emoney-2015",
+          "text": "In the WAEMU, every mobile money operation must give a receipt with a number. Keep it."
+        }
+      ]
+    },
+    "send-and-receive-money": {
+      "ask": "How do I send money safely?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "Sending money has two prices: sending and withdrawing. Ask for both."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Cash given to a traveller leaves no proof. Prefer a transfer with a receipt."
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Sending money? Tell the person the exact sum they should receive."
+        }
+      ]
+    },
+    "choose-your-institution": {
+      "ask": "How do I choose my bank or cooperative?",
+      "tips": [
+        {
+          "source": "ilo-ci-2023",
+          "text": "The interest rate is not everything. Look at fees, distance and service too."
+        },
+        {
+          "source": "cfpb-ymyg",
+          "text": "Before choosing a bank, start from your need: keep, receive, pay or send?"
+        },
+        {
+          "source": "ilo-ci-2023",
+          "text": "Bank staff are often salespeople too. Take time to compare."
+        }
+      ]
+    },
+    "your-rights-as-a-client": {
+      "ask": "What are my rights as a bank customer?",
+      "tips": [
+        {
+          "source": "commission-bancaire-complaints-2020",
+          "text": "In the WAEMU, complaining to your bank is free. Keep the receipt."
+        },
+        {
+          "source": "umoa-microfinance-law",
+          "text": "In the WAEMU, a microfinance institution must keep your data confidential, even after you leave."
+        },
+        {
+          "source": "bceao-payment-services-2024",
+          "text": "In the WAEMU, payment service fees must be displayed on the premises. Look for the notice."
+        }
+      ]
+    },
+    "saving-or-investing": {
+      "ask": "When am I ready to invest?",
+      "tips": [
+        {
+          "source": "sec-roadmap",
+          "text": "A debt that costs a lot? Pay it off before investing."
+        },
+        {
+          "source": "brvm",
+          "text": "Invest only money you do not need day to day."
+        },
+        {
+          "source": "sec-investor-gov",
+          "text": "Will you need this money within five years? Avoid risky investments."
+        }
+      ]
+    },
+    "risk-and-return": {
+      "ask": "Why does a high gain mean more risk?",
+      "tips": [
+        {
+          "source": "amf-fr",
+          "text": "A high and guaranteed return does not exist."
+        },
+        {
+          "source": "sec-roadmap",
+          "text": "Any investment can lose. First question: how much can I lose?"
+        },
+        {
+          "source": "amf-umoa",
+          "text": "A robot that multiplies your money? The market authority warned about such platforms in December 2025."
+        }
+      ]
+    },
+    "shares": {
+      "ask": "What is a share?",
+      "tips": [
+        {
+          "source": "amf-umoa",
+          "text": "Buying a share is buying a small part of a company."
+        },
+        {
+          "source": "iefp",
+          "text": "If the company goes bankrupt, its share can fall to zero."
+        },
+        {
+          "source": "amf-fr",
+          "text": "Shares are for the long run: at least ten years, advises the French regulator."
+        }
+      ]
+    },
+    "bonds-and-treasury-securities": {
+      "ask": "What is a bond or a Treasury security?",
+      "tips": [
+        {
+          "source": "amf-umoa",
+          "text": "A bond is a loan you make: you are paid interest, then paid back."
+        },
+        {
+          "source": "umoa-titres",
+          "text": "In the WAEMU, a private person can lend to the State, through a bank or a licensed broker."
+        },
+        {
+          "source": "umoa-titres",
+          "text": "A bond has risks too: if you sell before the end, the price is not known in advance."
+        }
+      ]
+    },
+    "funds": {
+      "ask": "How does an investment fund work?",
+      "tips": [
+        {
+          "source": "amf-umoa",
+          "text": "A fund pools the money of many savers. Read its official document before buying."
+        },
+        {
+          "source": "amf-umoa",
+          "text": "A fund spreads the risk, but its fees can be high. Ask about them first."
+        },
+        {
+          "source": "amf-umoa",
+          "text": "In a fund, you do not choose the securities. Ask where your money goes."
+        }
+      ]
+    },
+    "spread-your-risk": {
+      "ask": "Why spread money across several investments?",
+      "tips": [
+        {
+          "source": "amf-fr",
+          "text": "Do not put all your savings into one investment."
+        },
+        {
+          "source": "amf-fr",
+          "text": "Two companies in the same sector can fall together. Vary the sectors."
+        },
+        {
+          "source": "sec-roadmap",
+          "text": "Spreading your money lowers the risk, but does not protect from every loss."
+        }
+      ]
+    },
+    "the-brvm": {
+      "ask": "How does the BRVM work?",
+      "tips": [
+        {
+          "source": "brvm",
+          "text": "On the BRVM, the regional stock exchange, you can start with just one share."
+        },
+        {
+          "source": "brvm",
+          "text": "On the regional exchange, only a licensed broker, called an SGI, can buy for you."
+        },
+        {
+          "source": "brvm",
+          "text": "On the BRVM, you cannot buy on credit: the money must be there before the order."
+        }
+      ]
+    },
+    "start-from-burkina": {
+      "ask": "How do I start investing from Burkina Faso?",
+      "tips": [
+        {
+          "source": "brvm",
+          "text": "Opening a securities account? Ask for the prices: the broker must give them to you."
+        },
+        {
+          "source": "amf-umoa",
+          "text": "An app to invest with? First check that the company is licensed by the AMF-UMOA."
+        },
+        {
+          "source": "brvm",
+          "text": "For the stock exchange, it all starts with a licensed broker and a securities account."
+        }
+      ]
+    },
+    "what-investing-costs": {
+      "ask": "What fees do you pay when you invest?",
+      "tips": [
+        {
+          "source": "sec-roadmap",
+          "text": "Told there is a 2% fee? Count in francs: on 100,000 F, that is 2,000 F."
+        },
+        {
+          "source": "sec-investor-gov",
+          "text": "Small fees, year after year, end up weighing a lot."
+        },
+        {
+          "source": "amf-fr",
+          "text": "An investment can cost you when buying, when selling and every year. Ask for all three."
+        }
+      ]
+    },
+    "tax-on-investment-income": {
+      "ask": "What tax is paid on dividends and interest?",
+      "tips": [
+        {
+          "source": "brvm",
+          "text": "Do you own shares? Ask your broker for the year’s dividend statement."
+        },
+        {
+          "source": "cgi-bf-2024",
+          "text": "Under Burkina Faso’s 2024 tax code, interest on State bonds is not taxed."
+        },
+        {
+          "source": "cgi-bf-2024",
+          "text": "In Burkina Faso, under the 2024 tax code, a 10,000 F dividend from a local company leaves 8,750 F."
+        }
+      ]
+    },
+    "questions-before-investing": {
+      "ask": "What questions should I ask before investing?",
+      "tips": [
+        {
+          "source": "sec-roadmap",
+          "text": "Being sold an investment? Ask what it costs you, and how the seller is paid."
+        },
+        {
+          "source": "sec-roadmap",
+          "text": "Pushed to invest today? Pressure is a sign of a scam."
+        },
+        {
+          "source": "amf-umoa",
+          "text": "Before signing for an investment, read everything and ask for time to think."
+        }
+      ]
+    },
+    "what-a-portfolio-is": {
+      "ask": "What is an investment portfolio?",
+      "tips": [
+        {
+          "source": "sec-investor-gov",
+          "text": "One investment falls, another rises: look at the whole, not one piece."
+        },
+        {
+          "source": "brvm",
+          "text": "Do you own securities? Your broker gives you a statement every quarter. Read it."
+        },
+        {
+          "source": "sec-roadmap",
+          "text": "Even well spread, your investments can lose value."
+        }
+      ]
+    },
+    "choose-your-mix": {
+      "ask": "How do I spread my investments across my projects?",
+      "tips": [
+        {
+          "source": "sec-investor-gov",
+          "text": "Money you will need soon should stay somewhere safe."
+        },
+        {
+          "source": "sec-investor-gov",
+          "text": "A market is rising fast? That is not a reason to change your investments."
+        },
+        {
+          "source": "amf-fr",
+          "text": "A project less than 3 years away is short term. Keep that money available."
+        }
+      ]
+    },
+    "know-your-risk-profile": {
+      "ask": "How much risk can I bear?",
+      "tips": [
+        {
+          "source": "asic-moneysmart",
+          "text": "If 50,000 F invested fell to 40,000 F tomorrow, what would you do? Answer before investing."
+        },
+        {
+          "source": "mes-questions-dargent",
+          "text": "Before investing, decide how much you are ready to lose."
+        },
+        {
+          "source": "wikifin",
+          "text": "A risk test on a seller’s website may lean towards its own products."
+        }
+      ]
+    },
+    "keep-your-mix-in-balance": {
+      "ask": "When should you rebalance investments?",
+      "tips": [
+        {
+          "source": "sec-investor-gov",
+          "text": "Already investing? Review your mix every six or twelve months."
+        },
+        {
+          "source": "asic-moneysmart",
+          "text": "When your shares rise a lot, your risk rises too. Check your mix."
+        },
+        {
+          "source": "sec-investor-gov",
+          "text": "Before selling one investment to buy another, count the fees and the tax."
+        }
+      ]
+    },
+    "manage-it-yourself-or-delegate": {
+      "ask": "Manage my investments myself or hand them over?",
+      "tips": [
+        {
+          "source": "amf-umoa",
+          "text": "Handing your investments to a professional? Read the mandate before signing."
+        },
+        {
+          "source": "sec-roadmap",
+          "text": "Ask your financial adviser how they are paid."
+        },
+        {
+          "source": "amf-umoa",
+          "text": "Managing your own investments means seeing everything, but also risking a bad decision."
+        }
+      ]
+    },
+    "invest-regularly": {
+      "ask": "Why invest the same sum regularly?",
+      "tips": [
+        {
+          "source": "wikifin",
+          "text": "Investing the same sum at regular dates lowers the risk of buying everything at a bad time."
+        },
+        {
+          "source": "amf-fr",
+          "text": "At 5% a year, a sum grows about 4 times in 30 years. Nothing is guaranteed, but time helps."
+        },
+        {
+          "source": "jpal-ipa",
+          "text": "In Afghanistan, employees signed up by default saved more often. Does your bank offer automatic saving?"
+        }
+      ]
+    },
+    "measure-your-return": {
+      "ask": "How do I work out what my investment really earned?",
+      "tips": [
+        {
+          "source": "mes-questions-dargent",
+          "text": "Look at a return after fees and tax. Ask for the net."
+        },
+        {
+          "source": "banque-de-france",
+          "text": "You earn 4% and prices rise by 3%? Your real gain is about 1%."
+        },
+        {
+          "source": "amf-fr",
+          "text": "In an example from the French regulator, 5% a year leaves only 1.7% after fees."
+        }
+      ]
+    },
+    "know-what-you-own-and-owe": {
+      "ask": "How do I work out what I really own, debts included?",
+      "tips": [
+        {
+          "source": "sec-investor-gov",
+          "text": "What you own, minus what you owe: do this sum once a year."
+        },
+        {
+          "source": "sec-investor-gov",
+          "text": "345,000 F owned and 130,000 F owed makes 215,000 F truly yours. What about you?"
+        },
+        {
+          "source": "sec-investor-gov",
+          "text": "You owe more than you own? Do not lose heart: a plan helps you climb back."
+        }
+      ]
+    },
+    "taxes-in-plain-words": {
+      "ask": "How does income tax on pay work in Burkina Faso?",
+      "tips": [
+        {
+          "source": "cgi-bf",
+          "text": "In Burkina Faso, the employer withholds income tax every month. Look for the IUTS line."
+        },
+        {
+          "source": "vie-publique",
+          "text": "Tax is compulsory: it pays for public services."
+        },
+        {
+          "source": "vie-publique",
+          "text": "A social contribution is not a tax: it gives you a right. Ask which one."
+        }
+      ]
+    },
+    "retirement-in-burkina": {
+      "ask": "How does retirement work in Burkina Faso?",
+      "tips": [
+        {
+          "source": "bf-law-004-2021",
+          "text": "In Burkina Faso, a CNSS pension takes at least 15 years of contributions. Count yours."
+        },
+        {
+          "source": "bf-decree-2023-0129",
+          "text": "In Burkina Faso, on 100,000 F of pay, 5,500 F goes to your pension and the employer adds 8,500 F."
+        },
+        {
+          "source": "bf-decree-2023-0132",
+          "text": "In Burkina Faso, employees retire between 56 and 63 depending on the job."
+        }
+      ]
+    },
+    "make-your-activity-official": {
+      "ask": "How do I register a small business in Burkina Faso?",
+      "tips": [
+        {
+          "source": "mebf-cefore",
+          "text": "In Burkina Faso, registering a one-person business costs 46,000 F at the counter (June 2026). Check today’s price."
+        },
+        {
+          "source": "mebf-cefore",
+          "text": "Burkina Faso’s Maison de l’Entreprise offers two free courses on starting and running a business."
+        },
+        {
+          "source": "cgi-bf",
+          "text": "In Burkina Faso (2024 tax code), self-employed people selling under 15 million F a year pay a single contribution."
+        }
+      ]
+    }
+  }
+}

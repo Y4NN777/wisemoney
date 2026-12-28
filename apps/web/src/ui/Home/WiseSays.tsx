@@ -1,13 +1,13 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { selectDashboardAlerts, type DashboardAlert } from "@/analytics/dashboard.ts";
 import { hasWebAuthnUnlock, isWebAuthnAvailable } from "@/crypto/keyManagement.ts";
 import type { FinancialStateSnapshot } from "@/domain/financialState.ts";
-import { hideTipToday, isTipHidden, TIP_PUBLISHERS, tipOfTheDay } from "@/literacy/tips.ts";
+import { hideTipToday, isTipHidden, loadTips, nextTip, openingTip } from "@/literacy/tips.ts";
 import HareHead from "@/mascot/HareHead.tsx";
 import type { HareMood } from "@/mascot/hareRig.ts";
 import { formatMoney } from "@/money/money.ts";
@@ -18,7 +18,10 @@ import { homeNudge } from "./homeNudge.ts";
 import { selectWiseMessage, type WiseMessage } from "./wiseMessage.ts";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
-type Words = { text: string; source?: string; action: string; link: Pick<LinkProps, "to" | "search">; mood: HareMood; urgent?: boolean; onHide?: () => void };
+type Words = { text: string; source?: string; action: string; link: Pick<LinkProps, "to" | "search">; mood: HareMood; urgent?: boolean; onHide?: () => void; onNext?: () => void };
+
+/** The tip on screen, kept until the space is locked: coming back to Home does not change it. */
+const SHOWN_TIP_KEY = ["shown-tip"];
 
 function alertWords(alert: DashboardAlert, snapshot: FinancialStateSnapshot, t: Translate): Pick<Words, "text" | "action" | "link"> {
   if (alert.kind === "missing_fx") {
@@ -51,6 +54,8 @@ type WiseSaysProps = {
 /** Wise says one thing it worked out on the device, and where to act on it. Touching its head opens WiseLearn. */
 export default function WiseSays({ snapshot, attentionRevision, onAttentionChange }: WiseSaysProps) {
   const { t, i18n } = useTranslation();
+  const locale = i18n.language.toLowerCase().startsWith("fr") ? "fr" : "en";
+  const queryClient = useQueryClient();
   const [tipHidden, setTipHidden] = useState(() => isTipHidden(new Date()));
   const [offerDismissed, setOfferDismissed] = useState(false);
   const deviceUnlockQuery = useQuery({ queryKey: DEVICE_UNLOCK_QUERY_KEY, queryFn: hasWebAuthnUnlock });
@@ -64,7 +69,16 @@ export default function WiseSays({ snapshot, attentionRevision, onAttentionChang
     tipHidden,
   });
 
-  const wordsOf = (said: WiseMessage): Words => {
+  const saysTip = message?.kind === "tip";
+  // The tips ship with the app: they are read offline too.
+  const tipsQuery = useQuery({ queryKey: ["tips", locale], queryFn: () => loadTips(locale), enabled: saysTip, staleTime: Infinity, networkMode: "always" });
+  const tips = tipsQuery.data;
+  const shownTipQuery = useQuery({
+    queryKey: SHOWN_TIP_KEY, queryFn: () => openingTip(tips ?? [], snapshot, new Date()), enabled: saysTip && tips != null,
+    staleTime: Infinity, gcTime: Infinity, networkMode: "always",
+  });
+
+  const wordsOf = (said: WiseMessage): Words | null => {
     switch (said.kind) {
       case "due": {
         const text = t(said.overdue ? "dashboard.nudge.overdue" : "dashboard.nudge.due", { label: said.label });
@@ -94,10 +108,11 @@ export default function WiseSays({ snapshot, attentionRevision, onAttentionChang
           onHide: () => { dismissDeviceUnlockOffer(); setOfferDismissed(true); },
         };
       case "tip": {
-        const locale = i18n.language.toLowerCase().startsWith("fr") ? "fr" : "en";
-        const tip = tipOfTheDay(snapshot, new Date());
+        const tip = tips?.[shownTipQuery.data ?? -1];
+        if (tips == null || tip == null) return null;
         return {
-          text: tip.text[locale], source: t("dashboard.tip.source", { source: TIP_PUBLISHERS[tip.source][locale] }), action: t("dashboard.tip.more"), link: { to: "/learn", search: { tip: tip.id } }, mood: "think",
+          text: tip.text, source: t("dashboard.tip.source", { source: tip.publisher }), action: t("dashboard.tip.more"), link: { to: "/learn", search: { tip: tip.lesson } }, mood: "think",
+          onNext: () => { queryClient.setQueryData(SHOWN_TIP_KEY, nextTip(tips)); },
           onHide: () => { hideTipToday(new Date()); setTipHidden(true); },
         };
       }
@@ -115,9 +130,12 @@ export default function WiseSays({ snapshot, attentionRevision, onAttentionChang
       {words != null && (
         <div className={`flex min-w-0 flex-1 items-start rounded-2xl rounded-tl-sm pl-4 ${words.urgent === true ? "bg-attention-wash text-attention" : "border-2 border-border bg-card"} ${words.onHide == null ? "pr-4" : ""}`}>
           <div className="min-w-0 flex-1 pt-3.5">
-            <p className="break-words text-[1.0625rem] font-semibold leading-snug">{words.text}</p>
+            <p aria-live={words.onNext == null ? undefined : "polite"} className="break-words text-[1.0625rem] font-semibold leading-snug">{words.text}</p>
             {words.source != null && <p className="mt-1 text-sm text-muted-foreground">{words.source}</p>}
-            <Link {...words.link} className={`inline-flex min-h-11 items-center font-semibold underline underline-offset-4 ${words.urgent === true ? "" : "text-ocean-dark"}`}>{words.action}</Link>
+            <div className={`flex flex-wrap gap-x-5 ${words.onHide == null ? "" : "-mr-9"}`}>
+              <Link {...words.link} className={`inline-flex min-h-11 items-center font-semibold underline underline-offset-4 ${words.urgent === true ? "" : "text-ocean-dark"}`}>{words.action}</Link>
+              {words.onNext != null && <button type="button" onClick={words.onNext} className="inline-flex min-h-11 items-center font-semibold text-ocean-dark underline underline-offset-4">{t("dashboard.tip.another")}</button>}
+            </div>
           </div>
           {words.onHide != null && (
             <button type="button" onClick={words.onHide} aria-label={t(message?.kind === "tip" ? "dashboard.tip.hide" : "dashboard.attention.dismiss")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
