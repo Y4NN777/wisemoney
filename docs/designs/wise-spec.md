@@ -27,6 +27,29 @@ Four rules hold everywhere:
 3. **Networks estimate, rules decide.** A network never chooses what is said.
 4. **He never acts alone.** He saves nothing and moves no money without a tap.
 
+## 1b. What already exists, and what Wise does with it
+
+Wise is not a new idea beside the product: the SRS asked for most of it in June. Until now those requirements were met only
+for people who bring their own provider key, so almost nobody has them.
+
+| Already decided or built | Where | With Wise |
+| --- | --- | --- |
+| Concrete recommended actions, budget adjustments | SRS FR-AI-03 | the plans of section 6 |
+| Risks: overspending, budget running out, shortfall | FR-AI-04, `DashboardAlert` in `analytics/dashboard.ts` | situations 3 and 4; the same subject is never shown twice |
+| End-of-month balance, date a budget runs out | FR-AI-05, FR-AI-06 | data 3 and 4 |
+| Spending habits and patterns | FR-AI-08, FR-AI-09 | data 1, 2 and 6 |
+| What-if simulation | FR-AI-07, **after the MVP** | not built |
+| Monthly summary | FR-AI-02 | not in this version |
+| Answers that use the person's own data | FR-LRN-02, own key only (ADR-0013, point 3) | "Chez vous", computed on the phone, for everyone. The Assistant keeps the own-key path |
+| A lesson at the right moment | FR-LRN-03, `literacy/tips.ts` | "Pourquoi ?" on a situation |
+| Learner progress kept on the phone | FR-LRN-04, after the MVP; `tutor-knowledge-proposal.md` section 11 | only the lessons seen |
+| One message chosen by priority | `ui/Home/homeNudge.ts` | extended, not replaced |
+| When not to bother someone | `src/coach/`: one per session, two a week, 14 days of silence after three refusals | same limits for situations 7 to 10; the coach explains the app, Wise the money, and they never speak together |
+| Usual purchases, usual category | `domain/frequentPurchases.ts`, `domain/categorySuggestion.ts` | the calculations behind 1 |
+| Category model taught by a large one | ADR-0015, accepted, waiting for its dataset | better categories, so better lessons; not a condition |
+| Words and corrections of the person | ADR-0018, proposed | the voice specification, step 4 |
+| Daily push without financial data | ADR-0016, proposed | not used by Wise in this version |
+
 ## 2. The seven data
 
 All seven feed the learning. Whether a network or a calculation answers each question is a separate
@@ -244,21 +267,53 @@ server.** INV-EGR-04 and the closed schema of `api/learn` do not change.
 - The person may type a figure themselves; it then goes with the question, as the consent notice says.
 - Google receives the question, so it can guess the subject.
 
-### Web search
+### Web search: what exists
 
-It exists: `LITERACY_WEB_SEARCH=on` gives Gemma Google Search, and the answer names its sites. Its role is
-**current facts** (fees, rates, rules, prices), never the person's situation. What is added:
+`LITERACY_WEB_SEARCH=on` gives Gemma Google Search (ADR-0013, on in production). The answer names its sites, and "official"
+is kept for official sites. Nothing is added to it here. **Wise never computes from a figure found on the web.**
 
-- the lessons first, the web for what they do not hold or what changes;
-- official sites before press, and the date of the page when it is known;
-- **Wise never computes from a figure found on the web.** His plans use the log only.
+- **Cost today: none.** Gemma is served free only on the Gemini API, and the key has no paid tier for it. Google's pages
+  disagree on whether search is allowed with Gemma, so it may be withdrawn; the gateway then answers from the lessons.
+- **Cost if we moved to a paid Gemini model:** search is reported at 14 dollars per 1,000 queries after 5,000 free a month
+  (third-party pages, to be read on Google's own before any decision). Search would then be limited to questions about
+  a current fee, rate or rule.
 
-### WiseLearn must answer first
+### Limits per person: what exists
 
-On 2026-12-28, 6 of 7 questions sent to production came back 503. The gateway hides the provider's reason, so the
-cause is not known. Before this section is built: log the provider's status without the question, then choose between
-longer waits, a second model, or a paid quota. **Done when 49 of 50 questions spread over a day are answered.** When it
-does not answer, "Pourquoi ?" shows the plan and a short text of the lesson, kept on the phone.
+`src/help/localAdmission.ts`: 20 units a day per phone, shared by WiseLearn and WiseHelp; a question costs 1, a picture
+2; one at a time; a failed question is given back; reset at midnight UTC. "Pourquoi ?" uses the same allowance; "Chez vous"
+uses none.
+
+This limit lives on the phone. The gateways themselves have no limit and accept a request without an `Origin`, so a script
+can call them directly. Harmless while the service is free; **a limit on the server is needed before anything paid is
+plugged in.**
+
+### Why WiseLearn does not always answer
+
+Measured in production on 2026-12-28, with general questions:
+
+| | Answered |
+| --- | --- |
+| WiseLearn, 10:48 to 11:03 UTC | 3 of 19 |
+| WiseHelp, 11:00 to 11:03 UTC | 2 of 6 |
+
+- **Not the daily limit:** these requests did not go through a phone.
+- **Not the web search:** WiseHelp has none and fails too.
+- **Probably not one key's quota:** the two use separate keys, meant to be in separate Google projects, and do not fail together.
+- What they share is the model, `gemma-4-26b-a4b-it` on Google's free service. The likely cause is that this service
+  refuses requests at busy times. It is not proven: the gateways drop Google's error code.
+- Each question is tried three times in about one second, too fast for a busy service.
+
+SRS FR-AIORCH-05 already asks for a second provider when the first fails. Neither gateway has one.
+
+1. Record Google's error code, without the question.
+2. Space the retries over about ten seconds.
+3. Fall back to a second host of the same model. **This needs a decision:** ADR-0013 rejected OpenRouter because it adds a third
+   party and a price. Price noted then: 0.0675 dollar per million tokens in, 0.225 out, so roughly half a dollar per 1,000
+   questions of 5,000 tokens in and 800 out.
+4. When nothing answers, "Pourquoi ?" shows the plan and a short text kept on the phone.
+
+**Done when 49 of 50 questions spread over a day are answered.**
 
 ## 8. What is expected
 
