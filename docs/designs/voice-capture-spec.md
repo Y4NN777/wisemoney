@@ -33,8 +33,8 @@ of Whisper small, which stays as the comparison.
 - **Why teaching it should work.** Researchers in Togo taught Whisper small on 8 hours of accented French: word errors on Togolese
   French went from 50 % to 10 %. Another model, and a test set that is not described: this encourages and does not prove.
   (https://aclanthology.org/2026.africanlp-main.28)
-- **A limit to check first.** The French pack is published only as weights expanded from the compressed ones. Its scripts accept them
-  (`--partial-init`) but start some training parts from zero.
+- **To check first.** The French pack does not train with the published scripts as they are: a small change is needed, read in their code
+  and not run yet. One short training is tried before anyone is recorded.
 - **To learn from:** the data sheet of
   [wise-intelligence](https://github.com/Y4NN777/wise-intelligence/blob/main/docs/voice/data.md). No open set found has Burkina Faso or amounts of money, so our own
   recordings are needed.
@@ -66,15 +66,15 @@ On real recordings of real people, whose voices were never used to teach the mod
 
 ## Order
 
+The steps that make the models are in the [plan of wise-intelligence](https://github.com/Y4NN777/wise-intelligence/blob/main/docs/voice/plan.md): one short training and
+a trial on phones come before any recording. For the app, two remain:
+
 | Step | Content | Done when |
 | --- | --- | --- |
-| 1 | TinyASR and Whisper small, as published, on a judging set of our own, drawn from African Accented French: its test part repeats people and sentences of its training part | word errors of both, before any teaching |
-| 2 | TinyASR on a cheap phone and on an iPhone | time and memory measured; if too slow, this design is discussed again |
-| 3 | Recordings from volunteers in Burkina Faso, with their written consent | a set to teach and a separate set to judge, no speaker in both |
-| 4 | The two models | the targets above, on the judging set |
-| 5 | In the app, in place of Whisper tiny and the rules | the same recordings give the same result in the app |
+| 1 | The models are delivered | the targets above, on recordings from Burkina Faso |
+| 2 | In the app, in place of Whisper tiny and the rules | the same recordings give the same result in the app |
 
-ADR-0014 names Whisper tiny and a test of five phrases: it is amended before step 5.
+ADR-0014 names Whisper tiny and a test of five phrases: it is amended before step 2.
 
 ## Limits
 

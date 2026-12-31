@@ -8,7 +8,9 @@
 | Source   | Y4NN 2026-10-16 ("need more intelligence and determinism with a lightweight layer of AI… resilient working feature, not prototype"); research below; ADR-0014 point 5; CONTRACT INV-EGR-01/02 |
 | Binds    | `apps/web/src/capture/`; `apps/web/src/ui/CaptureSheet`; `tools/categorize/`; help topic `transactions` |
 
-> **Note, 2026-12-31.** `tools/categorize/` now lives in [wise-intelligence](https://github.com/Y4NN777/wise-intelligence), folder `category/`. The decision does not change.
+> **Note, 2026-12-31.** `tools/categorize/` now lives in [wise-intelligence](https://github.com/Y4NN777/wise-intelligence), folder `category/`. The decision does not change. Two points differ from it and
+> wait for Y4NN: the sentences come from Gemini and not Gemma, and Google's terms on what its service returns are to be judged before more
+> are written. The test set written by people does not exist yet.
 
 ## Context
 

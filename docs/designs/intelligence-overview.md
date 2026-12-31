@@ -11,7 +11,7 @@ WiseMoney helps people understand their money and decide better. Wise is the men
 
 1. **It starts with what the person notes,** above all by voice. If the app understands wrongly, all that follows is wrong.
 2. **From this, Wise learns,** on the phone, with seven data. Simple calculations answer first. When his model does better, the
-   person activates it.
+   person activates it. It has not proven it yet, so the calculations stay.
 3. **Knowing the person, Wise advises.** He sees a problem coming and proposes one concrete thing to do.
 4. **When the person wants to understand, WiseLearn explains.** Wise knows the person, WiseLearn knows finance. They meet on the
    phone's screen.
@@ -37,7 +37,7 @@ Each part is designed, built and tested alone. This page says only how they conn
 
 | Project | What it holds | What it gives the other |
 | --- | --- | --- |
-| **WiseMoney** | the app, and all that runs on the phone | nothing: no user data goes to the other |
+| **WiseMoney** | the app, and all that runs on the phone | no user data is kept there or used to teach. Once the knowledge base is connected, a question typed in WiseLearn passes through it, unsaved |
 | [**wise-intelligence**](https://github.com/Y4NN777/wise-intelligence) | notebooks, training data, the voice, extraction and category models, the tests on invented people, the knowledge base | finished models with their measures, and an address to search the base |
 
 Decided by Y4NN on 2026-12-28; the category and forecast tools moved there on 2026-12-31. Wise's own training stays in WiseMoney: it

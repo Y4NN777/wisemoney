@@ -46,7 +46,7 @@ matter, below.
 | 6 | Unusual spending | the person's answer | a funeral is not a habit | A, B, C: left out of the lessons |
 | 7 | Forgotten day | days without entry, the person's answer | an empty day is not a day at 0 F | A, B, C: left out of the lessons |
 
-The effect of 7 is measured. The effect of 4, 5 and 6 is not: the invented people of wise-intelligence
+The effect of 7 was measured once, with a code that was not kept. The effect of 4, 5 and 6 is not: the invented people of wise-intelligence
 spend without looking at their income or their budgets.
 
 ## The daily table
@@ -91,11 +91,14 @@ learned in milliseconds on a computer. It stays an option if a cheap phone is to
 
 | Network | Answers | The calculation it must beat |
 | --- | --- | --- |
-| A | which category next, at this moment | how often each category is noted at this time of day |
-| B | will this category be bought this day | its share of the last 56 days, by weekday |
-| C | how much is spent this day | the mean of the last 28 known days |
+| A | which category next, at this moment | how often each category is noted near this hour, weekend or not, and how seldom it comes twice a day |
+| B | will this category be bought this day | its share of the last 56 days, by weekday and overall |
+| C | how much is spent this day | the mean of the last 28 known days, and the mean by weekday |
 
-Budget (4) is foreseen with B and arithmetic. Income (5), unusual weeks (6) and forgotten days (7) are answered
+**No network has proven itself against these calculations** (measured on 2026-12-31): at best A was ready for one person in four, C for
+nobody. The calculations answer; the networks stay an idea to prove.
+
+Budget (4) is foreseen from the calculation of B and arithmetic. Income (5), unusual weeks (6) and forgotten days (7) are answered
 by a calculation, because the network did not beat it.
 
 ## Training
@@ -113,7 +116,8 @@ by a calculation, because the network did not beat it.
 
 1. Each week, the network and the calculation answer for the week that has just closed, from what was
    written before it began. Then the week becomes a lesson.
-2. **Ready:** at least 6 weeks graded, and a lead over the last 16 weeks 2.5 standard errors above zero.
+2. **Ready:** at least 6 weeks graded, and a lead over the last 16 weeks 3.5 standard errors above zero, over each
+   calculation. At 2.5, 8.5 % of networks without merit passed within 26 weeks, because the exam is looked at every week.
 3. **The person activates it.** Until then, the calculation answers.
 4. **Falling back:** when the lead over the last 16 weeks is gone, the calculation answers again and the screen
    says so.
@@ -122,8 +126,9 @@ by a calculation, because the network did not beat it.
 ## The range
 
 The balance at the horizon is shown as a middle and a range. It is replayed 200 times from the person's own
-days, with a seed taken from the date. Target: the truth falls inside 80 times out of 100. Today it is 67 for
-people paid monthly and 75 weekly, so the range is widened from the past misses of the same person before
+days, with a seed taken from the date. Target: the truth falls inside 80 times out of 100. A first measure gave 67 for
+people paid monthly and 75 weekly; its code was not kept, so it is measured again. The range
+is widened from the past misses of the same person before
 it is shown.
 
 ## Where it appears
@@ -134,19 +139,20 @@ Settings › Wise: each network (learning, ready, active), the labels given, "Ou
 
 | | Target | Today, on invented people |
 | --- | --- | --- |
-| Same log, same Wise | identical in Chromium, Firefox and WebKit | identical, 50 out of 50, on one machine |
-| A: ready at 26 weeks, for those who note everything | at least 90 % | 100 % |
-| B | at least 50 % | 60 % |
-| C | at least 50 % | 50 % |
-| No habits: ready by mistake | under 5 % | A 0 %, B 18 %, C 5 % |
-| Range holds the truth | 75 to 85 % | 67 % monthly, 75 % weekly |
-| Shortages announced by C, at equal false alarms | at least as many as the calculation | not compared at equal false alarms; 52 against 77 as measured |
-| Training on a year | under 1 s on a low-end phone | 7 ms for C alone, on a computer |
+| Same log, same Wise | identical in Chromium, Firefox and WebKit | not measured in the three |
+| A: ready at least once in 26 weeks, for those who note everything | at least 90 % | 19 and 14 % |
+| B | at least 50 % | 12 and 8 % |
+| C | at least 50 % | 0 and 0 % |
+| No habits: ready by mistake | under 5 % | 0 % for the three |
+| Range holds the truth | 75 to 85 % | to measure again |
+| Shortages announced by C, at equal false alarms | at least as many as the calculation | to measure again |
+| Training on a year | under 1 s on a low-end phone | to measure |
 
-- The figures for A, B and C come from networks taught week after week. Training from the start each time
-  is a different regime, so **they are measured again** before being relied on.
-- **B does not meet its target for people without habits.** It stays off until it does.
-- **C does not announce shortages** until its line above is met. The calculation does it meanwhile.
+- Two groups of 200 invented people; the exam and its table are in
+  [wise-intelligence](https://github.com/Y4NN777/wise-intelligence/blob/main/docs/forecast/data-and-measures.md). An earlier page gave 100, 60 and 50 %: the opponents were too weak,
+  and B could read the week it was graded on.
+- **None of the three is built** until it meets its target. C is the furthest: a mean by weekday does better.
+- These networks were taught week after week. Training from the start each time is another regime, to be measured too.
 - Invented people compare choices; they prove nothing about real ones. The protection is the exam each
   person's own Wise must pass on their own data.
 

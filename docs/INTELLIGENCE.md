@@ -41,7 +41,8 @@ The browser's cloud recognition is excluded, because a spoken expense is vault d
 State of C: built, tested and pinned (`apps/web/src/voice/pack/`), but **switched off**
 (`PACK_OFFERED = false` in `packFiles.ts`). It scored 1 of 5 phrases against the 4 needed, but on
 **synthetic** speech, which is not evidence about real voices. The real-phone test in
-`docs/plans/2026-10-w3-voice-real-phone-test.md` decides its fate.
+`docs/plans/2026-10-w3-voice-real-phone-test.md` decides its fate. Since 2026-12-31 the model meant to replace it is TinyASR, taught on French as it is
+spoken here (`docs/designs/voice-capture-spec.md`): not built.
 
 Known limits: iPhone home-screen apps expose the speech API but never transcribe (WebKit bug
 225298), so the in-app microphone is hidden there and engine B is the only route. Android Chrome
@@ -69,7 +70,7 @@ floors that go with them.
 1. **Today:** the category the user already chose for the same note (from history), marked
    "Suggested".
 2. **Designed, not built (ADR-0015):** a small on-device classifier distilled from a large model.
-   Gemma labels a generated dataset at build time; a Model2Vec student restricted to our vocabulary
+   Larger models write and label a dataset at build time; a Model2Vec student restricted to our vocabulary
    (estimated 2 to 4 MB in int8) runs as a table lookup. It waits on the dataset run and the
    labelling rules in `category/labelingGuide.mjs` of [wise-intelligence](https://github.com/Y4NN777/wise-intelligence).
 
