@@ -38,13 +38,13 @@ Each part is designed, built and tested alone. This page says only how they conn
 | Project | What it holds | What it gives the other |
 | --- | --- | --- |
 | **WiseMoney** | the app, and all that runs on the phone | nothing: no user data goes to the other |
-| **WiseMoney Intelligence** (working name) | notebooks, training data, the voice and extraction models, the knowledge base | finished models with their measures, and an address to search the base |
+| [**wise-intelligence**](https://github.com/Y4NN777/wise-intelligence) | notebooks, training data, the voice and extraction models, the knowledge base | finished models with their measures, and an address to search the base |
 
 Decided by Y4NN on 2026-12-28. Wise's own training stays in WiseMoney: it happens on each person's phone.
 
 ## Still to decide
 
-- WiseMoney Intelligence: its final name, whether it is public, and whether the category model (ADR-0015) and the invented people of
+- wise-intelligence, public since 2026-12-31: its licence, and whether the category model (ADR-0015) and the invented people of
   `tools/forecast/` move there.
 - Which advice Wise gives (part 3).
 - What synchronisation is for, and which database the edge uses: Postgres as today, or SQLite (part 6).

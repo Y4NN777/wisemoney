@@ -15,7 +15,7 @@
 
 - Voice must work, with very few errors.
 - It is a transcription, from which the essential is taken, and what can be filled is filled.
-- The models are made in a separate project, WiseMoney Intelligence (working name).
+- The models are made in a separate project, [wise-intelligence](https://github.com/Y4NN777/wise-intelligence).
 
 ```
 voice → transcription → the essential → check of the amount → fields → the person taps "Ajouter"
@@ -35,7 +35,8 @@ of Whisper small, which stays as the comparison.
   (https://aclanthology.org/2026.africanlp-main.28)
 - **A limit to check first.** The French pack is published only as weights expanded from the compressed ones. Its scripts accept them
   (`--partial-init`) but start some training parts from zero.
-- **To learn from:** `docs/research/2026-12-31-french-voice-data.md`. No open set found has Burkina Faso or amounts of money, so our own
+- **To learn from:** the data sheet of
+  [wise-intelligence](https://github.com/Y4NN777/wise-intelligence/blob/main/docs/voice/data.md). No open set found has Burkina Faso or amounts of money, so our own
   recordings are needed.
 - **Without it,** the keyboard microphone and typing stay. Both go through steps 2 and 3 as well.
 
