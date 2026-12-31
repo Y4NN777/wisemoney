@@ -4,7 +4,7 @@
 | -------- | ----- |
 | Date     | 2026-12-28 |
 | Diátaxis | Reference |
-| Status   | Design accepted by Y4NN on 2026-12-28. Speed on a cheap phone is to be measured before any other work |
+| Status   | Design accepted by Y4NN on 2026-12-28, model changed on 2026-12-31. Speed on a cheap phone is to be measured before any other work |
 | Owner    | Y4NN |
 | Part of  | `intelligence-overview.md` |
 | Rests on | ADR-0014 (on the device only), ADR-0017 (kind of movement), ADR-0018 (words of the person) |
@@ -23,14 +23,20 @@ voice → transcription → the essential → check of the amount → fields →
 
 ## 1. Transcription: a model that knows our accents
 
-Whisper small, taught on French as it is spoken here, running on the phone.
+TinyASR, published by Telegram, taught on French as it is spoken here, running on the phone. Chosen by Y4NN on 2026-12-31 in place
+of Whisper small, which stays as the comparison.
 
-- **Why it should work.** Researchers in Togo taught the same model on 8 hours of French spoken in Togo: word errors went from about
-  50 % to 10 %. Their test set is not described, so this encourages and does not prove.
+- **Why this one.** The French pack weighs 31 MiB, against about 250 MB for Whisper small. It runs in a browser, its training scripts are
+  published, and it is under Apache 2.0. (https://huggingface.co/TelegramMessenger/TinyASR)
+- **What its publisher measures in French:** 8.8 % of wrong words on FLEURS, 13.6 % on Common Voice 17. Nothing on West African French, and
+  nothing on a cheap phone.
+- **Why teaching it should work.** Researchers in Togo taught Whisper small on 8 hours of accented French: word errors on Togolese
+  French went from 50 % to 10 %. Another model, and a test set that is not described: this encourages and does not prove.
   (https://aclanthology.org/2026.africanlp-main.28)
-- **To learn from:** the African Accented French corpus, about 22 hours from Cameroon, Chad, Congo, Gabon and Niger, Apache 2.0
-  (https://www.openslr.org/57/), then our own recordings from Burkina Faso, which it lacks.
-- **Size:** about 250 MB, downloaded once, only if the person wants it.
+- **A limit to check first.** The French pack is published only as weights expanded from the compressed ones. Its scripts accept them
+  (`--partial-init`) but start some training parts from zero.
+- **To learn from:** `docs/research/2026-12-31-french-voice-data.md`. No open set found has Burkina Faso or amounts of money, so our own
+  recordings are needed.
 - **Without it,** the keyboard microphone and typing stay. Both go through steps 2 and 3 as well.
 
 ## 2. The essential: a small model instead of rules
@@ -61,12 +67,13 @@ On real recordings of real people, whose voices were never used to teach the mod
 
 | Step | Content | Done when |
 | --- | --- | --- |
-| 1 | Whisper small, as published, on a cheap phone and on an iPhone | time and memory measured; if too slow, this design is discussed again |
-| 2 | Recordings from volunteers in Burkina Faso, with their written consent | a set to teach and a separate set to judge, no speaker in both |
-| 3 | The two models | the targets above, on the judging set |
-| 4 | In the app, in place of Whisper tiny and the rules | the same recordings give the same result in the app |
+| 1 | TinyASR and Whisper small, as published, on the test part of African Accented French | word errors of both, before any teaching |
+| 2 | TinyASR on a cheap phone and on an iPhone | time and memory measured; if too slow, this design is discussed again |
+| 3 | Recordings from volunteers in Burkina Faso, with their written consent | a set to teach and a separate set to judge, no speaker in both |
+| 4 | The two models | the targets above, on the judging set |
+| 5 | In the app, in place of Whisper tiny and the rules | the same recordings give the same result in the app |
 
-ADR-0014 names Whisper tiny and a test of five phrases: it is amended before step 4.
+ADR-0014 names Whisper tiny and a test of five phrases: it is amended before step 5.
 
 ## Limits
 
