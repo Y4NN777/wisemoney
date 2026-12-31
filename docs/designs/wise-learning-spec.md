@@ -7,7 +7,7 @@
 | Status   | Proposed, to be accepted by Y4NN before any code |
 | Owner    | Y4NN |
 | Part of  | `intelligence-overview.md` |
-| Rests on | `personal-forecast-data.md` (what was measured), CONTRACT INV-EVT-01/02, INV-EGR-01/02 |
+| Rests on | [`data-and-measures.md`](https://github.com/Y4NN777/wise-intelligence/blob/main/docs/forecast/data-and-measures.md) (what was measured, in wise-intelligence), CONTRACT INV-EVT-01/02, INV-EGR-01/02 |
 
 This part turns what the person notes into estimates. It chooses nothing and says nothing: that is `wise-advice-spec.md`.
 
@@ -46,7 +46,7 @@ matter, below.
 | 6 | Unusual spending | the person's answer | a funeral is not a habit | A, B, C: left out of the lessons |
 | 7 | Forgotten day | days without entry, the person's answer | an empty day is not a day at 0 F | A, B, C: left out of the lessons |
 
-The effect of 7 is measured. The effect of 4, 5 and 6 is not: the invented people of `tools/forecast/`
+The effect of 7 is measured. The effect of 4, 5 and 6 is not: the invented people of wise-intelligence
 spend without looking at their income or their budgets.
 
 ## The daily table

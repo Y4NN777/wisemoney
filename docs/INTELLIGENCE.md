@@ -71,7 +71,7 @@ floors that go with them.
 2. **Designed, not built (ADR-0015):** a small on-device classifier distilled from a large model.
    Gemma labels a generated dataset at build time; a Model2Vec student restricted to our vocabulary
    (estimated 2 to 4 MB in int8) runs as a table lookup. It waits on the dataset run and the
-   labelling rules in `tools/categorize/labelingGuide.mjs`.
+   labelling rules in `category/labelingGuide.mjs` of [wise-intelligence](https://github.com/Y4NN777/wise-intelligence).
 
 No user data ever trains a shared model.
 
@@ -144,7 +144,7 @@ Direction (decided 2026-10-31):
 | Voice engines and set-up | `apps/web/src/voice/` |
 | Quick-line reader and its test bank | `apps/web/src/capture/quickEntry.ts`, `quickEntry.bank.json` |
 | Category history suggestion | `apps/web/src/domain/categorySuggestion.ts`, `apps/web/src/ui/CaptureSheet/` |
-| Category model tools | `tools/categorize/` |
+| Voice, category and forecast models: data, tools, measures | [wise-intelligence](https://github.com/Y4NN777/wise-intelligence), a separate project |
 | AI orchestration (BYO and managed) | `apps/web/src/ai/orchestration.ts` |
 | AI availability | `apps/web/src/lib/capabilities.ts` |
 | WiseLearn and WiseHelp gateways | `apps/web/api/learn/`, `apps/web/api/help/` |

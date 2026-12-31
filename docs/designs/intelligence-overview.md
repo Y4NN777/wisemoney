@@ -28,7 +28,7 @@ Each part is designed, built and tested alone. This page says only how they conn
 | 2. Learning | `wise-learning-spec.md` | the log | estimates | 1 |
 | 3. Advice | `wise-advice-spec.md` | estimates | one message | the calculations of 2 |
 | 4. Link with WiseLearn | `wiselearn-link-spec.md` | a message, an answer | both on one screen | 3 |
-| 5. Knowledge base | `knowledge-base-spec.md` | our list of sources | sourced facts | nothing, a separate project |
+| 5. Knowledge base | [`spec.md`](https://github.com/Y4NN777/wise-intelligence/blob/main/docs/knowledge-base/spec.md), in wise-intelligence | our list of sources | sourced facts | nothing, a separate project |
 | 6. VPS, edge, synchronisation | not written | | | to define |
 
 5 and 6 advance beside the others. Before any code of parts 2 and 3, ADR-0020 records their new events.
@@ -38,14 +38,14 @@ Each part is designed, built and tested alone. This page says only how they conn
 | Project | What it holds | What it gives the other |
 | --- | --- | --- |
 | **WiseMoney** | the app, and all that runs on the phone | nothing: no user data goes to the other |
-| [**wise-intelligence**](https://github.com/Y4NN777/wise-intelligence) | notebooks, training data, the voice and extraction models, the knowledge base | finished models with their measures, and an address to search the base |
+| [**wise-intelligence**](https://github.com/Y4NN777/wise-intelligence) | notebooks, training data, the voice, extraction and category models, the tests on invented people, the knowledge base | finished models with their measures, and an address to search the base |
 
-Decided by Y4NN on 2026-12-28. Wise's own training stays in WiseMoney: it happens on each person's phone.
+Decided by Y4NN on 2026-12-28; the category and forecast tools moved there on 2026-12-31. Wise's own training stays in WiseMoney: it
+happens on each person's phone. The specifications of what the app does stay here.
 
 ## Still to decide
 
-- wise-intelligence, public since 2026-12-31: its licence, and whether the category model (ADR-0015) and the invented people of
-  `tools/forecast/` move there.
+- wise-intelligence, public since 2026-12-31: its licence.
 - Which advice Wise gives (part 3).
 - What synchronisation is for, and which database the edge uses: Postgres as today, or SQLite (part 6).
 

@@ -22,7 +22,7 @@
 |---|------|---------------|
 | Y2 | Settings › Voix on the Android and the iPhone: run the test, report the result | calibrates the W3 thresholds |
 | Y3 | Trial run of the dataset generator, then the full run | feeds the category model (W2) |
-| Y4 | Confirm the labelling rules in `tools/categorize/labelingGuide.mjs` (airtime and mobile money fees → Factures; family support → Cadeaux; own sales → Travail indépendant; tontine payout → Autres revenus; transfers and savings → no category) | the dataset follows them |
+| Y4 | Confirm the labelling rules in `category/labelingGuide.mjs` ([wise-intelligence](https://github.com/Y4NN777/wise-intelligence)) (airtime and mobile money fees → Factures; family support → Cadeaux; own sales → Travail indépendant; tontine payout → Autres revenus; transfers and savings → no category) | the dataset follows them |
 
 ## 4. Workstreams, in order
 

@@ -26,6 +26,9 @@
 
 ## Design artifacts (in `docs/`)
 
+Training data, notebooks, models and the knowledge base live in a separate public project,
+[wise-intelligence](https://github.com/Y4NN777/wise-intelligence); how the parts fit: `docs/designs/intelligence-overview.md`.
+
 - `docs/PRD.md` — product requirements
 - `docs/SRS.md` — software requirements (MVP cut; FR-AUTH; Gate-5 additions)
 - `docs/CONTRACT.md` — invariants + guarantees (INV-EGR-03 mode-split amended)

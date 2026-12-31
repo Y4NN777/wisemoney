@@ -4,7 +4,7 @@
 | -------- | ----- |
 | Date     | 2026-12-28 |
 | Diátaxis | Reference |
-| Status   | Design accepted by Y4NN on 2026-12-28, model changed on 2026-12-31. Speed on a cheap phone is to be measured before any other work |
+| Status   | Design accepted by Y4NN on 2026-12-28, model changed on 2026-12-31. The work is in [wise-intelligence](https://github.com/Y4NN777/wise-intelligence) |
 | Owner    | Y4NN |
 | Part of  | `intelligence-overview.md` |
 | Rests on | ADR-0014 (on the device only), ADR-0017 (kind of movement), ADR-0018 (words of the person) |
@@ -68,7 +68,7 @@ On real recordings of real people, whose voices were never used to teach the mod
 
 | Step | Content | Done when |
 | --- | --- | --- |
-| 1 | TinyASR and Whisper small, as published, on the test part of African Accented French | word errors of both, before any teaching |
+| 1 | TinyASR and Whisper small, as published, on a judging set of our own, drawn from African Accented French: its test part repeats people and sentences of its training part | word errors of both, before any teaching |
 | 2 | TinyASR on a cheap phone and on an iPhone | time and memory measured; if too slow, this design is discussed again |
 | 3 | Recordings from volunteers in Burkina Faso, with their written consent | a set to teach and a separate set to judge, no speaker in both |
 | 4 | The two models | the targets above, on the judging set |

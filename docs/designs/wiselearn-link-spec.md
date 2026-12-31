@@ -44,7 +44,7 @@ server.** INV-EGR-04 and the closed schema of `api/learn` do not change.
 - The person may type a figure themselves; it then goes with the question, as the consent notice says.
 - Google receives the question, so it can guess the subject.
 
-Where WiseLearn finds its facts is another part: `knowledge-base-spec.md`.
+Where WiseLearn finds its facts is another part: the [knowledge base](https://github.com/Y4NN777/wise-intelligence/blob/main/docs/knowledge-base/spec.md), in wise-intelligence.
 
 ## Limits per person: what exists
 

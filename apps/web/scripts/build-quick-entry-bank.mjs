@@ -6,14 +6,14 @@
 // Two parts:
 // - curated: phrases written and checked by hand (dictation forms, measured misreads);
 // - generated: templates of how people type or dictate a movement, filled with Burkina Faso terms from
-//   the sourced lexicon (tools/categorize/context/west-africa-lexicon.json), realistic CFA amounts
-//   and every amount format. The expected reading follows from the template, not from the reader.
+//   the sourced lexicon (west-africa-lexicon.json, a copy of the one kept in wise-intelligence), realistic
+//   CFA amounts and every amount format. The expected reading follows from the template, not from the reader.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const SEED = "quick-entry-bank-2026-10-16";
 const GENERATED = 320;
 
-const lexicon = JSON.parse(readFileSync(new URL("../../../tools/categorize/context/west-africa-lexicon.json", import.meta.url), "utf8"));
+const lexicon = JSON.parse(readFileSync(new URL("./west-africa-lexicon.json", import.meta.url), "utf8"));
 
 function seeded(seed) {
   let state = 0;
