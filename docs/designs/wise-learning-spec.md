@@ -115,7 +115,8 @@ by a calculation, because the network did not beat it.
 ## The exam
 
 1. Each week, the network and the calculation answer for the week that has just closed, from what was
-   written before it began. Then the week becomes a lesson.
+   written before it began. Then the week becomes a lesson. Two questions are asked day by day and also see what came just before: the next
+   expense (earlier purchases of the day) and the forgotten day (whether the day before was written). The calculation sees it too.
 2. **Ready:** at least 6 weeks graded, and a lead over the last 16 weeks 3.5 standard errors above zero, over each
    calculation. At 2.5, 8.5 % of networks without merit passed within 26 weeks in a simulation, because the exam is looked at every week.
 3. **The person activates it.** Until then, the calculation answers.
